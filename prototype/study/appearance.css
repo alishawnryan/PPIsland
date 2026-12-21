@@ -1,0 +1,82 @@
+/* Shared toolbar. Reserve its footprint on every page, including narrow layouts. */
+#dock #dockSettings{
+  position:absolute;top:14px;right:49px;z-index:4;width:28px;height:28px;border-radius:50%;
+  color:#ffffffb5;background:#ffffff0d;visibility:hidden;opacity:0;pointer-events:none;
+  transition:color .16s,background .16s,opacity .14s
+}
+#dock.short #dockSettings{top:10px}
+#dock[data-mode=open] #dockSettings{visibility:visible;opacity:1;pointer-events:auto}
+#dock #dockSettings:hover,#dock #dockSettings[aria-expanded=true]{color:white;background:#ffffff20}
+#dock #dockSettings svg{width:16px;height:16px;stroke-width:1.75;transition:rotate .38s var(--spring)}
+#dock #dockSettings:hover svg{rotate:32deg}
+#dock #dockSettings:active{scale:.89}
+#dock.morphing #dockSettings{visibility:visible;transition:none}
+#dock:has(#schedule:not([hidden])) #dockSettings{visibility:hidden}
+#dock .page header,#dock #search header,#dock #share header{padding-right:65px}
+#dock #music .trackTop{padding-right:64px}
+#dock.narrow #music .trackTop{padding-right:66px}
+#dock.narrow #music .bigBeat{display:none}
+#dock[data-detail=list] #playlist button[data-do=importLrc]{right:83px}
+#dock[data-detail=list] #music .trackTop{padding-right:153px}
+#dock.narrow[data-detail=list] #playlist button[data-do=importLrc]{width:28px;font-size:0;padding:0;gap:0}
+#dock.narrow[data-detail=list] #music .trackTop{padding-right:97px}
+#dock.narrow .page header,#dock.narrow #search header{padding-right:64px}
+#dock.narrow #mail #unread{max-width:53px;text-overflow:ellipsis;overflow:hidden}
+#dock.narrow #music .meta strong{font-size:16px}
+#dock.narrow #music .meta .byline{gap:3px;font-size:11.5px}
+#dock.narrow #auth header{gap:4px}
+body:is([data-desktop],[data-study]) #sizePanel{
+  --available:calc(100dvh - 12px);
+  top:clamp(5px,var(--settings-top,280px),100dvh - 365px);
+  max-height:min(430px,var(--available));width:min(460px,100vw - 16px);
+  padding:13px 17px 12px;scrollbar-width:thin
+}
+body:is([data-desktop],[data-study]) #sizePanel[data-section=appearance]{
+  top:clamp(5px,var(--settings-top,280px),100dvh - 410px)
+}
+#sizePanel #shapePicker,#scopePicker,#sizeFields #strokeRow{display:flex;align-items:center}
+#sizePanel #shapePicker{margin:10px 0 0;gap:3px;padding:3px;background:#ffffff09;border-radius:14px}
+#shapePicker span{color:#fff9;font-size:11.5px;margin:0 9px 0 7px;white-space:nowrap}
+#shapePicker button,#scopePicker button{
+  display:flex;align-items:center;justify-content:center;gap:7px;height:29px;flex:1;white-space:nowrap;
+  border-radius:11px;font-size:12px;color:#ffffffa3;transition:background .16s,color .16s
+}
+#shapePicker button:hover,#scopePicker button:hover:not(:disabled){color:white;background:#ffffff0b}
+#shapePicker button[aria-pressed=true],#scopePicker button[aria-pressed=true]{
+  background:color-mix(in srgb,var(--theme-ink,#bfdbff) 14%,#ffffff06);color:var(--theme-ink,#e4eeff);
+  box-shadow:inset 0 0 0 1px #ffffff0c
+}
+#shapePicker i{position:relative;width:19px;height:3px;border-radius:10px;background:currentColor}
+#shapePicker [data-shape=compact] i{height:8px;background:none;border:1.4px solid}
+#shapePicker [data-shape=compact] i:before{content:"";position:absolute;width:3px;height:3px;top:50%;left:2px;translate:0 -50%;background:currentColor;border-radius:50%}
+#shapePicker [data-shape=open] i{height:13px;border-radius:5px;background:none;border:1.4px solid}
+#shapePicker [data-shape=open] i:before{content:"";height:1px;position:absolute;left:3px;right:3px;bottom:3px;background:currentColor}
+#scopePicker{margin-top:7px;gap:3px}
+#scopePicker button{position:relative;height:26px;border-radius:9px}
+#scopePicker button svg{width:15px;height:15px}
+#scopePicker [data-scope=all]{flex:1.3}
+#scopePicker .overridden:after{content:"";position:absolute;top:3px;right:4px;width:4px;height:4px;border-radius:50%;background:var(--theme-ink,#b9dbff)}
+#scopePicker #inheritSize{flex:none;padding:0 5px;font-size:11px}
+#sizePanel #presets{margin:9px 0 10px}
+#sizePanel #presets button{padding-block:5px}
+#sizeFields #strokeRow{grid-column:1/-1;gap:12px;font-size:12px;color:#fffc}
+#strokeRow label{width:36px}
+#strokeRow input{appearance:none;flex:1;height:16px;cursor:pointer}
+#strokeRow input::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(to right,var(--theme-ink,#b5d5fa) var(--pct),#fff2 var(--pct))}
+#strokeRow input::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;background:white;margin-top:-5px;box-shadow:0 1px 6px #0005}
+#sizeFields #strokeRow{grid-row:3}
+#strokeValue{min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+#sizeFields{gap:7px 22px}
+#sizePanel #transparencyRow{margin-top:5px}
+#sizeName{min-width:0}
+#sizePanel .sizeNote{white-space:nowrap}
+#sizePanel #sizeNote{overflow:hidden;text-overflow:ellipsis}
+#sizePanel #sizeTitle button{white-space:nowrap}
+@media(max-width:410px){
+  body:is([data-desktop],[data-study]) #sizePanel{padding:12px}
+  #sizeFields{column-gap:14px}
+  #shapePicker span{margin-inline:5px}
+  #shapePicker button{gap:4px}
+  #scopePicker{gap:1px}
+}
+body.reduced #dock #dockSettings svg{transition:none;rotate:0deg}

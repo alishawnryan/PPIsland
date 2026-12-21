@@ -24,7 +24,7 @@ internal sealed partial class Island {
     [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr h,StringBuilder text,int length);
     readonly DispatcherTimer screens=new DispatcherTimer(DispatcherPriority.Background);
     IntPtr monitor;
-    Box bounds;
+    Box bounds,workArea;
     long scanAt;
     bool placing;
     IntPtr CursorDisplay(){
@@ -34,8 +34,8 @@ internal sealed partial class Island {
         SourceInitialized+=(s,e)=>Place();
         screens.Interval=TimeSpan.FromMilliseconds(33);
         screens.Tick+=(s,e)=>{
-            if(closed||hidden||checking||preview||surface!=null&&surface.Captured)return;
-            if(fixedDisplay==IntPtr.Zero&&CursorDisplay()!=monitor){Place();SendScreens();CheckFullscreen(true);}
+            if(closed||hidden||checking||preview)return;
+            if(fixedDisplay==IntPtr.Zero&&(surface==null||!surface.Captured)&&CursorDisplay()!=monitor){Place();SendScreens();CheckFullscreen(true);}
             else if(since.ElapsedMilliseconds>=scanAt)CheckFullscreen(false);
         };
         if(!preview&&!checking)screens.Start();
@@ -49,7 +49,8 @@ internal sealed partial class Island {
     void PositionOn(IntPtr handle,IntPtr target){
         var info=new MonitorData{size=Marshal.SizeOf(typeof(MonitorData))};
         if(!GetMonitorInfo(target,ref info))return;
-        monitor=target;bounds=info.screen;
+        if(monitor!=target){fullWindow=IntPtr.Zero;holdUntil=0;}
+        monitor=target;bounds=info.screen;workArea=info.work;
         uint dpi,dy;
         if(GetDpiForMonitor(target,0,out dpi,out dy)!=0||dpi<48)dpi=96;
         int w=bounds.right-bounds.left,h=bounds.bottom-bounds.top;
@@ -102,27 +103,62 @@ internal sealed partial class Island {
         return rect.left<=screen.left+padding&&rect.top<=screen.top+padding&&
             rect.right>=screen.right-padding&&rect.bottom>=screen.bottom-padding;
     }
-    static bool Covers(IntPtr win,Box bounds){
-        if(win==IntPtr.Zero||win==GetShellWindow()||IsIconic(win))return false;
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+    delegate bool EnumerateWindow(IntPtr h,IntPtr unused);
+    [DllImport("user32.dll")] static extern bool EnumWindows(EnumerateWindow visit,IntPtr data);
+    [DllImport("dwmapi.dll",EntryPoint="DwmGetWindowAttribute")]
+    static extern int ReadCloaked(IntPtr h,int attr,out int value,int size);
+    static bool ShellSurface(IntPtr win){
+        if(win==GetShellWindow())return true;
         var name=new StringBuilder(128);GetClassName(win,name,name.Capacity);
         switch(name.ToString()){
-            case "WorkerW":case "Progman":case "Shell_TrayWnd":case "Shell_SecondaryTrayWnd":return false;
+            case "WorkerW":case "Progman":case "Shell_TrayWnd":case "Shell_SecondaryTrayWnd":
+            case "Windows.UI.Input.InputSite.WindowClass":case "tooltips_class32":case "SysShadow":
+            case "MultitaskingViewFrame":case "XamlExplorerHostIslandWindow":return true;
         }
-        // Chrome and Edge can keep WS_MAXIMIZE during F11 and video playback.
-        // A normal maximized frame may overhang the monitor by its resize border.
-        Box frame,raw;
+        return false;
+    }
+    static bool Covers(IntPtr win,Box bounds){
+        if(win==IntPtr.Zero||IsIconic(win)||ShellSurface(win))return false;
+        // Inspect *visible* bounds and the screen-space client independently.
+        // Borderless games may overscan or retain WS_MAXIMIZE and WS_CAPTION.
+        // A normal maximized window's invisible resize border isn't sufficient.
+        Box frame,raw,client;
         bool measured=DwmGetWindowAttribute(win,9,out frame,Marshal.SizeOf(typeof(Box)))==0
             &&frame.right>frame.left&&frame.bottom>frame.top;
-        bool captioned=IsZoomed(win)&&(GetWindowLong(win,-16)&0x00c00000)==0x00c00000;
-        if(!captioned&&measured&&Fills(frame,bounds,2))return true;
-        if(!GetWindowRect(win,out raw)||!Fills(raw,bounds,2))return false;
-        if(captioned&&(raw.left!=bounds.left||raw.top!=bounds.top||
-           raw.right!=bounds.right||raw.bottom!=bounds.bottom))return false;
-        // DWM can briefly report the previous inset frame during a mode change.
-        Box client;var origin=new Pixel();
-        if(!GetClientRect(win,out client)||!ClientToScreen(win,ref origin))return false;
-        client.left+=origin.x;client.right+=origin.x;client.top+=origin.y;client.bottom+=origin.y;
-        return Fills(client,bounds,captioned?0:2);
+        bool hasFrame=(GetWindowLong(win,-16)&0x00c00000)==0x00c00000;
+        bool framedMax=hasFrame&&IsZoomed(win);
+        if(!framedMax&&measured&&Fills(frame,bounds,3))return true;
+        if(!GetWindowRect(win,out raw)||!Fills(raw,bounds,3))return false;
+        var origin=new Pixel();
+        if(GetClientRect(win,out client)&&ClientToScreen(win,ref origin)){
+            client.left+=origin.x;client.right+=origin.x;client.top+=origin.y;client.bottom+=origin.y;
+            if(Fills(client,bounds,framedMax?1:3))return true;
+        }
+        return (!measured||Fills(frame,bounds,3))&&
+            (!hasFrame||raw.left==bounds.left&&raw.top==bounds.top&&raw.right==bounds.right&&raw.bottom==bounds.bottom);
+    }
+    // Walk front to back on the island's monitor. A floating control, our own
+    // settings window or a dialog can own focus while video is still fullscreen.
+    static IntPtr FullscreenOn(IntPtr self,Box screen,Box work){
+        IntPtr found=IntPtr.Zero;
+        EnumWindows(delegate(IntPtr win,IntPtr unused){
+            Box raw;
+            if(win==self||!IsWindowVisible(win)||IsIconic(win)||!GetWindowRect(win,out raw))return true;
+            if(!Fills(raw,work,3)&&!Fills(raw,screen,3))return true;
+            int cloaked;
+            if(ReadCloaked(win,14,out cloaked,4)==0&&cloaked!=0)return true;
+            int ex=GetWindowLong(win,-20);
+            // Skip click-through layered overlays (e.g. screen annotations).
+            if((ex&0x80020)==0x80020||ShellSurface(win))return true;
+            if(Covers(win,screen)){found=win;return false;}
+            // An opaque maximized window hides fullscreen apps further down.
+            Box visible;
+            if((ex&0x800a0)==0&&DwmGetWindowAttribute(win,9,out visible,Marshal.SizeOf(typeof(Box)))==0&&
+               Fills(visible,work,2))return false;
+            return true;
+        },IntPtr.Zero);
+        return found;
     }
     // Use the owning executable, never the title or URL. Electron apps and
     // embedded WebView2 controls also use Chrome_WidgetWin_* window classes.
@@ -162,40 +198,33 @@ internal sealed partial class Island {
     static bool ShouldShrinkForWindow(IntPtr win,Box screen,bool foreground){
         return foreground&&BrowserWindow(win)||Covers(win,screen);
     }
+    IntPtr fullWindow,lastFront;
+    long holdUntil;
     void CheckFullscreen(bool force){
         if(!ready||checking||hidden)return;
-        scanAt=since.ElapsedMilliseconds+125;
-        if(!autoEdge&&!edge&&!force)return;
+        long now=since.ElapsedMilliseconds;
+        scanAt=now+100;
         var self=new WindowInteropHelper(this).Handle;
         var front=GetForegroundWindow();
-        // Foreground browser mode follows the active app even when the island
-        // is pinned to another monitor. Geometry-only fullscreen stays local.
-        bool own=front==self;
-        bool relevant=front!=IntPtr.Zero&&!own&&(MonitorFromWindow(front,2)==monitor||BrowserWindow(front));
         var active=IntPtr.Zero;
-        bool next=false;
-        if(autoEdge&&own){
-            // Opening a setting, a search result or media controls should keep
-            // the panel in place. Re-arm collapse when the browser regains focus.
-            next=edge;
-        }else if(autoEdge){
-            if(!relevant){
-                var mid=new Pixel{x=(bounds.left+bounds.right)/2,y=(bounds.top+bounds.bottom)/2};
-                front=GetAncestor(WindowFromPoint(mid),2);
-            }
-            if(front==self)next=edge;
+        if(autoEdge){
+            if(front==self)active=lastBrowser;
+            else if(BrowserWindow(front))active=front;
             else if(front!=IntPtr.Zero){
                 var owner=GetAncestor(front,3);
-                if(owner!=IntPtr.Zero&&owner!=self&&owner!=front&&MonitorFromWindow(owner,2)==monitor){
-                    if(relevant&&BrowserWindow(owner))front=owner;
-                    else next=Covers(owner,bounds);
-                }
-                next=next||ShouldShrinkForWindow(front,bounds,relevant);
-                if(relevant&&BrowserWindow(front))active=front;
+                if(owner!=front&&BrowserWindow(owner))active=owner;
             }
         }
-        bool reenter=active!=IntPtr.Zero&&lastBrowser!=active;
-        lastBrowser=active;
+        // Fullscreen is mandatory and monitor-local, regardless of whether
+        // the additional foreground-browser preference is enabled.
+        var full=FullscreenOn(self,bounds,workArea);
+        if(full!=IntPtr.Zero)holdUntil=now+220;
+        else if(!force&&fullWindow!=IntPtr.Zero&&now<holdUntil)full=fullWindow;
+        bool resumed=front!=IntPtr.Zero&&front!=self&&lastFront!=front&&(front==full||front==active);
+        bool reenter=resumed||(full!=IntPtr.Zero&&full!=fullWindow)||
+            (active!=IntPtr.Zero&&active!=lastBrowser);
+        fullWindow=full;lastBrowser=active;lastFront=front;
+        bool next=full!=IntPtr.Zero||active!=IntPtr.Zero;
         if(next==edge&&!force&&!reenter)return;
         edge=next;
         if(next)SetWindowPos(self,new IntPtr(-1),0,0,0,0,0x0013);

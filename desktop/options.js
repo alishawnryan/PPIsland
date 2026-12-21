@@ -21,6 +21,12 @@ function settingsPage(key){
   stopRecording();sizePanel.dataset.section=key;
   for(const tab of $('#sizeTitle').children)tab.setAttribute('aria-pressed',String(tab.dataset.value===key));
   for(const el of [readout,$('#presets'),$('#sizeForm'),$('.sizeNote')])el.hidden=key!=='appearance';
+  $('#shapePicker').hidden=key!=='appearance';
+  $('#scopePicker').hidden=key!=='appearance'||sizeShape()!=='open';
+  if(!sizePanel.hidden){
+    applyDimensions(draft);
+    if(key!=='appearance'&&mode!=='open')openPage(visibleModules[0]);
+  }
   updatePanel.hidden=key!=='updates';
   if(key==='updates')nativeSend('updateStatus');
   modulePanel.hidden=key!=='modules';

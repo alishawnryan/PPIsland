@@ -18,7 +18,7 @@ function aimLight(event){
   if(mode!=='open'||reduce.matches||drag||event.pointerType==='touch'||!sizePanel.hidden)return;
   const w=geometry.w,h=geometry.tall;
   if(!w||!h)return;
-  const x=event.clientX-(innerWidth-w)*.5,y=event.clientY-(maxed?2/devicePixelRatio:draft.top);
+  const x=event.clientX-(innerWidth-w)*.5,y=event.clientY-(maxed?2/devicePixelRatio:liveBox.top);
   aimX=w*.5+(clamp(x,0,w)-w*.5)*.92;
   aimY=h*.5+(clamp(y,0,h)-h*.5)*.88;
   if(!lit){

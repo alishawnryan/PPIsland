@@ -8,7 +8,7 @@ displayPanel.innerHTML=
   '<div id="screenList" role="group" aria-label="点击固定到指定屏幕"></div>'+
   '<p id="screenNote" role="status"></p>'+
   '<button type="button" id="autoShrink" role="switch" aria-checked="true">'+
-  '<span>自动收起为横线<small>浏览器在前台或应用全屏时生效</small></span><i aria-hidden="true"></i></button>';
+  '<span>浏览器在前台时也收起<small>任意应用全屏时，当前屏幕始终显示横线</small></span><i aria-hidden="true"></i></button>';
 sizePanel.append(displayPanel);
 let screenState=null;
 function renderScreens(data){

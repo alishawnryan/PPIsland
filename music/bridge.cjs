@@ -7,9 +7,17 @@ const {monitor}=require('./feed.cjs');
 
 
 const dimensions=require('../prototype/dimensions.js');
+// Older standalone music previews exchange only four numbers per layout.
+// Validate through the shared model, but round-trip their original wire format.
+function readLayout(value){
+  const sizes=dimensions.read(value);
+  if(!sizes||value.current.display!==undefined)return sizes;
+  const legacy=s=>Object.fromEntries(dimensions.fields.map(key=>[key,s[key]]));
+  return {current:legacy(sizes.current),custom:sizes.custom.map(p=>({...legacy(p),name:p.name}))};
+}
 const configFile=path.join(__dirname,'sizes.json');
 const localSizes={
-  read(){try{return dimensions.read(JSON.parse(fs.readFileSync(configFile,'utf8')))}catch{return null}},
+  read(){try{return readLayout(JSON.parse(fs.readFileSync(configFile,'utf8')))}catch{return null}},
   write(value){
     const tmp=configFile+'.'+process.pid+'.tmp';
     fs.writeFileSync(tmp,JSON.stringify(value),'utf8');
@@ -47,7 +55,7 @@ async function listen({preview,watch=monitor,prefs=localSizes}){
       let args;
       try{args=await readJSON(req)}catch{return fail(400)}
       if(req.url===prefix+'layout'){
-        const sizes=dimensions.read(args);
+        const sizes=readLayout(args);
         if(!sizes)return fail(400);
         try{prefs.write(sizes);return json({ok:true})}catch{return fail(500)}
       }

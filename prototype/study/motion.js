@@ -143,7 +143,7 @@ function foldingBounds(){
   const tr=shellTrack;
   if(!tr||tr.to)return null;
   const p=pose(tr);
-  return {width:tr.w-2*p.edge,height:tr.h-p.bottom,top:tr.top};
+  return {width:tr.w-2*p.edge,height:tr.h-p.bottom,top:tr.top+p.shift};
 }
 function morphShell(opening){
   const last=shellTrack,prior=last?pose(last):null;
@@ -154,9 +154,10 @@ function morphShell(opening){
   dock.classList.add('morphing');
   const w=tr.w=geometry.w||area.offsetWidth,h=tr.h=geometry.tall||area.offsetHeight;
   // The same endpoints are valid throughout a return unless the host resized.
-  const reuse=last&&w===last.w&&h===last.h&&draft.top===last.inset;
-  tr.inset=draft.top;
-  tr.top=reuse?last.top:dock.offsetTop;
+  const reuse=last&&w===last.w&&h===last.h&&liveBox.top===last.inset&&last.fullscreen===maxed;
+  tr.inset=liveBox.top;tr.fullscreen=maxed;
+  tr.top=dock.offsetTop;
+  const travel=maxed?0:draft.compact.top-liveBox.top;
   tr.cover=reuse?last.cover:null;
   const side=tr.side=reuse?last.side:(w-mini.offsetWidth)/2;
   const bottom=tr.bottom=reuse?last.bottom:h-mini.offsetHeight;
@@ -165,7 +166,8 @@ function morphShell(opening){
     const {size:s,offset}=p,k=clamp(1-s,0,1);
     p.edge=!offset&&reuse?prior.edge:side*k;
     p.bottom=!offset&&reuse?prior.bottom:bottom*k;
-    clip.push({offset,clipPath:'inset(0px '+p.edge+'px '+p.bottom+'px '+p.edge+'px round '+(24*k+draft.radius*(1-k))+'px)'});
+    p.shift=travel*(k-(opening?0:1));
+    clip.push({offset,translate:'0 '+p.shift+'px',clipPath:'inset(0px '+p.edge+'px '+p.bottom+'px '+p.edge+'px round '+(draft.compact.radius*k+liveBox.radius*(1-k))+'px)'});
     const fade=clamp((s-.13)/.59,0,1),text=clamp(1-s/.46,0,1);
     p.openAlpha=!offset&&prior?prior.openAlpha:fade*fade*(3-2*fade);
     p.miniAlpha=!offset&&prior?prior.miniAlpha:text*text*(3-2*text);
@@ -174,7 +176,7 @@ function morphShell(opening){
   }
   tr.effect=animatePath(area,clip,tr);
   tr.effects=[tr.effect,animatePath(expanded,show,tr),animatePath(nav,show,tr),
-    animatePath(collapseButton,show,tr),animatePath(mini,hide,tr)];
+    animatePath(collapseButton,show,tr),animatePath($('#dockSettings'),show,tr),animatePath(mini,hide,tr)];
   if(withCover)flyCover(tr);
   refreshMask();
   tr.effect.onfinish=()=>{

@@ -24,8 +24,9 @@ function startDesktop(){
   const watch=setInterval(()=>desktopLink.check(),1000);
   window.addEventListener('pagehide',()=>{clearInterval(watch);desktopLink.close()});
   function fitHost(){
-    const width=Math.max(480,draft.width+32);
-    const height=Math.max(500,draft.height+draft.top+(sizePanel.hidden?78:378));
+    const layouts=[draft,...Object.values(draft.sections)];
+    const width=Math.max(480,...layouts.map(b=>b.width+32));
+    const height=Math.max(500,...layouts.map(b=>b.height+b.top+(sizePanel.hidden?78:448)));
     const key=width+'x'+height;
     if(lastSize===key)return;
     lastSize=key;send({type:'bounds',width,height});
@@ -139,10 +140,16 @@ function startDesktop(){
     }
     const fold=foldingBounds();
     if(fold){
-      const y=fold.top,top=maxed?Math.max(0,y-2):y;
+      const y=fold.top,top=Math.max(0,y-hoverBridge());
       rects.push([(innerWidth-fold.width)/2,top,fold.width,fold.height+y-top].map(Math.round));
       syncAreas();
-    }else add(dock,maxed?2:0);
+    }else{
+      add(dock,maxed?2:0);
+      if(!maxed&&mode==='open'&&hoverBridge()>0){
+        const from=draft.display==='edge'?draft.edge:draft.compact;
+        rects.push([Math.round((innerWidth-from.width)/2),from.top,from.width,hoverBridge()]);
+      }
+    }
     if(!sizePanel.hidden)add(sizePanel);
     if(side.classList.contains('visible'))add(side,10);
     if(!zoom.hidden)add(zoom);

@@ -232,7 +232,7 @@ internal sealed partial class Island:Window {
             }
             if(type=="bounds"){
                 wantedW=Math.Max(456,Math.Min(912,(int)msg["width"]));
-                wantedH=Math.Max(480,Math.Min(880,(int)msg["height"]));
+                wantedH=Math.Max(480,Math.Min(1000,(int)msg["height"]));
                 Place();return;
             }
             if(type=="ready"){
@@ -320,7 +320,7 @@ internal sealed partial class Island:Window {
         motion.Click+=(s,e)=>{
             motionEnabled=motion.Checked;Send(new {type="motion",enabled=motionEnabled});SaveOptions();
         };menu.Items.Add(motion);
-        edgeOption=new Forms.ToolStripMenuItem("浏览器在前台或应用全屏时收起"){Checked=autoEdge,CheckOnClick=true};
+        edgeOption=new Forms.ToolStripMenuItem("浏览器在前台时也收起"){Checked=autoEdge,CheckOnClick=true};
         edgeOption.Click+=(s,e)=>{
             autoEdge=edgeOption.Checked;
             if(!SaveOptions()){autoEdge=!autoEdge;edgeOption.Checked=autoEdge;}

@@ -41,6 +41,11 @@ function state(source){
   state=replace(state,"function openPage(name,options={}){","function openPage(name,options={}){\n  if(page==='auth'&&name!==page)lockAuth();");
   state=replace(state,"function rest(lock=true){","function rest(lock=true){\n  if(page==='auth')lockAuth();");
   state=replace(state,"  mail:'点击邮件查看详情，也可以按邮箱筛选',","  mail:'点击邮箱地址切换账号，滚动列表查看更早的邮件',auth:'在样稿中可输入 demo@example.com 体验虚构验证码',");
+  state=replace(state,"  const effective=drag", "  syncPageLayout();\n  const effective=drag");
+  state=replace(state,"  $('#collapse').inert=effective!=='open';","  $('#collapse').inert=$('#dockSettings').inert=effective!=='open';");
+  state=replace(state,"mode=maxed?'edge':scene==='music'?'compact':'idle';","mode=restingShape(lock);\n  if(mode==='open')page=visibleModules[0];");
+  state=replace(state,'  if(leaveEdge())return;', "  if(leaveEdge())return;\n  if(!maxed&&sizes.current.display==='open'){hovered=false;hoverBlock=false;pausedHover();return}");
+  state=replace(state,'function notify(type,obj) {',"function notify(type,obj) {\n  if(maxed){indicators();return}");
   return state;
 }
 function eventsFor(events){
@@ -49,6 +54,7 @@ function eventsFor(events){
   events=replace(events,"if(page==='search'&&mode==='open')rest();else openPage('search',{select:true});","toggleSearch();");
   events=replace(events,"reduce.matches=body.classList.toggle('reduced');","reduce.matches=body.classList.toggle('reduced');\n      if(reduce.matches){finishPanelMotion();stopShell();darken()}paintTrack(currentSong().duration);");
   events=events.replace(".replaceAll('url(#','url(#mini-')",`.replaceAll('url(#','url(#mini-').replaceAll('href="#','href="#mini-')`);
+  events=replace(events,"if(desktop)mode='compact';","if(desktop||localStorageHasLayout){mode=restingShape(false);if(mode==='open')page=visibleModules[0]}");
   return events;
 }
 function symbols(source){
@@ -60,6 +66,7 @@ function musicEffects(source){
   return replace(script,"player.style.setProperty('--sung'", "$('#line').style.setProperty('--sung'");
 }
 function lighting(html){
+  html=replace(html,'<button class="icon" data-do="collapse" id="collapse"', '<button class="icon" data-do="sizes" id="dockSettings" title="设置" aria-label="打开设置" aria-controls="sizePanel" aria-expanded="false"><i data-icon="settings"></i></button><button class="icon" data-do="collapse" id="collapse"');
   html=replace(html,'<article id="music"', '<div id="expanded"><article id="music"');
   html=replace(html,'<div id="dropTarget">','<article id="auth" class="page" aria-label="2FA"></article></div><div id="dropTarget">');
   let surface=replace(html,'<div class="tint"></div>','<div class="tint"></div><div id="reflectedLight" aria-hidden="true"></div>');

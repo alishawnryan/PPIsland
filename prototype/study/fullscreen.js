@@ -1,3 +1,14 @@
+function restingShape(lock){
+  if(maxed)return 'edge';
+  if(scene!=='music')return 'idle';
+  const value=sizes.current.display;
+  return lock&&value==='open'?'compact':value;
+}
+function hoverBridge(){
+  if(maxed)return 2;
+  const y=sizes.current.display==='edge'?draft.edge.top:draft.compact.top;
+  return Math.max(0,liveBox.top-y);
+}
 let peekTimer;
 function cancelPeek(){clearTimeout(peekTimer);peekTimer=0}
 function peekEdge(){
@@ -20,15 +31,18 @@ function setFullscreen(enabled,reenter=false){
   const entering=enabled&&(!maxed||reenter);
   maxed=enabled;
   body.classList.toggle('fullscreen',maxed);
-  dock.style.setProperty('--edge-y',(2/(window.devicePixelRatio||1))+'px');
-  if(entering&&!drag&&!nativeDialog){
+  dock.style.setProperty('--full-y',(2/(window.devicePixelRatio||1))+'px');
+  if(entering){
     // A stationary pointer or a focused editor must not leave an expanded
     // panel over the video. Keep drafts and any active share in memory.
-    closeZoom();
+    closeZoom();hideNames();darken();
     if(!sizePanel.hidden)closeSizes();
     rest(true);
-  }else if(!maxed){
+  }else if(!maxed&&sizePanel.hidden){
     cancelPeek();
-    if(mode==='edge'||mode==='compact'||mode==='idle')rest(false);
+    if(mode==='edge'||mode==='compact'||mode==='idle'){
+      if(sizes.current.display==='open')openPage(visibleModules[0],{hover:true});
+      else rest(false);
+    }
   }
 }
