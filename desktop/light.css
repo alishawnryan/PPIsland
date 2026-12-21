@@ -1,0 +1,81 @@
+/* Soft light sits below text and stays inside the island's animated clip. */
+#reflectedLight{
+  position:absolute;left:0;top:0;z-index:-1;pointer-events:none;contain:strict;
+  width:520px;height:390px;margin:-195px 0 0 -260px;border-radius:50%;opacity:0;
+  background:
+    radial-gradient(ellipse 35% 39% at 50% 47%,#fff7f537,transparent 98%),
+    radial-gradient(ellipse 49% 50% at 48% 52%,color-mix(in srgb,var(--tone) 65%,transparent),transparent 95%),
+    radial-gradient(ellipse 37% 47% at 62% 49%,#a29cff42,transparent);
+  transition:opacity .26s ease-out;
+}
+body:not(.reduced) #dock[data-mode=open] #reflectedLight.lit{
+  will-change:transform;opacity:.185;transition-duration:.095s
+}
+body:is([data-desktop],[data-study]) #dock #island{background-color:#09090c}
+body:is([data-desktop],[data-study]) #dock[data-mode=open] .rim{
+  box-shadow:inset 0 1px #ffffff2e,inset 0 0 0 1px #ffffff0b,inset 0 -1px #d2d4ff08;
+}
+#dock[data-detail] #music .timeline .scrub #wave{
+  border-radius:999px;background:#ffffff32;transition:height .145s var(--spring);
+  box-shadow:inset 0 .5px 0 #ffffff08;
+}
+#playedTrack,#flowLight,#playedTrack:before,#playedTrack:after{
+  position:absolute;inset:0;display:block;pointer-events:none;border-radius:inherit
+}
+#playedTrack{
+  transform-origin:0 50%;transform:scaleX(0);overflow:hidden;isolation:isolate;
+  background:linear-gradient(95deg,color-mix(in srgb,var(--accent) 80%,#bb5139) 1%,var(--accent) 47%,color-mix(in srgb,var(--accent) 56%,#fff5df) 100%);
+  box-shadow:0 0 8px #ff945329,0 0 1px #ffffffe0;
+}
+#playedTrack:after{content:"";background:linear-gradient(90deg,transparent 89%,#fff5ddad);box-shadow:inset 0 1px #ffffff33}
+#flowLight{
+  background:linear-gradient(102deg,transparent 4%,#f6859b66 23%,#ffbe8299 38%,#fff1d5dc 54%,#fffaf8 58%,#ffcd9ab5 66%,transparent 93%);
+  animation:stream 2.65s linear infinite;animation-play-state:paused
+}
+#playedTrack:before{
+  content:"";background:linear-gradient(91deg,transparent 12%,#f99eb72e 26%,#fff6e1ab 49%,transparent 68%);
+  animation:stream 3.9s -.95s linear infinite;animation-play-state:paused;
+}
+@keyframes stream{from{transform:translate3d(-92%,0,0)}to{transform:translate3d(95%,0,0)}}
+#dock[data-mode=open][data-page=music]:not(.paused,.seeking) #flowLight{animation-play-state:running}
+#dock[data-mode=open][data-page=music]:not(.paused,.seeking) #playedTrack:before{animation-play-state:running}
+#dock #music .timeline .scrub #wave:after{
+  background:#ffebd7;box-shadow:0 0 0 1px #190e1133,0 0 10px #ffb57573;
+  transition:transform .148s var(--spring)
+}
+#dock #music .timeline #seek{z-index:1}
+body.reduced #flowLight,body.reduced #playedTrack:before{display:none}
+
+body:is([data-desktop],[data-study]) #dock[data-mode=open] .page.travelling{will-change:transform,opacity}
+body:is([data-desktop],[data-study]) #dock .page.travelling:before{opacity:.86}
+#appViewport{position:relative;overflow-anchor:none}
+#appViewport .program{position:absolute;left:0;right:0;height:var(--item-h,37px)}
+
+/* Fallback transitions for notices, fullscreen, and idle mode. */
+body:is([data-desktop],[data-study]) #dock #island{transition:clip-path 162ms cubic-bezier(.31,.02,.18,1)}
+body:is([data-desktop],[data-study]) #dock[data-mode=open] #island{transition:clip-path 202ms cubic-bezier(.15,.93,.26,1.016)}
+body:is([data-desktop],[data-study]) #dock[data-mode=edge] #island{transition-duration:116ms}
+body:is([data-desktop],[data-study]) #dock[data-mode=open] .rim{transition-delay:0s}
+body:is([data-desktop],[data-study]) #dock[data-mode=open] #nav{transition:none}
+body:is([data-desktop],[data-study]) #dock[data-mode=open] .page.travelling{transition:none;backface-visibility:hidden}
+body:is([data-desktop],[data-study]) #dock #nav:after{transition:transform .132s cubic-bezier(.17,.88,.22,1.04),border-radius .16s,background-color .115s}
+body:is([data-desktop],[data-study]) #dock #nav button svg{transition-duration:.185s,.1s}
+body:is([data-desktop],[data-study]) #dock #nav[data-labels] button span{transition-duration:.105s,.11s,.12s,.14s}
+body:is([data-desktop],[data-study]) #dock #nav button{transition-duration:.09s}
+body:is([data-desktop],[data-study]) #dock[data-mode=compact] #mini{transition-delay:0s;transition-duration:.115s}
+body:is([data-desktop],[data-study]) #dock #music .controls button:active{transition-duration:54ms}
+body:is([data-desktop],[data-study]) #dock .page.travelling:before{transition:none}
+
+/* Keep both views laid out during a reversal. The shared timeline owns
+   opacity and clip so CSS transitions cannot start a second fade. */
+body:is([data-desktop],[data-study]) #dock.morphing #island{transition:none;pointer-events:auto}
+body:is([data-desktop],[data-study]) #dock.morphing :is(#mini,#nav,#collapse,.page.active){
+  transition:none;visibility:visible;transform:none
+}
+#dock.morphing .page.active{opacity:1;z-index:1}
+#dock.morphing .page.travelling{visibility:visible;transition:none;will-change:transform,opacity}
+#dock.morphing[data-mode=compact] :is(.page.active,.page.travelling,#nav,#collapse){pointer-events:none}
+#dock.morphing .coverFlight{position:absolute;visibility:visible}
+#dock.morphing #music #art{scale:1;transition:none}
+#dock.morphing:before{animation:none;opacity:0}
+#dock.morphing #dot{visibility:hidden}

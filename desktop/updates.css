@@ -1,0 +1,37 @@
+#sizePanel #sizeTitle button{padding:0 5px;gap:3px}
+#sizePanel #sizeTitle{letter-spacing:0}
+#sizePanel #sizeTitle button[data-value=updates]{white-space:nowrap}
+@media(max-width:500px){
+  #sizePanel #sizeTitle button{font-size:12px;padding:0 6px}
+  #sizePanel #sizeTitle button svg{display:none}
+}
+@media(max-width:408px){#sizePanel #sizeTitle button{padding:0 4px;font-size:11.5px}}
+@media(max-width:359px){#sizePanel #sizeTitle button{padding:0 3px;font-size:11px}}
+#updatePanel{padding:16px 1px 0;--u-ink:var(--theme-ink,#abccff)}
+.updateHead,.updateFoot{display:flex;align-items:center;gap:11px}
+.updateMark{display:grid;place-items:center;width:41px;height:41px;border-radius:14px;color:var(--u-ink);background:color-mix(in srgb,var(--u-ink) 14%,transparent)}
+.updateMark svg{width:21px;height:21px}
+#updatePanel:is([data-state=checking],[data-state=downloading]) .updateMark svg{animation:ppSpin 1.1s linear infinite}
+body.reduced #updatePanel .updateMark svg{animation:none}
+@keyframes ppSpin{to{transform:rotate(360deg)}}
+.updateHead strong,.updateHead span{display:block}
+.updateHead strong{font-size:15px;letter-spacing:.2px}
+.updateHead span{font-size:11px;color:#fff9;margin-top:4px;white-space:pre}
+#updateSite{padding:6px 0 6px 4px;color:#fffa;font-size:12px;gap:3px;margin-left:auto}
+#updateSite:hover,#updateCancel:hover{color:white}
+#updateSite svg{height:13px;width:13px}
+#updateState{margin:16px 0 12px;background:#ffffff09;border-radius:14px;padding:13px 15px}
+#updateState b{font-size:13px;font-weight:550;color:var(--u-ink)}
+#updatePanel[data-state=error] #updateLine{color:#ffb38e}
+#updateText{margin:5px 0 0;color:#ffffffae;white-space:pre-line;font-size:12px;line-height:1.6;max-height:72px;overflow-wrap:anywhere;overflow-y:auto}
+#updateMeter{display:block;width:100%;height:4px;margin-top:10px;border:0;border-radius:6px;overflow:hidden;accent-color:var(--u-ink)}
+#updateMeter::-webkit-progress-bar{background:#fff1}
+#updateMeter::-webkit-progress-value{background:var(--u-ink)}
+.updateFoot{justify-content:flex-end}
+#updatePrimary{height:32px;padding:0 17px;font-size:12px;font-weight:550;color:#171718;background:var(--u-ink);border-radius:13px}
+#updateCancel{font-size:12px;color:#fffb}
+#updatePrimary:disabled{opacity:.62}
+@media(max-width:395px){.updateHead{gap:6px}.updateHead span{font-size:10.5px}.updateMark{width:32px;height:32px}}
+
+#sizePanel .sizeNote #sizeReadout{margin:0 4px 0 0;font-variant-numeric:tabular-nums}
+#sizePanel .sizeNote #sizeNote{margin-right:auto}

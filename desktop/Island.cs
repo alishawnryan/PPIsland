@@ -1,0 +1,469 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Threading;
+using System.Web.Script.Serialization;
+using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.Wpf;
+using Forms=System.Windows.Forms;
+using Drawing=System.Drawing;
+
+[assembly: AssemblyTitle("PP 灵动岛")]
+[assembly: AssemblyProduct("PP 灵动岛 · 暮色")]
+[assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
+
+internal sealed partial class Island:Window {
+    const string Site="https://island.pp.local/index.html";
+    const string Signal=@"Local\PPIsland.Moonlight";
+    static readonly string Folder=AppDomain.CurrentDomain.BaseDirectory;
+    static string dataDir;
+    static bool checking,preview,quiet,compat;
+    static readonly object logLock=new object();
+    readonly JavaScriptSerializer json=new JavaScriptSerializer{MaxJsonLength=10*1024*1024};
+    WebView2CompositionControl view;
+    CompositionView surface;
+    [DllImport("gdi32.dll")]static extern IntPtr CreateRectRgn(int l,int t,int r,int b);
+    [DllImport("user32.dll")]static extern int SetWindowRgn(IntPtr hwnd,IntPtr region,bool redraw);
+    readonly DispatcherTimer timer=new DispatcherTimer();
+    readonly DispatcherTimer hoverCheck=new DispatcherTimer();
+    readonly Stopwatch since=new Stopwatch();
+    CoreWebView2 core;
+    PlayerSession player;
+    IslandDrop dropTarget;
+    Launcher launcher;
+    FileTransfers transfer;
+    MailService mail;
+    AuthCodes auth;
+    ReleaseUpdater updates;
+    string lastMailAccount;
+    bool dropOK,downloadOK,qrOK,catalogOK;
+    Forms.NotifyIcon tray;
+    Forms.ContextMenuStrip menu;
+    bool ready,closed,recovering,hidden;
+    bool autoEdge=true,edge,motionEnabled=true;
+    int wantedW=568,wantedH=500,nextTest;
+    bool displaysOK=true,compactOK,openOK,settingsOK,edgeOK,peekOK,dwellOK;
+    static int exitCode;
+    public static void Log(string operation,Exception ex){
+        LogLine(operation+" "+ex.GetType().Name+" 0x"+ex.HResult.ToString("X8")+(checking||preview?" "+ex.Message:""));
+    }
+    static void LogLine(string msg){
+        try{
+            lock(logLock){
+                var file=Path.Combine(dataDir,"desktop.log");
+                if(File.Exists(file)&&new FileInfo(file).Length>200000)File.WriteAllText(file,"");
+                File.AppendAllText(file,DateTime.Now.ToString("HH:mm:ss.fff")+" "+msg+Environment.NewLine);
+            }
+        }catch{}
+    }
+    [STAThread]
+    public static int Main(string[] args){
+        checking=Array.IndexOf(args,"--check")>=0;preview=Array.IndexOf(args,"--preview")>=0;
+        compat=Array.IndexOf(args,"--compat")>=0;
+        quiet=checking&&Array.IndexOf(args,"--quiet")>=0;
+        dataDir=checking||preview?Path.GetFullPath(Path.Combine(Folder,"..","diagnostics")):
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PPIsland");
+        try {
+            Directory.CreateDirectory(dataDir);
+            bool first;
+            using(var signal=new EventWaitHandle(false,EventResetMode.AutoReset,Signal+(checking||preview?".Test":""),out first)){
+                if(!first){signal.Set();return 0;}
+                var app=new Application{ShutdownMode=ShutdownMode.OnMainWindowClose};
+                var win=new Island();
+                var again=ThreadPool.RegisterWaitForSingleObject(signal,delegate{
+                    if(!win.closed)win.Dispatcher.BeginInvoke(new Action(()=>win.ShowIsland("music")));
+                },null,Timeout.Infinite,false);
+                try{app.Run(win);}finally{again.Unregister(null);}
+                return exitCode;
+            }
+        }catch(Exception e){
+            Log("startup",e);
+            if(!checking&&!preview)MessageBox.Show("启动失败，请检查安装目录是否完整，以及 Microsoft Edge WebView2 运行时是否可用。\n"+e.Message,"PP 灵动岛");
+            return 1;
+        }
+    }
+
+    Island(){
+        Title="PP 灵动岛 · 暮色";
+        WindowStyle=WindowStyle.None;ResizeMode=ResizeMode.NoResize;
+        AllowsTransparency=true;Background=Brushes.Transparent;Topmost=true;
+        if(quiet)Opacity=0;
+        ShowInTaskbar=preview;ShowActivated=false;WindowStartupLocation=WindowStartupLocation.Manual;
+        UseLayoutRounding=true;
+        if(!checking&&!preview)ReadDisplayOptions(Path.Combine(dataDir,"options.txt"));
+        RefreshScreens();StartScreens();Place();
+#if DROP_FIXTURE
+        compat=true;
+#endif
+        Loaded+=Initialize;
+        // A composition controller becomes invalid as soon as WM_DESTROY
+        // reaches its parent. Release it during Closing while the HWND exists.
+        Closing+=(s,e)=>{if(!e.Cancel&&surface!=null){closed=true;surface.Dispose();}};
+        Closed+=OnExit;
+        // Cross-process and full-screen windows sometimes swallow the last
+        // mouse-leave message. Only check during an active pointer visit.
+        hoverCheck.Interval=TimeSpan.FromMilliseconds(65);
+        hoverCheck.Tick+=(s,e)=>{
+            Pixel point;
+            if(GetCursorPos(out point)&&WindowFromPoint(point)!=new WindowInteropHelper(this).Handle){
+                if(surface!=null)surface.EndVisit();else PointerLeft();
+            }
+        };
+        MouseLeave+=(s,e)=>{if(compat)PointerLeft();};
+        MouseEnter+=(s,e)=>{if(compat)PointerEntered();};
+        PreviewMouseDown+=(s,e)=>{if(compat&&view!=null){if(!IsActive)Activate();if(!view.IsKeyboardFocusWithin)view.Focus();}};
+        Microsoft.Win32.SystemEvents.DisplaySettingsChanged+=DisplayChanged;
+        DpiChanged+=(s,e)=>Dispatcher.BeginInvoke(new Action(Place));
+        timer.Interval=TimeSpan.FromMilliseconds(checking?600:750);
+        timer.Tick+=Tick;
+        since.Start();timer.Start();
+    }
+    void PointerEntered(){
+        if(dropTarget!=null&&dropTarget.Active)return;
+        hoverCheck.Start();
+        // SendMouseInput already delivers the real pointer to the DOM on DComp.
+        if(compat)Send(new{type="enter"});
+    }
+    void PointerLeft(){
+        if(dropTarget!=null&&dropTarget.Active)return;
+        hoverCheck.Stop();Send(new{type="leave"});
+    }
+    void DisplayChanged(object s,EventArgs e){if(!closed)Dispatcher.BeginInvoke(new Action(ScreensChanged));}
+    async void Initialize(object sender,RoutedEventArgs ev){
+        Loaded-=Initialize;
+        try{
+            if(!checking)MakeTray();
+            var environment=await CoreWebView2Environment.CreateAsync(null,Path.Combine(dataDir,"WebView"));
+            if(closed)return;
+            if(quiet)SetWindowRgn(new WindowInteropHelper(this).Handle,CreateRectRgn(0,0,0,0),false);
+            if(!compat){
+                try{
+                    surface=new CompositionView(this);Content=surface;
+                    surface.Entered+=PointerEntered;surface.Exited+=PointerLeft;
+                    await surface.Start(environment);
+                    if(closed)return;
+                    core=surface.Core;
+                }catch(Exception e){
+                    if(closed)return;
+                    Log("DirectComposition fallback",e);
+                    if(surface!=null)surface.Dispose();
+                    surface=null;Content=null;compat=true;
+                }
+            }
+            if(compat){
+                view=new WebView2CompositionControl{
+                    DefaultBackgroundColor=Drawing.Color.Transparent,AllowExternalDrop=false,Focusable=true
+                };
+#if DROP_FIXTURE
+                Content=DropFixture.Wrap(view);
+#else
+                Content=view;
+#endif
+                await view.EnsureCoreWebView2Async(environment);
+                if(closed)return;
+                core=view.CoreWebView2;
+            }
+            if(checking||preview)LogLine("surface="+(compat?"WPF":"DirectComposition"));
+            var cfg=core.Settings;
+            cfg.AreDefaultContextMenusEnabled=false;cfg.AreDevToolsEnabled=false;
+            cfg.IsStatusBarEnabled=false;cfg.IsZoomControlEnabled=false;
+            cfg.AreBrowserAcceleratorKeysEnabled=false;cfg.AreHostObjectsAllowed=false;
+            cfg.IsPinchZoomEnabled=false;cfg.IsSwipeNavigationEnabled=false;
+            cfg.IsGeneralAutofillEnabled=false;cfg.IsPasswordAutosaveEnabled=false;
+            core.SetVirtualHostNameToFolderMapping("island.pp.local",Path.Combine(Folder,"ui"),CoreWebView2HostResourceAccessKind.Deny);
+            core.NavigationStarting+=(s,e)=>{if(e.Uri!=Site)e.Cancel=true;};
+            core.NavigationCompleted+=(s,e)=>{if(!e.IsSuccess&&!closed)Fail("界面文件加载失败",null);};
+            core.NewWindowRequested+=(s,e)=>e.Handled=true;
+            core.PermissionRequested+=(s,e)=>e.State=CoreWebView2PermissionState.Deny;
+            core.DownloadStarting+=(s,e)=>e.Cancel=true;
+            core.WebMessageReceived+=Receive;
+            core.ProcessFailed+=(s,e)=>{
+                if(closed)return;
+                if(e.ProcessFailedKind==CoreWebView2ProcessFailedKind.RenderProcessExited&&!recovering){
+                    recovering=true;ready=false;since.Restart();StopPlayer();core.Reload();
+                }else if(e.ProcessFailedKind==CoreWebView2ProcessFailedKind.BrowserProcessExited)
+                    Fail("WebView2 已停止，请重新打开灵动岛",null);
+            };
+            core.Navigate(Site);
+        }catch(Exception ex){Fail("请检查 Microsoft Edge WebView2 运行时和应用文件",ex);}
+    }
+    void Fail(string msg,Exception ex){
+        if(closed)return;
+        timer.Stop();exitCode=2;
+        if(ex!=null)Log(msg,ex);else LogLine(msg);
+        if(!checking&&!preview)MessageBox.Show(msg+(ex==null?"":"\n"+ex.Message),"PP 灵动岛",MessageBoxButton.OK,MessageBoxImage.Error);
+        Close();
+    }
+    void Send(object obj){
+        if(closed||!ready)return;
+        if(!Dispatcher.CheckAccess()){
+            if(!Dispatcher.HasShutdownStarted)Dispatcher.BeginInvoke(new Action(()=>Send(obj)));
+            return;
+        }
+        try{core.PostWebMessageAsJson(json.Serialize(obj));}catch(Exception e){if(!closed)Log("post",e);}
+    }
+    void Receive(object sender,CoreWebView2WebMessageReceivedEventArgs ev){
+        if(closed||ev.Source!=Site)return;
+        try{
+            var text=ev.WebMessageAsJson;
+            if(text.Length>5000)return;
+            var msg=json.Deserialize<Dictionary<string,object>>(text);
+            string type=msg["type"] as string;
+            if(type=="hitAreas"){
+                if(surface==null)return;
+                var rows=msg["rects"] as System.Collections.ArrayList;
+                if(rows==null||rows.Count==0||rows.Count>5)return;
+                var regions=new List<Rect>();
+                foreach(object value in rows){
+                    var row=value as System.Collections.ArrayList;
+                    if(row==null||row.Count!=4)return;
+                    int x=(int)row[0],y=(int)row[1],w=(int)row[2],h=(int)row[3];
+                    if(x< -32||y< -32||x>1024||y>1024||w<1||h<1||w>1024||h>1024)return;
+                    regions.Add(new Rect(x,y,w,h));
+                }
+                surface.SetAreas(regions.ToArray());return;
+            }
+            if(type=="bounds"){
+                wantedW=Math.Max(456,Math.Min(912,(int)msg["width"]));
+                wantedH=Math.Max(480,Math.Min(880,(int)msg["height"]));
+                Place();return;
+            }
+            if(type=="ready"){
+                if(ready)return;
+                ready=true;recovering=false;since.Restart();
+                var handle=new WindowInteropHelper(this).Handle;
+                if(transfer==null)transfer=new FileTransfers(dataDir,Send,checking);
+                if(launcher==null)launcher=new Launcher(handle,dataDir,Send,ShowIsland,checking);
+                if(dropTarget==null)dropTarget=new IslandDrop(handle,Send,transfer);
+                transfer.Initialize();launcher.Initialize();
+                if(!checking&&!preview){
+                    try{
+                        if(mail==null)mail=new MailService(dataDir,Send){NewMail=ShowMailAlert};
+                        mail.Initialize();
+                    }catch{Send(new{type="mailError",message="无法打开邮箱存储，请检查本地应用目录。"});}
+                }
+                if(checking||preview)LogLine("ready: "+core.Environment.BrowserVersionString);
+                SendScreens();Send(new{type="motion",enabled=motionEnabled});
+                if(!checking)CheckFullscreen(true);
+                if(!hidden)player=new PlayerSession(Send,checking);
+                return;
+            }
+            if(!ready)return;
+            if(type.StartsWith("update",StringComparison.Ordinal)){
+                if(checking||preview){
+                    Send(new{type="updateState",current=ReleaseVersion.Number,state="idle",message="预览模式不下载更新。"});
+                }else{
+                    if(updates==null)updates=new ReleaseUpdater(dataDir,Send,()=>{
+                        if(!closed&&!Dispatcher.HasShutdownStarted)Dispatcher.BeginInvoke(new Action(()=>Close()));
+                    });
+                    updates.Handle(type);
+                }
+                return;
+            }
+            if(HandleScreenSettings(type,msg))return;
+            if(type=="pickFiles"||type=="chooseApp"||type=="saveFile"){
+                Dispatcher.BeginInvoke(new Action(()=>{if(!closed&&!launcher.Handle(type,msg))transfer.Handle(type,msg);}));
+                return;
+            }
+            if(!checking&&!preview&&type.StartsWith("auth",StringComparison.Ordinal)){
+                if(auth==null)auth=new AuthCodes(dataDir,Send);
+                if(auth.Handle(type,msg))return;
+                if(type=="authMail"&&mail==null){
+                    object request;msg.TryGetValue("request",out request);
+                    Send(new{type="authResult",request,error=true,message="邮箱服务未就绪，请检查本地存储。"});return;
+                }
+            }
+            if(mail!=null&&mail.Handle(type,msg))return;
+            if(launcher.Handle(type,msg)||transfer.Handle(type,msg))return;
+            if(type=="openPlayer"&&!checking){
+                if(!PlayerSession.OpenPlayer())Send(new{type="playerError"});
+                return;
+            }
+            if(type=="validated"&&checking){LogLine(text);return;}
+            if(type=="probe"&&(checking||preview)){Inspect(msg,text);return;}
+            if(player==null||!msg.ContainsKey("id")||!(msg["id"] is int))return;
+            int id=(int)msg["id"];if(id<1)return;
+            if(type=="control"){
+                var action=msg["action"] as string;
+                double ratio=-1;
+                if(action=="seek"&&msg.ContainsKey("ratio")&&(msg["ratio"] is int||msg["ratio"] is decimal||msg["ratio"] is double))
+                    ratio=Convert.ToDouble(msg["ratio"]);
+                player.Control(id,action,msg["title"] as string,ratio);
+            }
+            if(type=="lyrics")player.Lyrics(id,msg["trackId"] as string);
+        }catch(Exception ex){Log("message",ex);}
+    }
+    void ShowMailAlert(string account,string address,int count){
+        if(closed||Dispatcher.HasShutdownStarted)return;
+        Dispatcher.BeginInvoke(new Action(()=>{
+            if(closed||tray==null)return;
+            lastMailAccount=account;
+            try{tray.ShowBalloonTip(6500,"PP 灵动岛 · 新邮件",address+" 收到 "+count+" 封新邮件。点击查看收件箱。",Forms.ToolTipIcon.Info);}
+            catch(Exception ex){Log("mail notification",ex);}
+        }));
+    }
+    void MakeTray(){
+        menu=TrayRenderer.NewMenu();
+        menu.Items.Add("展开灵动岛",null,(s,e)=>ShowIsland("music"));
+        menu.Items.Add("快捷启动",null,(s,e)=>ShowIsland("openSearch"));
+        menu.Items.Add("文件互传",null,(s,e)=>ShowIsland("share"));
+        menu.Items.Add("设置",null,(s,e)=>ShowIsland("settings"));
+        menu.Items.Add(new Forms.ToolStripSeparator());
+        var motion=new Forms.ToolStripMenuItem("交互动效"){Checked=motionEnabled,CheckOnClick=true};
+        motion.Click+=(s,e)=>{
+            motionEnabled=motion.Checked;Send(new {type="motion",enabled=motionEnabled});SaveOptions();
+        };menu.Items.Add(motion);
+        edgeOption=new Forms.ToolStripMenuItem("浏览器在前台或应用全屏时收起"){Checked=autoEdge,CheckOnClick=true};
+        edgeOption.Click+=(s,e)=>{
+            autoEdge=edgeOption.Checked;
+            if(!SaveOptions()){autoEdge=!autoEdge;edgeOption.Checked=autoEdge;}
+            SendScreens();CheckFullscreen(false);
+        };menu.Items.Add(edgeOption);
+        menu.Items.Add(new Forms.ToolStripSeparator());
+        var visibility=new Forms.ToolStripMenuItem("暂时隐藏");
+        visibility.Click+=(s,e)=>{
+            if(hidden){ShowIsland("collapse");return;}
+            hidden=true;Send(new{type="collapse"});Hide();StopPlayer();
+        };
+        menu.Opening+=(s,e)=>visibility.Text=hidden?"重新显示":"暂时隐藏";
+        menu.Items.Add(visibility);
+        menu.Items.Add("退出 PP 灵动岛",null,(s,e)=>Close());
+        foreach(Forms.ToolStripItem item in menu.Items)if(item is Forms.ToolStripMenuItem)item.Padding=new Forms.Padding(4,6,18,6);
+        tray=new Forms.NotifyIcon{
+            Text="PP 灵动岛 · 右键设置和退出",Icon=Drawing.Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location),
+            ContextMenuStrip=menu,Visible=true
+        };
+        tray.BalloonTipClicked+=(s,e)=>{
+            if(lastMailAccount==null)return;
+            if(hidden)ShowIsland("collapse");
+            Activate();if(surface!=null)surface.FocusBrowser();else if(view!=null)view.Focus();
+            Send(new{type="openInbox",account=lastMailAccount});
+        };
+        tray.MouseClick+=(s,e)=>{if(e.Button==Forms.MouseButtons.Left)ShowIsland("music");};
+    }
+    void WriteOptions(string path){
+        File.WriteAllText(path,"motion="+(motionEnabled?"on":"off")+"\nfullscreen="+(autoEdge?"on":"off")+"\nscreen="+pinnedKey);
+    }
+    bool SaveOptions(){
+        try{
+            WriteOptions(Path.Combine(dataDir,"options.txt"));
+            return true;
+        }catch(Exception e){Log("options",e);return false;}
+    }
+    void ShowIsland(string command){
+        if(closed)return;
+        if(hidden){
+            hidden=false;Place();Show();
+            if(ready&&player==null)player=new PlayerSession(Send);
+        }
+        Place();Topmost=true;
+        if(command=="search"||command=="openSearch"||command=="settings"||command=="todo"){
+            Activate();if(surface!=null)surface.FocusBrowser();else if(view!=null)view.Focus();
+        }
+        Send(new{type=command});
+    }
+    void StopPlayer(){if(player!=null){player.Dispose();player=null;}}
+    void OnExit(object sender,EventArgs e){
+        closed=true;timer.Stop();hoverCheck.Stop();screens.Stop();
+        Microsoft.Win32.SystemEvents.DisplaySettingsChanged-=DisplayChanged;
+        if(tray!=null){tray.Visible=false;tray.Icon.Dispose();tray.Dispose();}
+        if(menu!=null)menu.Dispose();
+        StopPlayer();
+        if(dropTarget!=null)dropTarget.Dispose();
+        if(launcher!=null)launcher.Dispose();
+        if(transfer!=null)transfer.Dispose();
+        if(updates!=null)updates.Dispose();
+        if(mail!=null)mail.Dispose();
+        if(surface!=null)surface.Dispose();
+        if(view!=null)view.Dispose();
+    }
+
+    // Packaged smoke test: only inspect our own bounds and the presentation
+    // state of this window. Never simulate input or send playback commands.
+    [StructLayout(LayoutKind.Sequential)] struct Pixel{public int x,y;}
+    [DllImport("user32.dll")]static extern bool GetCursorPos(out Pixel point);
+    [DllImport("user32.dll")]static extern IntPtr WindowFromPoint(Pixel p);
+    [DllImport("user32.dll")]static extern int GetWindowLong(IntPtr h,int n);
+    bool Hit(double x,double y){
+        var pt=PointToScreen(new Point(x,y));
+        return WindowFromPoint(new Pixel{x=(int)pt.X,y=(int)pt.Y})==new WindowInteropHelper(this).Handle;
+    }
+    void Inspect(Dictionary<string,object> msg,string text){
+        string mode=msg["mode"] as string;
+        int h=(int)msg["height"],w=(int)msg["width"];
+        bool center=!quiet&&Hit(Width/2,mode=="edge"?2:12+Math.Min(25,h/2));
+        bool pass=!Hit(6,Height-10)&&!Hit(8,35);
+        bool top=(GetWindowLong(new WindowInteropHelper(this).Handle,-20)&8)!=0;
+        if(surface!=null){
+            double mid=surface.ActualWidth/2;
+            double y=(int)msg["edgeTop"]/VisualTreeHelper.GetDpi(this).DpiScaleY+h/2;
+            bool covered=VisualTreeHelper.HitTest(surface,new Point(mid,y))!=null;
+            bool outside=VisualTreeHelper.HitTest(surface,new Point(4,30))==null;
+            if(quiet)center=covered;
+            pass=pass&&covered&&outside;
+        }
+        LogLine(text+" center="+center+" pass="+pass+" top="+top);
+        if((bool)msg["ready"]&&top&&(center||quiet)&&pass){
+            if((int)msg["apps"]>0)catalogOK=true;
+            if((bool)msg["qr"])qrOK=true;
+            if(mode=="compact"&&w>100&&h==46)compactOK=true;
+            if(mode=="open"&&h>=200&&Math.Abs(h/6.0-(int)msg["menu"])<=1&&(int)msg["controls"]==5)openOK=true;
+            if((bool)msg["settings"])settingsOK=true;
+            if(mode=="edge"&&w==86&&h==7&&(int)msg["edgeTop"]==2)edgeOK=true;
+            if((bool)msg["maxed"]&&mode=="compact")peekOK=true;
+            if((bool)msg["maxed"]&&mode=="open")dwellOK=true;
+            if(mode=="open"&&(string)msg["page"]=="share"&&(int)msg["files"]==2)dropOK=true;
+        }
+    }
+    async void CheckFiles(){downloadOK=await transfer.VerifyDownload();}
+    void Tick(object sender,EventArgs args){
+        long ms=since.ElapsedMilliseconds;
+        if(!ready){if(ms>22000)Fail("界面未能正常初始化",null);return;}
+        if(player!=null)player.Health();
+
+        if(preview){
+            if(ms>180000){Close();return;}
+            if(!hidden)Send(new{type="probe"});
+        }
+        if(!checking)return;
+        if(nextTest==0&&ms>=1700){
+            if(quiet)displaysOK=VerifyDisplays();
+            Send(new{type="music"});nextTest++;
+        }
+        if(nextTest==1&&ms>=4100){Send(new{type="settings"});nextTest++;}
+        if(nextTest==2&&ms>=6100){Send(new{type="collapse"});nextTest++;}
+        if(nextTest==3&&ms>=6950){Send(new{type="fullscreen",enabled=true});nextTest++;}
+        if(nextTest==4&&ms>=8300){Send(new{type="enter"});nextTest++;}
+        if(nextTest==5&&ms>=11500){Send(new{type="leave"});Send(new{type="fullscreen",enabled=false});nextTest++;}
+        if(nextTest==6&&ms>=12400){
+            nextTest++;
+            var data=new Forms.DataObject();
+            data.SetData(Forms.DataFormats.FileDrop,new[]{Path.Combine(Folder,"LICENSE.txt"),Path.Combine(Folder,"NOTICE.txt")});
+            var files=(System.Runtime.InteropServices.ComTypes.IDataObject)data;
+            uint effect=7;
+            dropTarget.DragEnter(files,0,0,ref effect);
+            for(int i=0;i<8;i++)dropTarget.DragOver(0,0,ref effect);
+            dropTarget.Drop(files,0,0,ref effect);
+            LogLine("File drop effect="+effect);
+        }
+        if(nextTest==7&&ms>=13200){
+            nextTest++;
+            transfer.CheckLocal();
+            CheckFiles();
+        }
+        if(ms>=15900){
+            LogLine("catalog="+catalogOK+" qr="+qrOK+" download="+downloadOK);
+            LogLine("compact="+compactOK+" open="+openOK+" settings="+settingsOK+" edge="+edgeOK+" peek="+peekOK+" dwell="+dwellOK+" drop="+dropOK);
+            exitCode=displaysOK&&compactOK&&openOK&&settingsOK&&edgeOK&&peekOK&&dwellOK&&dropOK&&catalogOK&&qrOK&&downloadOK?0:3;
+            Close();return;
+        }
+        Send(new{type="probe"});
+    }
+}

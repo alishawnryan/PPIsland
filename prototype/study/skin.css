@@ -1,0 +1,180 @@
+/* A shared surface, a single spring and compact, high contrast controls. */
+:root{
+  --ease:cubic-bezier(.18,.85,.27,1);--spring:cubic-bezier(.18,.89,.25,1.085);
+  --line:#ffffff17;--shade:#ffffff8a;--mist:#fff9;--soft:#ffffff10;--iris:#9bc8ff;
+  --frost:#ffffff0e;--lit:#ffffff14;--hairline:#ffffff19;
+  font:14px/1.42 "SF Pro Text","Segoe UI Variable Text","Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif;
+  -webkit-font-smoothing:antialiased;color:#f7f7f8;font-synthesis:none;
+}
+#dock{--g:18px;--pad:26px;--tone:var(--accent);--rise:cubic-bezier(.2,.88,.23,1.035)}
+#dock.narrow{--g:11px;--pad:18px}
+#dock #music{--tone:var(--accent)}
+#dock[data-page=mail],#dock #mail{--tone:#82b9ff}
+#dock[data-page=search],#dock #search{--tone:#99d4cf}
+#dock[data-page=todo],#dock #todo{--tone:#ffca6c}
+#dock[data-page=share],#dock #share,#dock[data-mode=drag]{--tone:#8fbfff}
+#dock .page{--iris:var(--tone);--mist:#fff9;--lit:color-mix(in srgb,var(--tone) 13%,transparent)}
+#dock[data-mode=open] #island,#dock #island{
+  background:#08080a;
+  transition:clip-path .29s cubic-bezier(.33,0,.17,1);
+  will-change:clip-path;
+}
+#dock[data-mode=open] #island{transition:clip-path .33s var(--rise)}
+#dock[data-mode=edge] #island{background:#101014}
+#dock:before,#dock:not([data-mode=open]):before{
+  pointer-events:none;opacity:1;box-shadow:0 3px 7px -3px #100e1a38,0 9px 23px -8px #100e1a4f;
+  transition:box-shadow .26s ease,opacity .28s;
+}
+#dock[data-mode=open]:before{box-shadow:0 3px 7px -3px #1c112432,0 13px 25px -10px #17122447,0 32px 72px -27px #140c2761;animation:shadowIn .33s both}
+@keyframes shadowIn{from{opacity:0}to{opacity:1}}
+#dock .rim{box-shadow:inset 0 1px #ffffff24,inset 0 0 0 1px #ffffff0b;pointer-events:none}
+#dock .tint{inset:0;position:absolute;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 73% 105% at 3% -9%,color-mix(in srgb,var(--bleed) 27%,transparent),transparent 87%),radial-gradient(ellipse at 95% 140%,#84849611,transparent 65%);transition:opacity .32s}
+#dock[data-mode=open]:not([data-page=music]) .tint{opacity:0}
+#dock #island:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 0 -65%,color-mix(in srgb,var(--tone) 17%,transparent),transparent 70%);opacity:0;transition:opacity .22s}
+#dock[data-mode=open]:not([data-page=music]) #island:before{opacity:.85}
+#dock[data-mode=compact] .tint{opacity:.26}
+#dock #collapse{top:14px;right:16px;height:28px;width:28px;background:#ffffff0d;opacity:1;color:#fffa}
+#dock #collapse svg{width:14px;height:14px;stroke-width:2.2}
+#dock #collapse:hover{background:#ffffff1f;color:white}
+#dock #collapse:active{transform:scale(.88)}
+#dock button{outline-offset:-2px;-webkit-tap-highlight-color:transparent}
+#dock button:focus-visible,#sizePanel button:focus-visible{outline:2px solid color-mix(in srgb,var(--tone,#fff) 80%,transparent)}
+#dock button:active:not(:disabled){transform:none}
+#dock .page{padding:14px var(--pad) 9px;transform-origin:center}
+#dock[data-mode=open] .page.travelling{visibility:visible;will-change:transform,opacity,filter}
+/* A short-lived backing keeps two moving text layers from showing through. */
+#dock .page.travelling:before{content:"";position:absolute;inset:0;z-index:-1;border-radius:var(--ui-r);background:radial-gradient(ellipse 72% 80%,#08080a 52%,transparent);opacity:0;transition:opacity 55ms;pointer-events:none}
+#dock .page.travelling.shield:before{opacity:1}
+#dock .page header{height:29px;margin-bottom:10px;gap:10px;padding-right:31px}
+#dock .page header h2{font-weight:600;letter-spacing:.25px;font-size:17px}
+#dock .page header .minor{color:#fffa;font-size:11.5px;font-weight:400}
+#dock.short .page header{margin-bottom:6px;height:28px}
+#dock.short #collapse{top:10px}
+#dock .page .plain{font-size:12px}
+#dock .page .icon{color:#ffffffa6}
+#dock .icon:hover{background:#ffffff11;color:#fff}
+#dock .scroller{scrollbar-width:thin;scrollbar-color:#ffffff2b transparent}
+#dock[data-mode=open] .page.active{filter:none}
+#island .page:not(.active){pointer-events:none}
+#dock #nav{bottom:0;left:var(--g);right:var(--g);align-items:center;--chip:clamp(27px,calc(var(--menu-h) - 11px),35px)}
+#dock #nav:before{height:1px;left:6px;right:6px;background:#ffffff14}
+#dock #nav:after{top:calc(50% - var(--chip) / 2 - 1px);height:var(--chip);width:20%;border-radius:calc(var(--chip) * .94) / 50%;
+  background:color-mix(in srgb,var(--tone) 12%,#ffffff05);transform:translate3d(calc(100% * var(--slot)),0,0) scaleX(.53);
+  transition:transform .25s cubic-bezier(.2,.88,.24,1.07),border-radius .28s,background .24s;box-shadow:inset 0 1px #ffffff06}
+#dock #nav[data-labels]:after{border-radius:calc(var(--chip) * .56) / 50%;transform:translate3d(calc(100% * var(--slot)),0,0) scaleX(.89)}
+#dock #nav button{color:#a5a5ab;padding:0 0 2px;gap:0;letter-spacing:0;isolation:isolate}
+#dock #nav button:before{display:none}
+#dock #nav button svg{width:19px;height:19px;stroke-width:1.8;transform:none;translate:0;transition:translate .32s var(--spring),color .29s}
+#dock #nav button[aria-current=true]{color:var(--tone)}
+#dock #nav button[aria-current=true] svg{stroke-width:2.05}
+#dock #nav button:hover{color:#fff}
+#dock #nav button span{font-size:12px;font-weight:500;letter-spacing:.3px;opacity:0;transform:translate(4px,3px);color:transparent;filter:blur(3px);transition:opacity .31s ease,color .38s,filter .34s,transform .35s var(--ease)}
+#dock #nav[data-labels] button span{opacity:1;filter:blur(0);transform:translate(2px,0);color:inherit;transition-duration:.16s,.17s,.18s,.23s}
+#dock #nav[data-labels] button svg{translate:-15px;transform:none}
+#dock #nav[data-labels] button b{transform:translateX(-15px)}
+#dock #nav button b{width:5px;height:5px;left:calc(50% + 8px);top:calc(50% - 11px);background:#ff775e;box-shadow:0 0 0 1.5px #0b0b0b}
+#dock.narrow #nav button span{font-size:11px}
+#dock.narrow #nav button svg{width:18px;height:18px}
+#dock #mini{height:46px;padding:0 52px}
+#dock #mini .words{font-size:13px;line-height:1.65;color:#f4f4f4;letter-spacing:.45px;overflow:hidden;text-overflow:ellipsis}
+#dock #miniArt{left:7px;top:7px;width:32px;height:32px;border-radius:11px;box-shadow:0 0 0 1px #fff2}
+#dock .miniProgress{left:60px;right:60px;bottom:6px;height:1.5px;opacity:.78}
+#dock .miniBeat{right:16px}
+#dock .bigBeat i,#dock .miniBeat i{background:var(--accent);width:2.6px}
+#dock .miniBeat i{width:2px}
+#dock #rest{color:#fff}
+#dock #dot{background:#ff765e;box-shadow:none}
+#dock[data-mode=compact] #dot{top:9px;left:calc(50% + var(--pill) / 2 - 15px)}
+.coverFlight{pointer-events:none;position:fixed;z-index:20;top:0;left:0;width:96px;height:96px;border-radius:19px;transform-origin:0 0;overflow:hidden;visibility:hidden}
+.coverFlight svg{width:100%;height:100%}
+#dock.flying #art,#dock.flying #miniArt{visibility:hidden}
+#dock #music{
+  --cover:clamp(76px,calc(var(--tall) * .37),124px);--inset:20px;--pad:24px;--trackGap:18px;
+  padding:var(--inset) var(--pad) 10px;display:flex;justify-content:space-between;
+}
+#dock.short #music{--inset:15px;--cover:77px;padding-bottom:7px}
+#dock.narrow #music{--trackGap:14px;--pad:19px;--cover:min(84px,calc(var(--tall)*.35))}
+#dock #music .trackTop{height:calc(var(--cover)*.61);padding:0 34px 0 calc(var(--cover) + var(--trackGap));gap:8px;justify-content:space-between}
+#dock #music .meta{gap:4px}
+#dock #music .meta strong{font:600 20px/1.28 "Segoe UI Variable Display","Microsoft YaHei UI",sans-serif;letter-spacing:.35px}
+#dock #music .meta .byline{max-width:100%;font-size:13px;color:#ffffff9c;gap:6px;letter-spacing:.05px}
+#dock #music .meta .byline:hover{color:#fff}
+#dock #music .meta .byline .sep{opacity:.6}
+#dock #music .meta .byline svg{width:12px;color:inherit}
+#dock #music .bigBeat{margin-top:1px;gap:2.6px;align-self:flex-start;height:24px}
+#dock #music .bigBeat i{width:3px;height:21px}
+#dock #music .bigBeat i:is(:first-child,:last-child){height:8px}
+#dock #music .bigBeat i:nth-child(2n){height:16px}
+#dock:is([data-mode=open],.morphing) #music:is(.active,.travelling) #art{width:var(--cover);height:var(--cover);left:var(--pad);top:var(--inset);opacity:1;border-radius:calc(var(--cover) * .205);box-shadow:0 6px 19px #0006;transition:scale .24s var(--spring);transform:none}
+#dock[data-mode=open][data-page=music] #music #art:hover{scale:1.03;transform:none}
+#dock #music #line{
+  position:absolute;top:calc(var(--inset) + var(--cover) * .62);left:calc(var(--pad) + var(--cover) + var(--trackGap));
+  right:var(--pad);margin:0;padding:0;max-width:none;display:flex;height:calc(var(--cover)*.38);min-height:0;justify-content:center;align-items:flex-start;gap:0;
+  font-size:15.5px;line-height:1.55;letter-spacing:.6px;text-align:left;font-weight:500;
+}
+#dock #music #line .outgoing{top:auto;color:#fffa}
+#dock #music #line .words{background-image:linear-gradient(90deg,var(--accent) max(0%,var(--sung) - 10%),#ffffffcf calc(var(--sung) + 8%));transition:opacity .18s}
+#dock #music #line:hover .words{opacity:.84}
+#dock #nextLine{display:none}
+#dock #music .timeline{margin-top:calc(var(--cover) * .39);height:25px;gap:12px}
+#dock #music .timeline time{font-size:11.5px;font-weight:550;color:#fff9;letter-spacing:.25px;font-variant-numeric:tabular-nums}
+#dock #music .scrub{height:25px;overflow:visible;touch-action:none}
+#dock[data-detail] #music .timeline .scrub #wave{height:4px;overflow:visible;background:linear-gradient(90deg,var(--accent) var(--progress),#ffffff33 var(--progress));transform:none;transition:height .2s var(--spring)}
+#dock #music .scrub #wave:after{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 1px #0002;transform:translate(-50%,-50%) scale(.001);transition:transform .24s var(--spring)}
+#dock[data-detail] #music .timeline :is(.scrub:hover,.scrub:focus-within) #wave,#dock.seeking #music .timeline .scrub #wave{height:6px}
+#dock #music :is(.scrub:hover,.scrub:focus-within) #wave:after,#dock.seeking #music .scrub #wave:after{transform:translate(-50%,-50%) scale(1.35)}
+#dock.seeking #music .timeline #now{color:var(--accent)}
+#dock #music .controls{height:51px;grid-template-columns:1fr 68px 65px 68px 1fr;padding:0 1px}
+#dock #music .controls button:not(.skip,#play){margin:0;color:#fffb}
+#dock #music .controls button[aria-pressed=true]:not(.skip,#play){color:var(--accent);background:#ffffff10}
+#dock #music .controls button[aria-pressed=true] svg{fill:none;animation:none}
+#dock #music .controls button svg{width:21px;height:21px}
+#dock #music .controls .skip{color:#fafafa}
+#dock #music .controls .skip svg{width:26px;height:26px}
+#dock #music .controls #play{width:43px;height:43px;background:#fafafa;color:#111114;box-shadow:none}
+#dock #music .controls #play:hover{background:#fff;scale:1.05;transform:none}
+#dock #music .controls #play svg{width:22px;height:22px}
+#dock.narrow #music .controls{grid-template-columns:1fr 56px 59px 56px 1fr}
+#dock.narrow #music .meta strong{font-size:18px}
+#dock.narrow #music #line{font-size:14px}
+#dock.short #music .controls{height:43px}
+#dock.short #music .controls #play{width:38px;height:38px}
+#dock:not([data-detail=""]) #music{--inset:13px;--cover:37px;--trackGap:11px;padding-bottom:7px}
+#dock:not([data-detail=""]) #music .trackTop{height:var(--cover)}
+#dock:not([data-detail=""]) #music .meta{gap:1px}
+#dock:not([data-detail=""]) #music .meta strong{font-size:15px}
+#dock:not([data-detail=""]) #music .meta .byline{font-size:11px}
+#dock:not([data-detail=""]) #music .timeline{margin-top:0;height:18px}
+#dock:not([data-detail=""]) #music .controls{height:38px}
+#dock:not([data-detail=""]) #music .controls #play{height:32px;width:32px}
+#dock:not([data-detail=""]) #music .controls .skip svg{height:21px;width:21px}
+#dock #playlist,#dock #sources{justify-content:safe center;overflow:auto;scrollbar-width:thin;padding:4px 0}
+#dock #playlist button,#dock #sources button{min-height:29px;flex-shrink:0}
+#dock #playlist button.active,#dock #sources button[aria-pressed=true]{color:var(--accent);background:color-mix(in srgb,var(--accent) 11%,transparent)}
+#dock #verses button{color:#fffa;font-size:12.5px;line-height:1.1}
+#dock #verses button.active{color:var(--accent);font-weight:550;font-size:14px}
+#dock.short #music #verses button:first-child,#dock.short #music #verses button:last-child{display:none}
+@media(max-width:410px){#dock #music .bigBeat{display:none}#dock #music .meta .byline{gap:4px;font-size:11.5px}#dock #music .trackTop{padding-right:18px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition-duration:0s!important;animation-duration:0s!important}}
+body.reduced :is(*,*:before,*:after){transition:none!important;animation:none!important}
+#dock[data-detail=list] #playlist,#dock[data-detail=sources] #sources{margin-top:3px;padding:2px 0;gap:0;scrollbar-width:none;justify-content:space-evenly}
+#dock[data-detail=list] #playlist button[data-do=importLrc]{position:absolute;top:16px;right:53px;padding:0 10px;height:26px;min-height:26px;border-radius:14px;background:#fff1;color:#fff9;font-size:11px;gap:5px}
+#dock[data-detail=list] #playlist button[data-do=importLrc]:hover{color:#fff;background:#fff2}
+#dock[data-detail=list] #playlist button[data-do=track],#dock[data-detail=sources] #sources button{flex:1;height:auto;min-height:23px;max-height:35px;font-size:12px;border-radius:10px}
+#dock[data-detail=list] #playlist button[data-do=track]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 42px;align-items:center;gap:8px}
+#dock[data-detail=list] #playlist .trackName{max-width:none}
+#dock[data-detail=list] #playlist button small:first-of-type{margin-left:0}
+#dock[data-detail=list] #playlist button small:last-child{font-variant-numeric:tabular-nums}
+#dock[data-detail]:not([data-detail=""]) #music .timeline .scrub{height:18px}
+#dock[data-detail]:not([data-detail=""]) #music .meta{max-width:calc(100% - 100px)}
+#dock.short[data-detail]:not([data-detail=""]) #music{--cover:32px;--inset:10px;padding-top:10px;padding-bottom:5px}
+#dock.short[data-detail]:not([data-detail=""]) #music .trackTop{height:32px}
+#dock.short[data-detail]:not([data-detail=""]) #music .controls{height:32px}
+#dock.short[data-detail]:not([data-detail=""]) #music .controls #play{width:30px;height:30px}
+#dock.short[data-detail=list] #playlist button[data-do=importLrc]{top:12px}
+#dock[data-detail]:not([data-detail=""]) .trackTop{padding-left:calc(var(--cover) + var(--trackGap))}
+@media(max-width:420px){
+  #dock[data-detail=list] #playlist button[data-do=importLrc]{width:28px;font-size:0;padding:0;gap:0}
+  #dock[data-detail]:not([data-detail=""]) #music .meta{max-width:calc(100% - 41px)}
+  #dock #music .meta strong{font-size:17px}
+}

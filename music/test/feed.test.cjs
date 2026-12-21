@@ -1,0 +1,71 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const {Feed}=require('../feed.cjs');
+const {providerURL}=require('../providers.cjs');
+const track={name:'花',id:'51',duration:50000,provider:'netease',artist:'一'};
+const cues=[{at:5000,text:'初'},{at:10000,text:'末'}];
+test('两家服务只能接收各自合法的曲目 ID',()=>{
+  assert.equal(new URL(providerURL(track)).searchParams.get('id'),'51');
+  assert.throws(()=>providerURL({...track,id:'1&test=true'}));
+  assert.throws(()=>providerURL({...track,provider:'qq',id:'../test'}));
+  assert.equal(new URL(providerURL({provider:'qq',id:'0039MnYb0qxYhV'})).searchParams.get('songmid'),'0039MnYb0qxYhV');
+});
+test('切歌丢弃迟到的歌词响应，页面收起时仍按真实进度定位',async()=>{
+  const pending={};
+  const feed=new Feed(t=>new Promise(resolve=>pending[t.id]=resolve));
+  feed.accept(track,{ratio:.2,playing:true},0);
+  const next={...track,id:'52'};
+  feed.accept(next,{ratio:.3,playing:true},10);
+  pending['51'](cues);await new Promise(setImmediate);
+  assert.equal(feed.cues.length,0);
+  pending['52'](cues);await new Promise(setImmediate);
+  assert.equal(feed.accept(next,{ratio:.1,playing:false},20).index,0);
+  const state=feed.accept(next,{ratio:.3,playing:true,line:'末'},30);
+  assert.equal(state.position,15000);assert.equal(state.index,1);assert.equal(state.matches,true);
+  assert.equal(feed.accept(next,{ratio:.03,playing:false},40).index,-1);
+  assert.equal(feed.accept(null,null,50),null);
+  assert.equal(feed.cues.length,0);
+});
+test('进度缺失可直接显示客户端当前行，网络失败后重试',async()=>{
+  let calls=0;
+  const feed=new Feed(async t=>{if(++calls===1)throw Error('timeout');return cues});
+  feed.accept(track,{ratio:.3,playing:true},0);
+  await new Promise(setImmediate);
+  const sample=feed.accept(track,{ratio:null,line:'末',playing:true},5000);
+  assert.equal(sample.position,null);
+  assert.equal(sample.fallback,'末');
+  feed.accept(track,{ratio:.3,playing:true},22000);
+  await new Promise(setImmediate);
+  assert.equal(feed.cues.length,2);
+});
+test('最小化期间只在有播放器音频活动时续算，静音停止、恢复后重新校准',async()=>{
+  const feed=new Feed(async()=>cues);
+  const sample=(now,ratio,minimized,audible,playing)=>feed.accept(track,{ratio,minimized,audible,playing},now);
+  sample(0,.14,false,true,true);
+  await new Promise(setImmediate);
+  assert.equal(sample(500,.14,true,true,true).position,7500);
+  const run=sample(5000,.14,true,true,null);
+  assert.equal(run.position,12000);assert.equal(run.index,1);assert.equal(run.measured,false);
+  assert.equal(run.estimated,true);
+  sample(5400,.14,true,false,false);
+  const pause=sample(7800,.14,true,false,false);
+  assert.equal(pause.playing,false);
+  assert.equal(sample(10000,.14,true,false,false).position,pause.position);
+  assert.equal(sample(10600,.35,false,false,false).position,17500);
+  assert.equal(sample(10800,.1,false,false,false).position,5000);
+});
+test('后台改变曲目且没有可用进度时不借用之前的歌曲位置',()=>{
+  const feed=new Feed(async()=>cues);
+  feed.accept(track,{ratio:.17,minimized:false,playing:true},0);
+  const current=feed.accept({...track,id:'55'},{ratio:.17,minimized:true,audible:true},2000);
+  assert.equal(current.position,null);
+});
+test('未命中播放列表时只显示客户端文字和相对进度，禁止猜歌和发网络请求',()=>{
+  const feed=new Feed(()=>{throw Error('unexpected request')});
+  const raw={title:'雾 - 甲',line:'原声',ratio:.61,playing:true};
+  const state=feed.accept(null,raw,0);
+  assert.equal(state.track.name,'雾');
+  assert.equal(state.fallback,'原声');
+  assert.equal(state.relative,.61);
+  assert.equal(state.position,null);
+  assert.equal(feed.accept(null,null,10),null);
+});

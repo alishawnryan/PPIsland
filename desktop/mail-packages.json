@@ -1,0 +1,121 @@
+[
+  {
+    "package": "MailKit",
+    "version": "5.1.1",
+    "lib": "net48",
+    "dll": "MailKit.dll",
+    "hash": "9AED4FEF29F239E804CA31BD05A01BAB3B21B7B56D6FE4EBF7DFACBFA32DA2F4"
+  },
+  {
+    "package": "Microsoft.Bcl.AsyncInterfaces",
+    "version": "10.0.16",
+    "lib": "net462",
+    "dll": "Microsoft.Bcl.AsyncInterfaces.dll",
+    "hash": "BDE6E975DA89D97DBAA3D049219B63C2F64C5625AB91FB20F3DFAF9BCFF75FF8"
+  },
+  {
+    "package": "Microsoft.Bcl.Cryptography",
+    "version": "10.0.16",
+    "lib": "net462",
+    "dll": "Microsoft.Bcl.Cryptography.dll",
+    "hash": "9402875F0EB9FB8C4A314B33F69E4046DD471FB163A6869A5948E5F9AC11D97B"
+  },
+  {
+    "package": "Microsoft.Identity.Client",
+    "version": "4.94.0",
+    "lib": "net472",
+    "dll": "Microsoft.Identity.Client.dll",
+    "hash": "9A7848D0805A6C15F80A3D75F0E6B0B8684380B577067374519FF520D7506E75"
+  },
+  {
+    "package": "Microsoft.IdentityModel.Abstractions",
+    "version": "8.14.0",
+    "lib": "net472",
+    "dll": "Microsoft.IdentityModel.Abstractions.dll",
+    "hash": "6E40AECF55A3E7A37E2C758BBC728B702B4846A04AFB7939BC3DAA7C1EF15CA9"
+  },
+  {
+    "package": "MimeKit.Core",
+    "version": "5.1.1",
+    "lib": "net48",
+    "dll": "MimeKit.Core.dll",
+    "hash": "9DA583A58E3D3A6EE6A24922B2A532381BDEEFC5EA3B8FEA5F5D1BBA23233B2B"
+  },
+  {
+    "package": "System.Buffers",
+    "version": "4.6.1",
+    "lib": "net462",
+    "dll": "System.Buffers.dll",
+    "hash": "B00451E91D016FBEC091AD1E361F3A7015E1D91D4047F7E48A74455B2A673D79"
+  },
+  {
+    "package": "System.Diagnostics.DiagnosticSource",
+    "version": "10.0.16",
+    "lib": "net462",
+    "dll": "System.Diagnostics.DiagnosticSource.dll",
+    "hash": "2A81AEFA7BB14C5934F4E1E282A33A33097489F526E8B527CCB5E27BFAC83404"
+  },
+  {
+    "package": "System.Formats.Asn1",
+    "version": "10.0.16",
+    "lib": "net462",
+    "dll": "System.Formats.Asn1.dll",
+    "hash": "6C9C12AE014F2B539A505EBB98D9C4C8D026E3D9C70DF5D62A5591CDBBBBD7F2"
+  },
+  {
+    "package": "System.IO.Pipelines",
+    "version": "10.0.16",
+    "lib": "net462",
+    "dll": "System.IO.Pipelines.dll",
+    "hash": "8DDE2B09AFDA3D8F30F1DD5057109E9137F2CF575639D9C968EE3391A78237B3"
+  },
+  {
+    "package": "System.Memory",
+    "version": "4.6.3",
+    "lib": "net462",
+    "dll": "System.Memory.dll",
+    "hash": "26078AEB758C9AE985E8BF851F973026061DA6A5EB4837204D0C2D2204C72955"
+  },
+  {
+    "package": "System.Numerics.Vectors",
+    "version": "4.6.1",
+    "lib": "net462",
+    "dll": "System.Numerics.Vectors.dll",
+    "hash": "2BC500A86DCB02F2032D6D877F9E2D6E9E4A79080E57239B4198679D4031F2C7"
+  },
+  {
+    "package": "System.Runtime.CompilerServices.Unsafe",
+    "version": "6.1.2",
+    "lib": "net462",
+    "dll": "System.Runtime.CompilerServices.Unsafe.dll",
+    "hash": "5F6A7F53AF3465F92BEB6DA873EBE0E496206C313313B98BADEE4355A6B25937"
+  },
+  {
+    "package": "System.Text.Encodings.Web",
+    "version": "10.0.16",
+    "lib": "net462",
+    "dll": "System.Text.Encodings.Web.dll",
+    "hash": "FE42AB593DD56A97CCCA21B9D9CF7D372387FFCAB1EB790222D83CA95F62A553"
+  },
+  {
+    "package": "System.Text.Json",
+    "version": "10.0.16",
+    "lib": "net462",
+    "dll": "System.Text.Json.dll",
+    "hash": "017DFC648FB2ACD4D3D0E9E650A43725FDBEDF2CD3CEF9CE07DA4246A9EEE5ED"
+  },
+  {
+    "package": "System.Threading.Tasks.Extensions",
+    "version": "4.6.3",
+    "lib": "net462",
+    "dll": "System.Threading.Tasks.Extensions.dll",
+    "hash": "1ABC92C7517A021EAD7E79D0B7F3C70BE75BCE0FAC7CFE3B38E157D32245FF1A"
+  },
+  {
+    "package": "Otp.NET",
+    "version": "1.4.1",
+    "lib": "net461",
+    "dll": "Otp.NET.dll",
+    "hash": "3380499E3D07DADF549465CCEBDDD678F66E34C3127EB677922AFDE650CB7CC4"
+  }
+]

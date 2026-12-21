@@ -1,0 +1,54 @@
+#dock #mail header .icon{width:24px;height:25px;flex-shrink:0;color:#ffffffa8}
+#dock #mail header .icon:hover{color:white;background:#ffffff17}
+#dock #mail header .icon svg{width:16px;height:16px}
+#dock #mail #unread{margin-right:auto}
+#dock #mail #markRead{margin:0}
+#dock #mailManage,#dock #letter{flex:1;min-height:0;overflow-wrap:anywhere}
+#dock #letter p{white-space:pre-wrap;user-select:text}
+#dock #letter small,#dock .accountRow small{font-size:11px;color:#ffffff95}
+#dock #letter .plain,#dock .mailAdd,#dock #mailManage .plain{color:var(--tone);font-size:12px}
+#dock #mail .mailAdd,#dock .mailEmpty{display:block;font-size:13px;margin:10px auto;padding:8px 17px;background:#85b8ff14;border-radius:17px;text-align:center}
+#dock .mailEmpty{color:#ffffff8a;background:none}
+#dock #mailChoices{display:flex;gap:3px;background:#ffffff0d;border-radius:12px;padding:3px;margin:3px 0 9px}
+#dock #mailChoices button{flex:1;font-size:12px;height:24px;border-radius:9px;color:#ffffffa6}
+#dock #mailChoices button[aria-pressed=true]{background:#ffffff21;color:white}
+#dock #mailManage .mailInputs,#dock #mailManage .accountRow{display:flex;gap:8px;align-items:center}
+#dock #mailManage .accountRow{padding:6px 2px;font-size:12px}
+#dock #mailManage .copy{flex:1;overflow:hidden}
+#dock #mailManage input{min-width:0;flex:1 1 0;padding:0 10px;height:32px;font-size:12px;color:white;border:0;background:#ffffff12;border-radius:11px}
+#dock #mailManage input:focus{box-shadow:inset 0 0 0 1px #82b9ff99}
+#dock #mailManage .plain{flex:none;background:#82b9ff19;padding:7px 10px;border-radius:11px}
+#dock #mailHint,#dock .mailWarning{font-size:11.5px;color:#ffffffa6;margin:9px 3px 0;line-height:1.5}
+#dock #mailHint.bad,#dock .mailWarning{color:#ffb58e}
+#dock #mail .avatar img{width:21px;height:21px}
+
+#dock #mail header{gap:5px;flex-shrink:0}
+#dock #mail #mailSwitcher{min-width:0;gap:7px;font-size:13px;font-weight:550;color:#fafafa;max-width:66%;padding:0 3px 0 0;border-radius:9px}
+#dock #mailSwitcher:hover{background:#ffffff0d}
+#dock #mailSwitcher span:not(.avatar){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dock #mailSwitcher svg{width:13px;height:13px;transform:rotate(90deg);color:#fffa;flex:none}
+#dock #mailSwitcher .avatar{width:21px;height:21px;border-radius:7px;flex:none;background:#fff}
+#dock #mailSwitcher .avatar img{width:16px;height:16px}
+#dock #mail header :is(#markRead,#unread){flex:none;white-space:nowrap}
+#dock #mail #markRead{padding:2px 4px}
+#dock #mail #providers{flex:none}
+#dock #mail .letterRow .copy{flex:1;min-width:0}
+#dock #mail .letterRow .copy :is(strong,span){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dock #mail .letterRow .dot{display:inline-block;margin-right:6px;vertical-align:2px}
+#dock #mail .tail{max-width:26%;align-items:flex-end}
+#dock #mail .tail small{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff7;font-size:10.5px}
+#dock #mail .tail small:empty{display:none}
+#dock #mail .selectAccount{width:100%;text-align:left;border-radius:12px;padding:8px 11px;gap:12px}
+#dock #mail .selectAccount .copy{align-items:flex-start;gap:3px}
+#dock #mail .selectAccount .copy strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+#dock #mail .selectAccount:hover{background:#ffffff0d}
+#dock #mail .selectAccount[aria-pressed=true]{background:color-mix(in srgb,var(--tone) 13%,transparent)}
+#dock #mail .selectAccount svg{width:17px;height:17px;color:var(--tone)}
+#dock #mail .accountUnread{font-size:12px;font-variant-numeric:tabular-nums;color:var(--tone)}
+#dock #mail .mailPager{width:100%;padding:10px 0;color:var(--tone);font-size:12px}
+#dock #mail #inbox,#dock #mail #letter,#dock #mail #mailManage{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#dock #mail .mailWarning{width:100%;padding:2px 0 7px;margin:0}
+#dock.narrow #mail header{gap:2px}
+#dock.narrow #mail #mailSwitcher{gap:3px;font-size:12px}
+#dock.narrow #mail #mailSwitcher .avatar{display:none}
+#dock.narrow #mail #unread,#dock.narrow #mail #markRead{font-size:11px}

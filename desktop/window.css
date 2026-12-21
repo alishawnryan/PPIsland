@@ -1,0 +1,26 @@
+/* Only the island itself contributes pixels to the layered Windows surface. */
+:root,body[data-desktop]{--bar:0px;background:transparent!important}
+body[data-desktop] :is(.wallpaper,.twilight,#stars,#demo,#guide,#showDemo,#windowBar){display:none!important}
+body[data-desktop] #dock:before{display:none}
+body[data-desktop] :is(#sideSlot,#sizePanel){box-shadow:inset 0 1px 0 #ffffff18}
+body[data-desktop] #feedback{
+  z-index:10;bottom:auto;top:min(calc(var(--ui-y) + var(--ui-h) + 10px),100dvh - 48px);
+  box-shadow:none;white-space:nowrap;text-overflow:ellipsis;overflow:hidden
+}
+body[data-desktop] #dock:not([data-mode=open])~#feedback{top:calc(var(--ui-y) + 58px)}
+body[data-desktop] #dock #art,body[data-desktop] #miniArt{user-select:none}
+body[data-desktop] #dock[data-mode=compact] #mini{cursor:default}
+body[data-desktop] #sizePanel{top:clamp(4px,calc(var(--ui-y) + var(--ui-h) + 10px),100dvh - 302px)}
+body[data-desktop] #dock[data-mode=compact] .snippet{justify-content:safe center}
+body[data-desktop] #dock[data-mode=compact] .snippet .words{overflow:hidden;text-overflow:ellipsis}
+body[data-desktop] #dock .liveBadge:empty{display:none}
+body[data-desktop] #dock .controls button:disabled{opacity:.55}
+body[data-desktop] #dock #edge{pointer-events:none}
+body[data-desktop] .receiving .dropzone{background:#beb4ff17;border-color:#beb4ff;color:#e9e4ff}
+body[data-desktop] #dock.receiving #share .dropzone strong{font-size:0}
+body[data-desktop] .receiving .dropzone strong:after{content:"松开添加文件";font-size:15px}
+body[data-desktop] .receiving #fileBody{box-shadow:0 0 0 1px #cbbfff50;border-radius:16px}
+body[data-desktop] #tasks:empty::before{
+  content:"还没有待办事项";display:block;text-align:center;
+  padding-top:22px;color:var(--shade);font-size:13px;
+}

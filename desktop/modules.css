@@ -1,0 +1,56 @@
+#dock #nav{grid-template-columns:repeat(var(--slots,6),minmax(0,1fr))}
+#dock #nav:after{width:calc(100% / var(--slots,6))}
+#dock #nav.noSlot:after{opacity:0}
+#dock #nav button[hidden]{display:none}
+#dock #nav button{min-width:0}
+#dock.narrow #nav[data-labels] button svg{translate:-12px}
+#dock.narrow #nav[data-labels] button span{transform:translate(0,0);letter-spacing:0}
+#sizePanel #sizeTitle{gap:1px}
+#sizePanel #sizeTitle button{padding:0 5px;gap:3px}
+#sizePanel #sizeTitle svg{width:13px;height:13px}
+@media(max-width:485px){
+  #sizePanel #sizeTitle button svg{display:none}
+  #sizePanel #sizeTitle button{padding:0 6px}
+}
+@media(max-width:385px){#sizePanel #sizeTitle button{padding:0 5px;font-size:11.5px}}
+#moduleList{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:13px 0}
+#moduleList button{display:flex;align-items:center;gap:10px;font-size:13px;color:#fffc;padding:13px 12px;border-radius:13px;background:#ffffff09;transition:background .16s}
+#moduleList button:hover{background:#ffffff12}
+#moduleList button svg{width:18px;height:18px;color:#fff7}
+#moduleList button[aria-checked=true] svg{color:var(--theme-ink,#bfceff)}
+#moduleList i{margin-left:auto;position:relative;width:30px;height:18px;border-radius:10px;background:#ffffff2a;transition:background .24s}
+#moduleList i:before{content:'';position:absolute;left:3px;top:3px;width:12px;height:12px;border-radius:50%;background:#fffc;transition:transform .26s var(--spring)}
+#moduleList [aria-checked=true] i{background:var(--theme-ink,#b3caff)}
+#moduleList [aria-checked=true] i:before{background:#15151c;transform:translateX(12px)}
+.moduleFoot{display:flex;align-items:center;justify-content:space-between;gap:4px;color:#ffffff97;font-size:11.5px}
+#restoreModules{color:var(--theme-ink,#b3caff);font-size:12px;white-space:nowrap;padding:4px}
+#dock[data-page=auth],#dock #auth{--tone:var(--theme-ink,#94e4cb)}
+#dock #auth{flex-direction:column}
+#dock #auth header{flex:none;gap:12px}
+#dock #auth h2{display:flex;gap:6px;align-items:center;font-size:16px;font-weight:600}
+#dock #auth h2 svg{width:19px;height:19px;color:var(--tone)}
+#dock #auth #authAdd{gap:4px;margin-left:auto;font-size:12px;color:var(--tone);white-space:nowrap}
+#authAdd svg{width:14px;height:14px}
+.authModes{display:flex;gap:2px;background:#ffffff0d;border-radius:11px;padding:3px}
+#auth .authModes button{padding:0 12px;height:22px;border-radius:9px;color:#ffffff93;font-size:12px}
+#auth .authModes button[aria-pressed=true]{color:white;background:#ffffff21;box-shadow:0 1px 3px #0002}
+#authMain{display:flex;min-height:0;flex:1;flex-direction:column;gap:7px;overflow-y:auto}
+#authMain>div:not(#authResults){display:flex;gap:7px;flex:none}
+#authMain input{flex:1 1 0;min-width:0;border:1px solid #ffffff0d;background:#ffffff0e;border-radius:12px;padding:0 12px;color:white;font-size:13px;height:34px}
+#authMain input:focus{border-color:color-mix(in srgb,var(--tone) 53%,transparent)}
+#authMain #authLabel{max-width:33%}
+#authLookup{font-size:12px;font-weight:550;padding:0 15px;border-radius:12px;background:var(--tone);color:#151718;white-space:nowrap}
+#authLookup:disabled{opacity:.65}
+#authResults{flex:1;min-height:40px;overflow-y:auto}
+#authResults p{font-size:12px;line-height:1.6;color:#ffffff98;text-align:center;margin:9px 4px}
+.authResult{display:flex;align-items:center;gap:7px;background:color-mix(in srgb,var(--tone) 7%,transparent);padding:0 11px;border-radius:13px;margin-bottom:4px;transition:background .18s}
+.authResult:hover{background:color-mix(in srgb,var(--tone) 13%,transparent)}
+#auth .authResult button:first-child{flex:1;min-width:0;height:50px;gap:12px;color:#fff}
+.authResult button span{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.authResult strong{font-size:23px;font-variant-numeric:tabular-nums;letter-spacing:2px;color:var(--tone);user-select:text}
+.authResult small,.authResult [data-remove]{font-size:11.5px;color:#fff9;white-space:nowrap}
+.authResult [data-remove]:hover{color:#ffaba3}
+#dock.narrow #auth header{gap:7px}
+#dock.narrow #auth .authModes button{padding:0 7px}
+#dock.narrow #auth .authResult strong{font-size:18px;letter-spacing:1px}
+#dock.narrow #auth .authResult button:first-child{gap:6px}

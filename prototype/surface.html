@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>PP 灵动岛 · 月影</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect y='5' width='32' height='22' rx='11' fill='%23111112'/%3E%3Cpath stroke='%23ffc090' stroke-width='3' stroke-linecap='round' d='M10 15v4M16 11v10M22 13v4'/%3E%3C/svg%3E">
+<style>%%STYLE%%</style>
+</head>
+<body>
+<div class="wallpaper" aria-hidden="true"></div><div class="wallpaper second" aria-hidden="true"></div>
+<div class="twilight" aria-hidden="true"></div><canvas id="stars" aria-hidden="true"></canvas>
+<div id="windowBar" hidden>
+  <div class="windowName"><i data-icon="image"></i>照片 <span> / </span> <span id="imgName">月光湖畔.jpg</span></div>
+  <button data-do="max" class="plain"><i data-icon="restore"></i>还原窗口</button>
+</div>
+<main id="dock" data-mode="open" data-page="music" aria-label="PP 灵动岛" data-scene="music">
+  <div id="edge" aria-hidden="true"></div>
+  <section id="island" aria-label="灵动岛面板">
+    <div class="tint"></div><div class="rim"></div>
+    <button class="front" id="rest" data-do="unfold" aria-label="展开灵动岛">
+      <span class="seed"><i></i><i></i><i></i></span>
+    </button>
+    <button class="front" id="mini" data-do="unfold" aria-label="展开播放器">
+      <span id="miniArt" aria-hidden="true"></span>
+      <span class="snippet lyric"><span class="words"></span></span>
+      <span class="miniProgress"></span><span class="miniBeat"></span>
+    </button>
+    <span id="dot" hidden></span>
+    <article id="music" class="page" aria-label="音乐">
+    <button id="art" aria-label="展开音乐面板" data-do="cover">
+      <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="heaven" x1="0" x2=".45" y1="0" y2="1">
+            <stop stop-color="#08123e"/><stop offset=".33" stop-color="#4a4e9b"/><stop offset=".6" stop-color="#ad8fdb"/><stop offset=".74" stop-color="#f4cad9"/><stop offset="1" stop-color="#6972c1"/>
+          </linearGradient>
+          <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#bdb0f0"/><stop offset=".36" stop-color="#6657a6"/><stop offset="1" stop-color="#0a1b4c"/></linearGradient>
+          <radialGradient id="shine"><stop stop-color="#fff"/><stop offset=".49" stop-color="#fdc9ff" stop-opacity=".43"/><stop offset="1" stop-color="#e9ddff" stop-opacity="0"/></radialGradient>
+          <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#fbe4ff"/></linearGradient>
+          <mask id="eclipse"><rect width="240" height="240" fill="white"/><circle cx="148" cy="63" r="49"/></mask>
+        </defs>
+        <path fill="url(#heaven)" d="M0 0h240v240H0z"/>
+        <circle cx="128" cy="87" r="104" fill="url(#shine)"/>
+        <circle cx="127" cy="83" r="47" fill="url(#dusk)" mask="url(#eclipse)"/>
+        <g fill="#fff"><circle cx="43" cy="36" r="1.4"/><circle cx="68" cy="53" r="1.5"/><circle cx="92" cy="27" r=".9"/><circle cx="145" cy="48" r="1.5"/>
+          <circle cx="170" cy="89" r="1.5"/><circle cx="189" cy="60" r="1"/><circle cx="152" cy="20" r=".9"/><circle cx="209" cy="73" r="1.4"/>
+          <path d="m180 19 2 9 8 2-8 2-2 10-1.5-10-9-2 9-2Zm-127 53 1 6 6 1-6 1-1 6-1-6-6-1 6-1Z"/>
+        </g>
+        <path d="M0 110l39 17 27 13 26-7 40 18 45-17 18 6 45-25v62H0" fill="#7166af"/>
+        <path d="M0 94q41 17 54 39l32 9 25 14 22 6 28-7 25-10 54-34v60H0Z" fill="#373c83"/>
+        <path fill="url(#sea)" d="M0 161h240v79H0z"/>
+        <path d="M0 113l15 4 22 17 18 18 25 4 17 7-97 6Zm240 9-32 19-21 5-14 13-31 7 98 3Z" fill="#172454"/>
+        <path d="M102 163h43l-21 2 25 1-19 2 14 1-29 2 19 1-9 2 19 2h-32l13 2-7 2 12 2-11 1 13 1-23 1 11-3-14-1 12-1-4-2-13-2 17-3-10-3 9-1-21-2 23-2Z" fill="#ffe9f8" opacity=".87"/>
+        <path d="M0 157 31 165 55 170 91 176 26 178 0 177Zm240 4-39 7-26 7 65 5Z" fill="#0d1b43"/>
+        <path d="M0 171q29 11 44 12t25 7l11 12 24 9 39 19 47 10H0Zm240 15-35-1-28 8-13 11-24 7-32 22-17 7h149Z" fill="#0b1336"/>
+        <path d="M104 212h33m-20-6h21m-26-15h17m-15 4h8m-8 3h15" stroke="#d8c9ff" stroke-width="1.8" opacity=".64"/>
+      </svg>
+    </button>
+      <div class="trackTop">
+        <div class="meta">
+          <button data-do="cover" aria-label="显示歌曲列表"><strong id="song"></strong></button>
+          <button class="byline" data-do="sources" aria-label="选择音乐播放器" title="切换播放器"><span id="artist"></span><span class="sep">·</span><span id="source"></span><i data-icon="up"></i></button>
+        </div>
+        <span class="liveBadge" hidden></span>
+        <span class="bigBeat" aria-hidden="true"></span>
+      </div>
+      <button id="line" class="lyric" data-do="lyrics" aria-label="展开同步歌词"><span class="words"></span><span id="nextLine"></span></button>
+      <div id="verses" hidden></div>
+      <div id="playlist" hidden></div>
+      <div id="sources" hidden></div>
+      <div class="timeline">
+        <time id="now">01:16</time>
+        <label class="scrub"><span id="wave"></span><input id="seek" type="range" min="0" max="234" step=".1" value="76" aria-label="调整播放进度"></label>
+        <time id="total">03:54</time>
+      </div>
+      <input id="captionFile" type="file" accept=".lrc,text/plain" hidden>
+      <div class="liveRow" hidden>
+        <button class="stepCue" data-do="shift" data-value="-200" aria-label="歌词延后 0.2 秒" title="歌词延后 0.2 秒">−</button>
+        <button class="followState" data-do="shift" data-value="0" title="恢复原始时间轴"><i></i><span>正在连接</span></button>
+        <button class="stepCue" data-do="shift" data-value="200" aria-label="歌词提前 0.2 秒" title="歌词提前 0.2 秒">+</button>
+      </div>
+      <div class="controls" role="group" aria-label="播放控制">
+        <button data-do="like" id="heart" aria-label="收藏歌曲" title="收藏" class="icon"><i data-icon="heart"></i></button>
+        <button data-do="prev" aria-label="上一首" class="icon skip"><i data-icon="prev"></i></button>
+        <button data-do="play" aria-label="暂停" id="play" class="icon"><i data-icon="pause"></i></button>
+        <button data-do="next" aria-label="下一首" class="icon skip"><i data-icon="next"></i></button>
+        <button data-do="playlist" aria-label="播放列表" title="播放列表" class="icon"><i data-icon="list"></i></button>
+      </div>
+    </article>
+    <article id="mail" class="page" aria-label="邮箱">
+      <header><button class="icon" data-do="mailBack" hidden aria-label="返回收件箱"><i data-icon="left"></i></button>
+        <h2>收件箱</h2><span class="minor" id="unread"></span>
+        <button data-do="read" class="plain" id="markRead">全部已读</button>
+      </header>
+      <div id="providers" class="filters"></div>
+      <div id="inbox" class="scroller"></div>
+      <div id="letter" class="scroller" hidden></div>
+    </article>
+    <article id="search" class="page" aria-label="搜索">
+      <header><i data-icon="search"></i><input id="query" type="search" placeholder="搜索程序，试试 wx 或 ps" aria-label="搜索程序" autocomplete="off" maxlength="50" spellcheck="false"></header>
+      <div class="between caption"><span id="resultTitle">常用程序</span><small>↑ ↓ 选择　↵ 模拟启动</small></div>
+      <div id="results" class="scroller"></div>
+    </article>
+    <article id="todo" class="page" aria-label="待办">
+      <header><h2>待办事项</h2><span class="minor" id="remaining"></span>
+        <button type="button" class="icon" id="pinTasks" data-do="pinTasks" aria-label="固定待办" aria-pressed="false" title="固定待办"><i data-icon="pin"></i></button></header>
+      <form id="addTodo">
+        <input id="taskText" placeholder="添加待办…" maxlength="90" aria-label="添加待办" autocomplete="off" required>
+        <button type="button" id="taskTime" aria-label="选择提醒日期和时间" aria-haspopup="dialog" aria-expanded="false"></button>
+        <button class="icon add" aria-label="保存待办"><i data-icon="plus"></i></button>
+      </form>
+      <div id="tasks" class="scroller"></div>
+      <section id="schedule" hidden role="dialog" aria-label="提醒日期和时间"></section>
+    </article>
+    <article id="share" class="page" aria-label="文件互传">
+      <header><h2>文件互传</h2><span class="minor">仅本地演示</span></header>
+      <div id="fileBody">
+        <div id="pickStage" class="step">
+          <button class="dropzone" data-do="pick"><i data-icon="upload"></i><strong>拖动文件到岛上</strong><small>点击选择文件，也可以粘贴图片或文字</small></button>
+          <button class="plain accent" data-do="demoFile">试用示例文件 <i data-icon="right"></i></button>
+        </div>
+        <div id="checkStage" class="step" hidden>
+          <div id="items" class="scroller"></div>
+          <div class="footrow"><button class="plain" data-do="resetFile">清空</button><button class="pillAction" data-do="make">生成演示码 <i data-icon="qr"></i></button></div>
+        </div>
+        <div id="busyStage" class="step" hidden>
+          <div class="sending"><i data-icon="send"></i><strong>正在生成演示码</strong><div class="load"><div></div></div></div>
+          <button class="plain" data-do="cancelFile">取消</button>
+        </div>
+        <div id="codeStage" class="step" hidden>
+          %%QR%%
+          <div><strong>扫码体验</strong><p id="fileDesc"></p><small>码内仅有演示说明<br>文件未上传</small><button class="pillAction" data-do="finish">完成</button></div>
+        </div>
+      </div>
+      <input id="files" type="file" multiple hidden>
+    </article>
+    <div id="dropTarget"><i data-icon="upload"></i><span><strong>松开添加到互传</strong><small>仅在本地预览</small></span></div>
+    <div id="noticeSlot"></div>
+    <nav id="nav" aria-label="切换功能"></nav>
+    <button class="icon" data-do="collapse" id="collapse" title="收起 (Esc)" aria-label="收起灵动岛"><i data-icon="up"></i></button>
+  </section>
+  <aside id="sideSlot"></aside>
+</main>
+<section hidden id="sizePanel" role="dialog" aria-labelledby="sizeTitle">
+  <header><h2 id="sizeTitle">尺寸与预设</h2><output id="sizeReadout"></output><button class="icon" data-do="cancelSize" aria-label="关闭尺寸设置"><i data-icon="close"></i></button></header>
+  <div id="presets" role="group" aria-label="尺寸预设"></div>
+  <form id="sizeForm">
+    <div id="sizeFields"></div>
+    <div class="saveStrip"><input id="sizeName" maxlength="18" placeholder="预设名称" aria-label="预设名称" autocomplete="off">
+      <button type="button" class="softKey" data-do="savePreset">保存预设</button>
+      <button class="pillAction" type="submit">应用</button>
+    </div>
+  </form>
+  <div class="sizeNote"><span role="status" id="sizeNote"></span><button data-do="resetSize">恢复默认</button></div>
+</section>
+<div id="feedback" role="status" aria-live="polite"></div>
+<div id="guide"><span id="hint"></span></div>
+<footer id="demo" aria-label="样稿演示工具">
+  <div class="brand"><span class="mark"><span class="seed"><i></i><i></i><i></i></span></span><b>PP Island</b><span>交互样稿</span></div>
+  <div id="triggers" role="group" aria-label="模拟桌面场景">
+    <button data-do="idle" data-choice="idle"><i data-icon="moon"></i><span>待机</span></button>
+    <button data-do="songDemo" data-choice="playing"><i data-icon="music"></i><span>音乐</span></button>
+    <button data-do="mailDemo" data-choice="incoming-mail"><i data-icon="mail"></i><span>来信</span></button>
+    <button data-do="searchDemo" data-choice="launch"><i data-icon="search"></i><span>搜索</span></button>
+    <button data-do="reminder" data-choice="remind"><i data-icon="bell"></i><span>提醒</span></button>
+    <button data-do="fileDemo" data-choice="transfer" title="点按或拖到岛上，体验文件互传"><i data-icon="share"></i><span>传文件</span></button>
+  </div>
+  <div class="extras">
+    <button data-do="sizes" aria-label="尺寸与预设" aria-controls="sizePanel" aria-expanded="false" title="尺寸与预设 ( , )"><i data-icon="sliders"></i></button>
+    <button data-do="max" data-choice="max-window" title="模拟窗口最大化" aria-label="模拟窗口最大化"><i data-icon="max"></i></button>
+    <button data-do="wall" title="切换壁纸" aria-label="切换壁纸"><i data-icon="image"></i></button>
+    <button data-do="motion" aria-pressed="true" title="关闭预览动效" aria-label="预览动效"><i data-icon="motion"></i></button>
+    <button data-do="hide" title="隐藏演示栏 (H)" aria-label="隐藏演示栏"><i data-icon="eyeOff"></i></button>
+  </div>
+</footer>
+<button id="showDemo" data-do="hide" class="icon" title="显示演示栏 (H)" aria-label="显示演示栏" hidden><i data-icon="eye"></i></button>
+<script>
+%%SCRIPT%%
+</script>
+</body>
+</html>

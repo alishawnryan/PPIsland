@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>PP 灵动岛 · 文件互传</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 18% 0%,#24263c,transparent 52%),#0d0e15;color:#f4f5ff;min-height:100svh;font:15px/1.5 system-ui,sans-serif}
+main{max-width:530px;margin:auto;padding:clamp(36px,9vh,90px) 22px}header,li,a,button,span{display:flex;align-items:center}header{gap:10px;font-weight:550;letter-spacing:1px}svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:#c8c5ff}time{margin-left:auto;font:13px monospace;color:#c2c1d8;letter-spacing:0}
+h1{margin:42px 0 3px;font-size:30px;font-weight:600}p,small{color:#aaaac0;font-size:13px;margin:0}ul{padding:0;margin:24px 0 18px;list-style:none}li{margin:8px 0;border-radius:18px;background:#ffffff0b;box-shadow:inset 0 0 0 1px #ffffff10}a{color:inherit;text-decoration:none;gap:15px;width:100%;padding:17px}a div{min-width:0;flex:1;overflow-wrap:anywhere}small{display:block;margin-top:3px;letter-spacing:.4px}span{padding:10px;background:#a4a4f516;border-radius:13px}
+button{border:none;border-radius:18px;height:54px;width:100%;justify-content:center;gap:9px;color:#1e1d35;background:#cbcaff;font:600 15px system-ui}button svg{color:inherit}button:disabled{opacity:.5}button:active,li:not(.snippet):active{transform:scale(.98)}footer{text-align:center;color:#aaaac0;font-size:12px;margin-top:13px}#status{margin-top:16px;color:#c5c4ff;text-align:center}
+li.snippet{display:block;padding:16px 17px 13px}
+.snippet>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.snippet strong{font-size:13px;color:#c6c5de;letter-spacing:.5px;font-weight:500}
+.snippet .copy{width:auto;min-width:92px;padding:0 15px;height:38px;font-size:14px;border-radius:20px;touch-action:manipulation}
+.snippet textarea{display:block;resize:none;width:100%;border:0;margin-top:12px;padding:1px 1px 3px;background:transparent;color:#fcfbff;font:16px/1.55 system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.snippet textarea[hidden],.snippet small:empty{display:none}
+.snippet textarea:focus{outline:1px solid #cac5ff55;outline-offset:4px;border-radius:5px}
+.snippet small{margin-top:10px;color:#d2d0ee}
+</style></head>
+<body><main>
+<header><svg viewBox="0 0 24 24"><path d="M10 3a9 9 0 1 0 11 11A8 8 0 0 1 10 3Z" fill="currentColor"/><path d="M18 3v5m-2.5-2.5h5"/></svg>PP 灵动岛<time></time></header>
+<h1>正在连接…</h1><p id="hint">请保持电脑上的分享开启</p><ul></ul>
+<input type="file" hidden id="file">
+<button disabled><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>发送文件到电脑</button>
+<footer>单个文件最多 64 MB，需在电脑上确认保存</footer><p id="status" role="status"></p>
+</main>
+<script>
+'use strict';
+const q=s=>document.querySelector(s),button=q('button'),file=q('#file'),list=q('ul');
+const msg=t=>q('#status').textContent=t;
+let expiry=0,timer;
+function stop(){
+  clearInterval(timer);button.disabled=true;list.replaceChildren();q('time').textContent='';
+  q('h1').textContent='分享已失效';q('#hint').textContent='请在电脑上重新生成二维码，再次扫码。';
+}
+function tick(){
+  const n=Math.ceil((expiry-Date.now())/1000);if(n<=0)return stop();
+  q('time').textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0')+' 后过期';
+}
+function textItem(li,index,size,number,count){
+  li.className='snippet';
+  const top=document.createElement('div'),label=document.createElement('strong');
+  label.textContent='文字'+(count>1?' '+number:'');
+  const copy=document.createElement('button'),field=document.createElement('textarea');
+  copy.type='button';copy.className='copy';
+  field.readOnly=true;field.rows=2;field.dir='auto';field.spellcheck=false;
+  field.setAttribute('aria-label',label.textContent);
+  const note=document.createElement('small');note.setAttribute('role','status');
+  top.append(label,copy);li.append(top,field,note);
+  let original=null,reset;
+  function select(){
+    field.focus({preventScroll:true});field.select();
+    field.setSelectionRange(0,field.value.length);
+  }
+  async function copyText(){
+    clearTimeout(reset);
+    let ok=false;
+    if(window.isSecureContext&&navigator.clipboard?.writeText){
+      try{await navigator.clipboard.writeText(original);ok=true}catch{}
+    }
+    if(!ok){
+      try{select();ok=document.execCommand('copy')}catch{}
+    }
+    if(!li.isConnected)return;
+    if(ok){
+      field.blur();copy.textContent='已复制 ✓';note.textContent='';
+      reset=setTimeout(()=>copy.textContent='复制全文',1800);
+    }else{
+      select();copy.textContent='重新复制';
+      note.textContent='已选中文字，请长按选区后选择「复制」。';
+    }
+  }
+  async function load(){
+    copy.disabled=true;copy.textContent='读取中…';note.textContent='';
+    try{
+      const response=await fetch('f/'+index,{cache:'no-store'});
+      if(response.status===404||response.status===410)return stop();
+      if(!response.ok)throw Error();
+      const value=await response.text();
+      if(!li.isConnected||Date.now()>=expiry)return;
+      original=value;field.hidden=false;field.value=value;
+      field.style.height=Math.min(Math.max(field.scrollHeight+4,56),Math.max(150,innerHeight*.35))+'px';
+      copy.textContent='复制全文';
+    }catch{
+      copy.textContent='重新读取';note.textContent='未能读取文字，请检查连接后重试。';
+    }finally{copy.disabled=false}
+  }
+  copy.onclick=()=>original===null?load():copyText();
+  if(size<=1048576)load();
+  else{field.hidden=true;copy.textContent='载入文字';note.textContent='较长的文字 · '+(size/1048576).toFixed(1)+' MB'}
+}
+async function start(){
+  try{
+    const r=await fetch('manifest',{cache:'no-store'});if(!r.ok)return stop();
+    const data=await r.json();
+    expiry=Date.now()+data.seconds*1000;
+    const texts=data.items.filter(i=>i.kind==='text').length;
+    const files=data.items.length-texts;
+    let number=0;
+    q('h1').textContent=texts?(files?'来自电脑的分享':'来自电脑的文字'):files?'来自电脑的文件':'发送到电脑';
+    q('#hint').textContent=texts?(files?'轻触文字旁的按钮复制，轻触文件下载。':'轻触「复制全文」，也可以长按选取部分文字。'):files?'轻触文件下载，也可以发送文件给电脑。':'选择文件后，请回到灵动岛保存。';
+    data.items.forEach(({name,size,kind},n)=>{
+      if(kind==='text'){
+        const li=document.createElement('li');list.append(li);
+        textItem(li,n,size,++number,texts);return;
+      }
+      const li=document.createElement('li'),a=document.createElement('a');
+      a.href='f/'+n;a.download=name;
+      a.innerHTML='<span><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v12q0 1-1 1H6q-1 0-1-1V4q0-1 1-1ZM14 3v6h5M9 13h6m-6 4h4"/></svg></span><div></div><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 20h14"/></svg>';
+      const d=a.querySelector('div'),small=document.createElement('small');d.textContent=name;
+      small.textContent=size<1024?size+' B':size<1048576?(size/1024).toFixed(1)+' KB':(size/1048576).toFixed(1)+' MB';
+      d.append(small);li.append(a);list.append(li);
+    });
+    button.disabled=false;timer=setInterval(tick,1000);tick();
+  }catch{q('h1').textContent='未能连接';q('#hint').textContent='请检查网络后刷新页面。'}
+}
+button.onclick=()=>file.click();
+file.onchange=async()=>{
+  const f=file.files[0];file.value='';if(!f)return;
+  if(f.size>64*1048576)return msg('文件超过 64 MB，请换一个文件。');
+  button.disabled=true;msg('正在发送，请保持页面开启…');
+  try{
+    const r=await fetch('in?name='+encodeURIComponent(f.name),{method:'POST',body:f});
+    if(r.status===404||r.status===410){stop();return msg('发送失败')}
+    msg(r.ok?'已发送，请在电脑上保存后再结束分享。':r.status===413?'接收空间已满，请重新生成二维码。':'发送失败，请检查文件名和大小。');
+  }catch{msg('连接中断，请检查网络后重试。')}
+  finally{if(expiry>Date.now())button.disabled=false}
+};
+start();
+</script></body></html>

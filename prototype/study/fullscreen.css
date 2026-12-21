@@ -1,0 +1,14 @@
+body.fullscreen #dock[data-mode=edge]{--top:var(--edge-y,2px);--width:86px;--height:7px;--radius:4px}
+body.fullscreen #dock[data-mode=edge] #island{background:#131318;opacity:.94}
+body.fullscreen #dock[data-mode=edge] #island>*{visibility:hidden!important;transition:none!important}
+body.fullscreen #dock[data-mode=edge] #island:before{opacity:0;transition:none}
+body.fullscreen #dock:after{content:"";position:absolute;top:-2px;left:calc(50% - 43px);width:86px;height:2px;background:rgba(0,0,0,.008)}
+body.fullscreen #dock:not([data-mode=edge]){--top:var(--edge-y,2px)}
+
+body.fullscreen #dock[data-mode=edge] #island:after{
+  content:"";position:absolute;pointer-events:none;top:0;left:var(--gutter);
+  width:var(--width);height:var(--height);border-radius:var(--radius);
+  box-shadow:inset 0 0 0 1px #ffffff52
+}
+body.fullscreen #dock[data-mode=edge]:before{box-shadow:none}
+body.fullscreen #dock #edge{pointer-events:none}

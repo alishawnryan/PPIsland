@@ -1,0 +1,222 @@
+const softOut='cubic-bezier(.2,.75,.25,1)';
+const panels=$$('.page'),panelEffects=new Map();
+const glyphs=panels.map(panel=>nav.querySelector('[data-value="'+panel.id+'"] svg'));
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+const geometry={};
+const cacheNav=new ResizeObserver(()=>{
+  geometry.w=area.offsetWidth;geometry.tall=area.offsetHeight;
+  geometry.h=nav.offsetTop;
+  geometry.g=nav.offsetLeft;
+  geometry.menu=nav.offsetHeight;
+});
+cacheNav.observe(area);cacheNav.observe(nav);
+function releasePanel(track){
+  if(panelEffects.get(track.el)!==track)return;
+  panelEffects.delete(track.el);
+  track.el.classList.remove('travelling');
+  track.effect.cancel();track.pulse.cancel();
+}
+function finishPanelMotion(){for(const tr of panelEffects.values())releasePanel(tr)}
+// Positions are fractions, velocity is in fractions per millisecond. Re-targeting
+// preserves the slope as well as the pose. Damping bounds the small return swing.
+function spring(from,to,velocity,decay,frequency,duration){
+  const delta=from-to,b=(velocity+decay*delta)/frequency;
+  const count=Math.ceil(duration/6),points=[];
+  for(let i=0;i<=count;i++){
+    const offset=i/count,t=offset*duration,u=frequency*t;
+    const c=Math.cos(u),s=Math.sin(u),e=Math.exp(-decay*t);
+    const displacement=e*(delta*c+b*s);
+    const value=to+displacement;
+    const speed=e*frequency*(b*c-delta*s)-decay*displacement;
+    points.push({offset,t,size:i===count?to:Math.max(0,value),speed:i===count||value<=0?0:speed});
+  }
+  return {points,duration,to};
+}
+// Use the same linear interpolation as the compositor between adjacent samples.
+// Reading currentTime does not force layout on a pointer event.
+function pose(track){
+  const {points,effect,duration}=track;
+  const n=points.length-1,r=clamp((effect.currentTime||0)/duration,0,1)*n;
+  const i=Math.min(n-1,Math.floor(r)),p=points[i],q=points[i+1],f=r-i;
+  const sample={};
+  for(const key in p)sample[key]=p[key]+f*(q[key]-p[key]);
+  return sample;
+}
+function animatePath(el,frames,tr){
+  const effect=el.animate(frames,{duration:tr.duration,fill:'both'});
+  if(document.timeline.currentTime!=null)effect.startTime=document.timeline.currentTime;
+  return effect;
+}
+function samplePanel(el){
+  const track=panelEffects.get(el);
+  return track?pose(track):null;
+}
+function glide(el,opening,side,prior,pace){
+  const was=panelEffects.get(el),from=prior?.size??(opening ? .048:1);
+  if(was)releasePanel(was);
+  if(!opening&&from<.012)return;
+  const i=panels.indexOf(el),glyph=glyphs[i];
+  const w=geometry.w||area.offsetWidth,h=geometry.h||nav.offsetTop;
+  const inset=geometry.g??nav.offsetLeft,half=(geometry.menu||nav.offsetHeight)/2-1;
+  const slot=visibleModules.indexOf(el.id);
+  const x=slot<0?0:inset+(w-2*inset)*(slot+.5)/visibleModules.length-w/2-(nav.hasAttribute('data-labels')?15:0);
+  const v=prior?.speed??(opening ? .013:-.005);
+  const tr=spring(from,opening?1:0,v,(opening ? .036:.041)+.005*pace,.021+.003*pace,opening?192:144);
+  tr.el=el;
+  const frames=[],pulse=[];
+  for(const p of tr.points){
+    const {size:s,offset,t}=p,k=Math.max(0,1-s);
+    const u=Math.max(0,1-t/95),carry=u*u*(3-2*u);
+    p.arc=side+((prior?.arc??side)-side)*carry;
+    p.origin=x+((prior?.origin??x)-x)*carry;
+    p.sx=s*(1-.44*k*k);
+    const limit=Math.max(0,1-p.sx)*(w/2-6);
+    p.tx=clamp(p.origin*(1-p.sx)+p.arc*w*.21*s*k,-limit,limit);
+    p.ty=k*(h/2+half*k**5);
+    // The previous frame may have landed between two non-linear path samples.
+    if(!offset&&prior){p.tx=prior.tx;p.ty=prior.ty;p.sx=prior.sx}
+    frames.push({offset,transform:'translate3d('+p.tx.toFixed(2)+'px,'+p.ty.toFixed(2)+'px,0) scale('+p.sx.toFixed(4)+','+s.toFixed(4)+')',
+      opacity:clamp(s*2.1,0,1)});
+    pulse.push({offset,scale:String(1+.105*Math.sin(Math.PI*Math.min(1,s/.6)))});
+  }
+  el.classList.add('travelling');
+  tr.effect=animatePath(el,frames,tr);
+  tr.pulse=animatePath(glyph,pulse,tr);
+  panelEffects.set(el,tr);
+  tr.effect.onfinish=()=>releasePanel(tr);
+}
+function selectPanel(prev,dest,show){
+  let old=samplePanel(prev);
+  const next=samplePanel(dest);
+  prev?.classList.remove('active');dest.classList.add('active');
+  if(!prev||!show||drag||reduce.matches||lastShell!=='open')return finishPanelMotion();
+  stopFlight();
+  // Skipping across an icon in one frame must not erase a still-visible page.
+  for(const tr of panelEffects.values()){
+    if(tr.el===prev||tr.el===dest)continue;
+    if(old&&old.size<.28&&pose(tr).size>old.size){
+      releasePanel(panelEffects.get(prev));prev=tr.el;old=pose(tr);
+    }else releasePanel(tr);
+  }
+  const side=1/(panels.indexOf(dest)-panels.indexOf(prev));
+  const pace=clamp((1-(old?.size??1))*1.75,0,1);
+  glide(prev,false,-side,old,pace);
+  glide(dest,true,side,next,pace);
+}
+let lastShell='',lastSection='',lastDetail='',flight=null,coverArt,shellTrack=null;
+let resumeFold=false,refreshMask=()=>{};
+const expanded=$('#expanded'),mini=$('#mini'),collapseButton=$('#collapse');
+function stopFlight(){
+  if(flight){flight.cancel();flight=null}
+  coverArt?.remove();dock.classList.remove('flying');
+}
+function stopShell(reversing=false,keepCover=false){
+  if(keepCover){flight.cancel();flight=null}else stopFlight();
+  if(!shellTrack)return;
+  for(const a of shellTrack.effects)a.cancel();
+  shellTrack=null;
+  if(!reversing){
+    dock.classList.remove('morphing');
+    refreshMask();
+  }
+}
+function flyCover(tr){
+  if(!coverArt){
+    coverArt=document.createElement('div');coverArt.className='coverFlight';
+    coverArt.innerHTML=$('#art svg').outerHTML.replace(/id="([^"]+)"/g,'id="fly-$1"')
+      .replaceAll('url(#','url(#fly-').replaceAll('href="#','href="#fly-');
+    coverArt.setAttribute('aria-hidden','true');
+  }
+  if(!tr.cover){
+    const small=$('#miniArt'),big=$('#art');
+    const x=mini.offsetLeft+small.offsetLeft,y=small.offsetTop,w=small.offsetWidth;
+    tr.cover={x,y,w,dx:big.offsetLeft-x,dy:big.offsetTop-y,dw:big.offsetWidth-w};
+  }
+  const {x,y,w,dx,dy,dw}=tr.cover;
+  if(!coverArt.isConnected)area.append(coverArt);
+  dock.classList.add('flying');
+  flight=animatePath(coverArt,tr.points.map(({offset,size:s})=>({offset,
+    transform:'translate3d('+(x+dx*s)+'px,'+(y+dy*s)+'px,0) scale('+((w+dw*s)/96)+')',
+    borderRadius:(33-13*s)+'px'})),tr);
+}
+function foldingBounds(){
+  const tr=shellTrack;
+  if(!tr||tr.to)return null;
+  const p=pose(tr);
+  return {width:tr.w-2*p.edge,height:tr.h-p.bottom,top:tr.top};
+}
+function morphShell(opening){
+  const last=shellTrack,prior=last?pose(last):null;
+  const withCover=page==='music'&&!panelEffects.size&&(!shellTrack||!!flight);
+  stopShell(!!last,withCover&&!!flight);
+  const tr=shellTrack=spring(prior?.size??(opening?0:1),opening?1:0,
+    prior?.speed??(opening ? .009:-.003),opening ? .031:.028,.017,opening?222:205);
+  dock.classList.add('morphing');
+  const w=tr.w=geometry.w||area.offsetWidth,h=tr.h=geometry.tall||area.offsetHeight;
+  // The same endpoints are valid throughout a return unless the host resized.
+  const reuse=last&&w===last.w&&h===last.h&&draft.top===last.inset;
+  tr.inset=draft.top;
+  tr.top=reuse?last.top:dock.offsetTop;
+  tr.cover=reuse?last.cover:null;
+  const side=tr.side=reuse?last.side:(w-mini.offsetWidth)/2;
+  const bottom=tr.bottom=reuse?last.bottom:h-mini.offsetHeight;
+  const clip=[],show=[],hide=[];
+  for(const p of tr.points){
+    const {size:s,offset}=p,k=clamp(1-s,0,1);
+    p.edge=!offset&&reuse?prior.edge:side*k;
+    p.bottom=!offset&&reuse?prior.bottom:bottom*k;
+    clip.push({offset,clipPath:'inset(0px '+p.edge+'px '+p.bottom+'px '+p.edge+'px round '+(24*k+draft.radius*(1-k))+'px)'});
+    const fade=clamp((s-.13)/.59,0,1),text=clamp(1-s/.46,0,1);
+    p.openAlpha=!offset&&prior?prior.openAlpha:fade*fade*(3-2*fade);
+    p.miniAlpha=!offset&&prior?prior.miniAlpha:text*text*(3-2*text);
+    show.push({offset,opacity:p.openAlpha});
+    hide.push({offset,opacity:p.miniAlpha});
+  }
+  tr.effect=animatePath(area,clip,tr);
+  tr.effects=[tr.effect,animatePath(expanded,show,tr),animatePath(nav,show,tr),
+    animatePath(collapseButton,show,tr),animatePath(mini,hide,tr)];
+  if(withCover)flyCover(tr);
+  refreshMask();
+  tr.effect.onfinish=()=>{
+    if(shellTrack!==tr)return;
+    stopShell();
+    if(!opening&&mode==='compact'&&(page!=='music'||detail)){
+      page='music';detail='';draw();
+    }
+  };
+}
+// A return during automatic collapse should also retain the current subview.
+function reopenFold(){
+  if(!resumeFold||!shellTrack||shellTrack.to||mode!=='compact')return false;
+  mode='open';viaHover=true;draw();return true;
+}
+function dismissSearch(){
+  if(mode!=='open'||page!=='search')return false;
+  resetSearch();rest();return true;
+}
+function toggleSearch(){
+  if(!dismissSearch())openPage('search',{select:true});
+}
+function updateShell(){
+  const next=drag?'drag':mode;
+  if(next!==lastShell){
+    const opening=next==='open';
+    if(!reduce.matches&&((opening&&lastShell==='compact')||(next==='compact'&&lastShell==='open')))
+      morphShell(opening);
+    else stopShell();
+  }
+  if(next==='open'&&lastShell==='open'&&detail!==lastDetail&&page==='music'&&lastSection==='music'&&!reduce.matches){
+    const content=$(({lyrics:'#verses',list:'#playlist',sources:'#sources'})[detail]||'#line');
+    content.animate([{opacity:.34,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:155,easing:softOut});
+  }
+  if(lastSection===''||detail!==lastDetail){
+    $('#heart').setAttribute('aria-pressed',String(detail==='lyrics'));
+    const extra=$('.controls [data-do=playlist],.controls [data-do=sources]');
+    extra.setAttribute('aria-pressed',String(detail===(extra.dataset.do==='sources'?'sources':'list')));
+  }
+  if(lastShell!==next||lastSection!==page){
+    if(next!=='open')darken();
+    paintTrack(currentSong().duration);
+  }
+  lastShell=next;lastSection=page;lastDetail=detail;
+}

@@ -1,0 +1,6 @@
+{$PP_DOMAIN} {
+    request_body {
+        max_size 536870912
+    }
+    reverse_proxy relay:8787
+}

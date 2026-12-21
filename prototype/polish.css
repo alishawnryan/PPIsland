@@ -1,0 +1,61 @@
+/* Calendar, controls and settings share a single weight and focus treatment. */
+:root{--iris:#c5baff;--mist:#b5b8d1;--frost:#ebe7ff0c;--hairline:#e3e1ff17;--lit:#cac0ff1c}
+#dock button:focus-visible,#sizePanel button:focus-visible,#sizePanel input[type=range]:focus-visible{outline:1.5px solid var(--iris);outline-offset:-2px}
+#dock .page header h2{font-size:16px;letter-spacing:.5px;font-weight:550}
+#dock #addTodo{border:1px solid var(--hairline);background:linear-gradient(100deg,#e7deff0c,#d3c8ff07);gap:6px;padding-right:5px}
+#addTodo #taskText{font-size:13px;flex:1;min-width:0}
+#dock #addTodo:focus-within{border-color:#c3baff47}
+#addTodo #taskTime{width:auto;gap:6px;padding:5px 8px;border-radius:9px;color:#d9d4f9;background:var(--lit);line-height:17px;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#taskTime svg,#schedule svg{width:15px;height:15px}
+#dock #taskTime:hover,#dock #schedule button:hover:not(:disabled){background:#cfc6ff28;color:#fff}
+#dock #addTodo .add{width:26px;height:26px;border-radius:9px;background:#d3caff;color:#1c1831}
+#dock #addTodo .add:hover{background:#eeebff}
+#dock #addTodo .add svg{width:16px;height:16px;stroke-width:2.2}
+#dock .taskRow{font-size:13px}
+#dock .taskRow time{font-size:12px;color:var(--mist)}
+#dock .taskRow.late time{color:#dfcaff}
+#todo:has(#schedule:not([hidden]))>:not(#schedule){visibility:hidden}
+#dock:has(#schedule:not([hidden])) #collapse{visibility:hidden}
+#schedule{position:absolute;inset:12px 23px 7px;display:grid;grid-template-columns:1.12fr 1fr;gap:20px;transform-origin:70% 28%;font-variant-numeric:tabular-nums;max-height:274px;margin:auto}
+#dates{display:flex;flex-direction:column;min-height:0}
+.month,.timeSide,.quickDay,.digits,.finishTime{display:flex;align-items:center}
+.month,.quickDay{justify-content:space-between;flex:none;height:25px}
+.month strong{font-size:13px;font-weight:550;letter-spacing:.3px}
+#schedule button{font-size:12px;border-radius:10px;min-width:0;min-height:0;font-variant-numeric:tabular-nums}
+#schedule .month button{width:25px;height:25px;color:#cfc7ff}
+#dates .days{display:grid;min-height:0;flex:1;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,minmax(0,1fr));gap:1px}
+#dates .days small{color:#a5a7c2;align-self:center;text-align:center;font-size:10px}
+#dates .days .today{color:var(--iris);box-shadow:inset 0 0 0 1px #c5baff50}
+#dates .days button:disabled{opacity:.26}
+#dock #dates .days button[aria-pressed=true]{background:#ccc3ff;color:#1b162d;font-weight:650;box-shadow:0 2px 15px #c4baff25}
+#schedule .timeSide{border-left:1px solid var(--hairline);padding:5px 0 4px 18px;flex-direction:column;justify-content:space-between;gap:4px}
+.quickDay{width:100%;gap:4px}
+#schedule .quickDay button{flex:1 0 auto;padding:5px;background:var(--frost);color:#cfcee4;white-space:nowrap}
+.digits{gap:9px;justify-content:center;flex:1}
+.digits div{display:grid;justify-items:center;gap:1px}
+.digits b{font-size:22px;font-weight:400;color:var(--mist)}
+.digits input{min-width:0;width:56px;height:43px;background:#e8e6ff0c;box-shadow:inset 0 0 0 1px var(--hairline);border-radius:13px;font-size:26px;font-weight:500;text-align:center;font-variant-numeric:tabular-nums}
+.digits input:focus{box-shadow:inset 0 0 0 1px #c5baff70}
+.digits button{height:21px;width:40px;color:var(--mist)}
+.finishTime{gap:6px;width:100%}
+#schedule .finishTime button{flex:1;height:29px;color:#c1c0d8}
+#dock #schedule .finishTime button:last-child{background:var(--iris);color:#19182c;font-weight:600}
+#dock.narrow #schedule{inset:11px 13px 6px;gap:10px;grid-template-columns:1.15fr 1fr}
+#dock.narrow #schedule .timeSide{padding-left:8px}
+#dock.narrow #schedule button{font-size:11px}
+#dock.narrow #schedule .quickDay button{padding:5px 2px}
+#dock.narrow .digits input{width:46px}
+#dock.short .digits input{height:36px}
+#dock.short .digits button{height:17px}
+#sizePanel{background:radial-gradient(ellipse at 20% 0%,#292843 0,transparent 70%),linear-gradient(130deg,#181a2c,#11121f);border-color:#c6beff27}
+#sizePanel :is(.softKey,.pillAction){height:31px;border-radius:11px;font-weight:500;font-size:12px}
+#sizePanel .pillAction,#dock #share .pillAction{background:#cdc6ff;color:#161429}
+#sizePanel .pillAction:hover,#dock #share .pillAction:hover{background:#e7e3ff}
+#sizePanel .softKey{background:#c8c0ff10;color:#e1deff}
+#sizePanel .softKey:hover{background:#c8c0ff1f}
+#sizePanel :is(.sizeField>div,#sizeName){background:#0e0e1e50;border-color:#e7e5ff1c}
+#sizePanel :is(.sizeField>div:focus-within,#sizeName:focus){border-color:#c7baff5e}
+#sizePanel .sizeField input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,#b6aaf7 var(--pct,0%),#dad5ff2b var(--pct,0%));height:3px}
+#sizePanel .sizeField input[type=range]::-webkit-slider-thumb{background:#eeeaff;box-shadow:0 0 0 3px #c6c1ff18,0 2px 7px #09081b77;transition:box-shadow .18s}
+#sizePanel .sizeField input[type=range]:hover::-webkit-slider-thumb{box-shadow:0 0 0 5px #c6c1ff24,0 2px 7px #09081b77}
+#sizePanel .sizeNote button{color:#c9c2ed}

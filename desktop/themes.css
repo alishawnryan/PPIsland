@@ -1,0 +1,106 @@
+/* Palette selection. Leave the original album and per-module colors intact
+   for the default preset and never recolor artwork, QR codes or app icons. */
+#sizeTitle button{padding:0 8px;white-space:nowrap}
+#sizeTitle{gap:1px}
+#sizeReadout{font-size:10.5px;margin-left:auto}
+#themeChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:13px 0 10px}
+#themeChoices button{
+  position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:end;justify-content:space-between;
+  height:83px;border-radius:16px;padding:9px 11px;color:#fafafa;background:var(--theme-base);
+  box-shadow:inset 0 0 0 1px #ffffff1a;transition:box-shadow .18s,transform .2s var(--spring)
+}
+#themeChoices button:hover{box-shadow:inset 0 0 0 1px #ffffff54}
+#themeChoices button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--theme-ink),0 0 0 3px color-mix(in srgb,var(--theme-ink) 10%,transparent)}
+.themeArt{
+  position:absolute;z-index:-1;inset:2px;pointer-events:none;border-radius:14px;overflow:hidden;
+  background:
+    radial-gradient(ellipse 60% 80% at 34% 4%,var(--theme-glow),transparent 97%),
+    radial-gradient(ellipse 70% 80% at 89% 0%,color-mix(in srgb,var(--theme-mist) 88%,transparent),transparent);
+}
+.themeArt:before,.themeArt:after{
+  content:"";position:absolute;inset:39% -30% -75% -40%;border-radius:48% 47% 0 0;
+  background:linear-gradient(171deg,var(--theme-ink),var(--theme-glow) 15%,var(--theme-base) 46%);transform:rotate(12deg);
+  box-shadow:0 -2px 12px color-mix(in srgb,var(--theme-ink) 35%,transparent);
+  transition:translate .32s var(--spring)
+}
+.themeArt:after{
+  inset:42% -36% -57% -15%;transform:rotate(-15deg);box-shadow:0 -1px 0 #ffffff2b;
+  background:linear-gradient(179deg,color-mix(in srgb,var(--theme-glow) 39%,var(--theme-base)),var(--theme-base) 39%)
+}
+#themeChoices button:hover .themeArt:before{translate:0 -4px}
+#themeChoices button:hover .themeArt:after{translate:0 2px}
+.themeName{font-size:13px;letter-spacing:.6px;font-weight:550;display:flex;align-items:center;gap:6px;text-shadow:0 1px 4px #0007}
+.themeName small{font-size:10px;letter-spacing:0;color:#fffb;font-weight:400}
+.themeTick{display:grid;place-items:center;height:17px;width:17px;border-radius:50%;color:var(--theme-base);background:var(--theme-ink);opacity:0;transform:scale(.55);transition:transform .21s var(--spring),opacity .14s}
+.themeTick svg{width:12px;height:12px;stroke-width:3}
+#themeChoices [aria-pressed=true] .themeTick{opacity:1;transform:none}
+#themeNote{color:#ffffffa3;font-size:11.5px;min-height:17px;text-align:center}
+@media(max-width:460px){
+  #sizeTitle button{padding:0 7px;gap:4px}
+  #sizeReadout{display:none}
+}
+@media(max-width:390px){
+  #sizeTitle button svg{display:none}
+  #sizeTitle button{padding:0 9px}
+  #themeChoices{gap:7px}
+  #themeChoices button{padding:8px}
+  .themeName small{display:none}
+}
+/* The accent is also used by captions, notification dots and progress. */
+body.themed #dock{
+  --accent:var(--theme-ink)!important;--bleed:var(--theme-glow)!important;
+  --tone:var(--theme-ink);--iris:var(--theme-ink)
+}
+body.themed #dock :is(#mail,#search,#music,#todo,#share){--tone:var(--theme-ink)}
+body.themed #dock:is([data-page=mail],[data-page=share]),body.themed #dock :is(#mail,#share){
+  --tone:color-mix(in srgb,var(--theme-ink) 68%,var(--theme-mist))
+}
+body.themed #dock:not([data-mode=edge]) #island{
+  background:radial-gradient(ellipse at 94% 125%,color-mix(in srgb,var(--theme-mist) 10%,transparent),transparent 64%),var(--theme-base)
+}
+body.themed #dock #island:before{background:radial-gradient(ellipse at 0 -55%,color-mix(in srgb,var(--theme-glow) 34%,transparent),transparent 74%)}
+body.themed #dock .tint{background:radial-gradient(ellipse 85% 123% at 0 -25%,color-mix(in srgb,var(--theme-glow) 37%,transparent),transparent 88%)}
+body.themed #dock[data-mode=compact] .tint{opacity:.53}
+body.themed #dock .page.travelling:before{background:radial-gradient(ellipse 72% 80%,var(--theme-base) 52%,transparent)}
+body.themed #dock #reflectedLight{
+  background:radial-gradient(ellipse 35% 39% at 50% 47%,#fff7f537,transparent 98%),
+    radial-gradient(ellipse 49% 50% at 48% 52%,var(--theme-ink),transparent 94%),
+    radial-gradient(ellipse 37% 47% at 65% 50%,var(--theme-mist),transparent)
+}
+body.themed #playedTrack{background:linear-gradient(93deg,var(--theme-glow),var(--theme-ink) 64%,var(--theme-mist));box-shadow:0 0 9px color-mix(in srgb,var(--theme-glow) 31%,transparent)}
+body.themed #playedTrack:before{background:linear-gradient(96deg,transparent 26%,#fffa 49%,transparent 68%)}
+body.themed #flowLight{background:linear-gradient(100deg,transparent 15%,var(--theme-ink) 45%,white 58%,var(--theme-mist) 65%,transparent 85%)}
+body.themed #dock #music .timeline .scrub #wave:after{background:#fff;box-shadow:0 0 10px var(--theme-glow)}
+body.themed #dock #mail #markRead,body.themed #dock #schedule .days .today{color:var(--tone)}
+body.themed #dock #search #results button.active,body.themed #dock #providers button[aria-pressed=true]{background:var(--lit)}
+body.themed #dock #share .dropzone{border-color:color-mix(in srgb,var(--tone) 39%,transparent);background:color-mix(in srgb,var(--tone) 5%,transparent)}
+body.themed #dock #share .dropzone:hover{background:var(--lit)}
+body.themed .folderArt i{background:var(--theme-glow)}
+body.themed .folderArt em{background:linear-gradient(155deg,var(--theme-ink),var(--theme-glow) 84%)}
+body.themed :is(#sizePanel,#sideSlot,#feedback,#schedule,#qrZoom){
+  --iris:var(--theme-ink);
+  background:linear-gradient(145deg,color-mix(in srgb,var(--theme-glow) 14%,var(--theme-base)),var(--theme-base) 90%)
+}
+body.themed #sizePanel :is(.optionNote,.sizeNote button,.hintLine button,.optionFoot .plain){color:var(--theme-ink)}
+body.themed #sizePanel :is(#sizeTitle button[aria-pressed=true],.modeSelect button[aria-pressed=true],#presets>div:has([aria-pressed=true])){
+  color:var(--theme-ink);background:color-mix(in srgb,var(--theme-ink) 14%,transparent)
+}
+body.themed #sizePanel .sizeField input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--theme-ink) var(--pct,0%),#fff2 var(--pct,0%))}
+body.themed #sizePanel .pillAction{background:var(--theme-ink);color:var(--theme-base)}
+
+/* Apply as a group so text and the underlying tint fade together. The
+   fullscreen marker and QR code need consistent contrast for recognition. */
+#dock:not([data-mode=edge]) #island{opacity:var(--island-opacity,1)}
+#dock[data-mode=open][data-page=share][data-file=code] #island{opacity:1}
+#transparencyRow{display:flex;align-items:center;gap:10px;font-size:12px;color:#ffffffce;margin-top:9px;min-height:24px}
+#transparency{appearance:none;cursor:pointer;min-width:40px;flex:1;width:0;height:24px;background:transparent}
+#transparency::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(to right,var(--iris) var(--level),#fff2 var(--level))}
+#transparency::-webkit-slider-thumb{appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:white;box-shadow:0 1px 6px #0006}
+#transparency:focus-visible{outline:1px solid var(--iris);outline-offset:2px;border-radius:8px}
+#transparencyPercent{min-width:34px;text-align:right;font-variant-numeric:tabular-nums;color:#fff}
+#transparencyNote{color:#ffffff9c;font-size:11px;min-width:44px;text-align:right}
+#resetTransparency{height:24px;width:24px;border-radius:50%;color:#ffffffad;background:#ffffff0c}
+#resetTransparency:hover{color:white;background:#ffffff20}
+#resetTransparency svg{width:14px;height:14px}
+#sizeForm .saveStrip{margin-top:10px}
+@media(max-width:390px){#transparencyRow{gap:7px}}

@@ -1,0 +1,23 @@
+<div id="fileBody">
+  <div id="pickStage" class="step">
+    <button class="dropzone" data-do="pick"><i data-icon="upload"></i><strong>拖入或选择文件</strong><small>Ctrl + V 粘贴图片、文件或文字</small></button>
+    <button class="plain accent" data-do="make"><i data-icon="qr"></i>仅接收手机文件</button>
+  </div>
+  <div id="checkStage" class="step" hidden>
+    <div id="items" class="scroller"></div>
+    <div class="footrow"><button class="plain" data-do="pick"><i data-icon="plus"></i>添加</button><button class="plain" data-do="resetFile">清空</button><button class="pillAction" data-do="make"><span>生成二维码</span><i data-icon="qr"></i></button></div>
+  </div>
+  <div id="busyStage" class="step" hidden>
+    <div class="sending"><i data-icon="send"></i><strong>准备分享</strong><div class="load"><div></div></div></div>
+    <button class="plain" data-do="cancelFile">取消</button>
+  </div>
+  <div id="codeStage" class="step" hidden>
+    <button id="qrButton" data-do="enlarge" aria-label="放大二维码" title="点击放大二维码"></button>
+    <div id="shareInfo">
+      <strong id="scanTitle">手机扫码</strong><p id="fileDesc"></p>
+      <small id="expiry"></small>
+      <div class="codeActions"><button data-do="copyLink" title="复制分享链接" aria-label="复制分享链接"><i data-icon="copy"></i></button><button data-do="incoming" id="receiveCount" hidden></button><button class="pillAction" data-do="finish">结束分享</button></div>
+    </div>
+    <section id="incoming" hidden><div class="between"><button class="plain" data-do="incoming"><i data-icon="left"></i>返回二维码</button><small>请在分享结束前保存</small></div><div id="receivedFiles" class="scroller"></div></section>
+  </div>
+</div>

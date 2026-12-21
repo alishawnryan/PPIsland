@@ -1,0 +1,31 @@
+name: pp-island
+services:
+  relay:
+    build: .
+    environment:
+      PP_UPLOAD_TOKEN: ${PP_UPLOAD_TOKEN:?Set PP_UPLOAD_TOKEN in .env}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=4294967296,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      PP_DOMAIN: ${PP_DOMAIN:?Set PP_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certs:/data
+      - config:/config
+    depends_on:
+      - relay
+volumes:
+  certs:
+  config:
