@@ -206,6 +206,7 @@ internal sealed partial class Island:Window {
                 }else if(e.ProcessFailedKind==CoreWebView2ProcessFailedKind.BrowserProcessExited)
                     Fail("WebView2 已停止，请重新打开灵动岛",null);
             };
+            webViewPid=core.BrowserProcessId;
             core.Navigate(Site);
         }catch(Exception ex){Fail("请检查 Microsoft Edge WebView2 运行时和应用文件",ex);}
     }
@@ -257,6 +258,8 @@ internal sealed partial class Island:Window {
             if(type=="ready"){
                 if(ready)return;
                 ready=true;recovering=false;since.Restart();
+                nextProxyScan=0;
+                ProtectDesktopInput();
                 var handle=new WindowInteropHelper(this).Handle;
                 if(transfer==null)transfer=new FileTransfers(dataDir,Send,checking);
                 if(launcher==null)launcher=new Launcher(handle,dataDir,Send,ShowIsland,checking);
@@ -395,6 +398,49 @@ internal sealed partial class Island:Window {
         }catch(Exception e){Log("options",e);return false;}
     }
     Rect[] hitRects=new Rect[0];
+    // WebView2 composition can leave a second top-level input window *behind*
+    // the WPF host. Its rectangle covers the desktop even where our HWND has
+    // no region. Both composition paths already forward input from the host.
+    uint webViewPid;
+    IntPtr proxyWindow;
+    long nextProxyScan;
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern IntPtr FindWindowEx(IntPtr parent,IntPtr after,string cls,string title);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode,SetLastError=true)]static extern int SetWindowLong(IntPtr h,int index,int value);
+    void ProtectDesktopInput(){
+        const int ExStyle=-20,Layered=0x80000,NoActivate=0x8000000,ToolWindow=0x80,Transparent=0x20;
+        const int required=Layered|NoActivate|ToolWindow;
+        if(webViewPid==0||closed)return;
+        uint pid;
+        if(proxyWindow!=IntPtr.Zero){
+            if(GetWindowThreadProcessId(proxyWindow,out pid)!=0&&pid==webViewPid&&
+                (GetWindowLong(proxyWindow,ExStyle)&Transparent)!=0)return;
+        }else if(since.ElapsedMilliseconds<nextProxyScan)return;
+        // Some runtime versions need no separate HWND. Avoid a desktop scan
+        // on every health tick in that case.
+        nextProxyScan=since.ElapsedMilliseconds+(since.ElapsedMilliseconds<3000?500:10000);
+        proxyWindow=IntPtr.Zero;
+        Box host;
+        if(!GetWindowRect(new WindowInteropHelper(this).Handle,out host))return;
+        EnumWindows(delegate(IntPtr win,IntPtr unused){
+            uint owner;
+            if(GetWindowThreadProcessId(win,out owner)==0||owner!=webViewPid)return true;
+            int style=GetWindowLong(win,ExStyle);
+            if((style&required)!=required)return true;
+            Box r;
+            if(!GetWindowRect(win,out r)||Math.Abs(r.left-host.left)>1||Math.Abs(r.top-host.top)>1||
+                Math.Abs(r.right-host.right)>1||Math.Abs(r.bottom-host.bottom)>1)return true;
+            var cls=new System.Text.StringBuilder(64);
+            GetClassName(win,cls,cls.Capacity);
+            if(!cls.ToString().StartsWith("Chrome_WidgetWin_",StringComparison.Ordinal)||
+                FindWindowEx(win,IntPtr.Zero,"Chrome_RenderWidgetHostHWND",null)==IntPtr.Zero)return true;
+            if((style&Transparent)==0&&SetWindowLong(win,ExStyle,style|Transparent)==0){
+                if(checking||preview)LogLine("WebView input proxy error "+Marshal.GetLastWin32Error());
+                return true;
+            }
+            proxyWindow=win;
+            return false;
+        },IntPtr.Zero);
+    }
     [DllImport("gdi32.dll")]static extern int CombineRgn(IntPtr dst,IntPtr a,IntPtr b,int op);
     [DllImport("gdi32.dll")]static extern bool DeleteObject(IntPtr obj);
     void ApplyWindowRegion(){
@@ -504,6 +550,8 @@ internal sealed partial class Island:Window {
     void Tick(object sender,EventArgs args){
         long ms=since.ElapsedMilliseconds;
         if(!ready){if(ms>22000)Fail("界面未能正常初始化",null);return;}
+        // Recheck the cached handle if WebView2 recreated its backing window.
+        ProtectDesktopInput();
         if(player!=null)player.Health();
 
         if(preview){
