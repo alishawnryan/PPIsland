@@ -48,7 +48,17 @@ try{
     if($LASTEXITCODE){throw 'Update validator did not compile'}
     & .\desktop\obj\UpdateCheck.exe
     if($LASTEXITCODE){throw 'Update client tests failed'}
-    & .\desktop\obj\UpdateCheck.exe $manifest $exe
-    if($LASTEXITCODE){throw 'Signed release verification failed'}
+    $testCopy=Join-Path $root ('desktop/obj/verify-download-'+[Guid]::NewGuid().ToString('N')+'.exe')
+    try{
+        & .\desktop\obj\UpdateCheck.exe $manifest $exe $testCopy
+        if($LASTEXITCODE){throw 'Signed release verification failed'}
+        $marker=Get-Content -LiteralPath $testCopy -Stream 'Zone.Identifier'
+        if($marker -notcontains 'ZoneId=3' -or $marker -notcontains "HostUrl=https://github.com/alishawnryan/PPIsland/releases/download/v$version/PPIsland-Setup-x64.exe"){
+            throw 'Downloaded installer is missing Windows origin metadata'
+        }
+        Write-Output 'Verified Windows Internet zone and download URL.'
+    }finally{
+        if(Test-Path -LiteralPath $testCopy){Remove-Item -LiteralPath $testCopy}
+    }
     Write-Output "Ready v$version · $out"
 }finally{Pop-Location}

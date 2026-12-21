@@ -29,10 +29,16 @@ internal static class UpdateCheck {
     }
     public static int Main(string[] args){
         try{
-            if(args.Length==2){
+            if(args.Length==2||args.Length==3){
                 var m=ReleaseUpdater.ReadManifest(File.ReadAllBytes(args[0]),ReleaseUpdater.PublicKey());
                 using(var stream=File.OpenRead(args[1]))ReleaseUpdater.CheckFile(stream,m);
                 ReleaseUpdater.CheckVersion(args[1],m);
+                if(args.Length==3){
+                    // Simulate the final download step on a private copy, never the release asset.
+                    File.Copy(args[1],args[2],false);
+                    ReleaseUpdater.MarkDownload(args[2],m);
+                    using(var stream=File.OpenRead(args[2]))ReleaseUpdater.CheckFile(stream,m);
+                }
                 Console.WriteLine("Verified public-key signature, installer hash, size and assembly v"+m.version);
                 return 0;
             }

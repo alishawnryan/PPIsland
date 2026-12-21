@@ -5,12 +5,14 @@ using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
+using Microsoft.Win32.SafeHandles;
 
 internal sealed class ReleaseUpdater:IDisposable {
     const string Repo="alishawnryan/PPIsland";
@@ -71,6 +73,21 @@ internal sealed class ReleaseUpdater:IDisposable {
     internal static void CheckVersion(string file,Manifest release){
         var name=AssemblyName.GetAssemblyName(file);
         Require(name.Version.ToString()==release.version+".0");
+    }
+    // .NET Framework rejects the colon in an NTFS alternate data stream path.
+    // Keep Windows' Internet zone marker on the downloaded installer.
+    [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true,ExactSpelling=true)]
+    static extern SafeFileHandle CreateFileW(string name,uint access,uint share,IntPtr security,
+        FileMode disposition,uint flags,IntPtr template);
+    internal static void MarkDownload(string path,Manifest release){
+        byte[] data=Encoding.ASCII.GetBytes("[ZoneTransfer]\r\nZoneId=3\r\nHostUrl="+release.SetupUrl.AbsoluteUri+"\r\n");
+        using(var handle=CreateFileW(path+":Zone.Identifier",0x40000000,0,IntPtr.Zero,FileMode.Create,0x80,IntPtr.Zero)){
+            if(handle.IsInvalid)throw new IOException("Cannot set download origin.",new Win32Exception(Marshal.GetLastWin32Error()));
+            using(var output=new FileStream(handle,FileAccess.Write)){
+                output.Write(data,0,data.Length);
+                output.Flush(true);
+            }
+        }
     }
     static bool Trusted(Uri uri){
         return uri.IsAbsoluteUri&&uri.Scheme=="https"&&uri.Port==443&&uri.UserInfo.Length==0&&
@@ -191,7 +208,8 @@ internal sealed class ReleaseUpdater:IDisposable {
                         CheckFile(stream,offer);
                     }
                     CheckVersion(temporary,offer);
-                    File.WriteAllText(temporary+":Zone.Identifier","[ZoneTransfer]\r\nZoneId=3\r\nHostUrl="+offer.SetupUrl.AbsoluteUri+"\r\n",Encoding.ASCII);
+                    try{MarkDownload(temporary,offer);}
+                    catch(IOException){reason="无法保存 Windows 来源标记，已停止安装。请从发布页手动下载。";return;}
                     ct.ThrowIfCancellationRequested();
                     lock(gate){file=temporary;temporary=null;}
                     result="ready";
