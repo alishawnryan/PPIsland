@@ -1,0 +1,37 @@
+#dock #share header{gap:6px}
+#share header h2{margin-right:auto;white-space:nowrap}
+#dock #share #networkBadge{margin-left:0;flex:none;white-space:nowrap}
+#snipButton,#shotSwitch{border-radius:50%;width:26px;height:26px;flex:none;background:#ffffff09;color:var(--mist)}
+#snipButton svg,#shotSwitch svg{width:16px;height:16px}
+#snipButton:hover,#shotSwitch:hover,#shotSwitch[aria-pressed=true]{background:color-mix(in srgb,var(--tone) 15%,transparent);color:var(--tone)}
+#dock.narrow #share #networkBadge{font-size:0;gap:0;width:26px;padding:0;margin-right:0}
+#dock.narrow #networkBadge svg:last-child{display:none}
+#shotStage{gap:5px}
+#shotStrip{min-height:0;flex:1;display:flex;gap:9px;overflow:auto hidden;scrollbar-width:thin;scrollbar-color:#ffffff35 transparent;overscroll-behavior:contain;user-select:none;padding:1px 0 3px}
+#shotStage .footrow{height:29px;flex:none;gap:12px}
+#shotStage .footrow button{padding:0 3px}
+#shotStage .footrow button:first-child{color:var(--mist)}
+#shotStage .footrow [data-do=make]{margin-left:auto}
+#dock #share #backToShare{padding:0 12px;height:28px}
+.shot{position:relative;isolation:isolate;flex:0 0 auto;max-width:78%;height:100%;aspect-ratio:1.55;overflow:hidden;border-radius:13px;border:1px solid #ffffff1f;background:#ffffff0a;transition:border-color .16s}
+.shot:only-child{width:100%;max-width:none;background:radial-gradient(ellipse at 50% 110%,color-mix(in srgb,var(--tone) 15%,transparent),transparent 76%),#ffffff06}
+.shot:hover{border-color:var(--tone)}
+[data-picture]{display:flex;cursor:grab;touch-action:none;overflow:hidden;user-select:none}
+[data-picture]:active{cursor:grabbing}
+[data-picture] img{width:100%;height:100%;pointer-events:none;object-fit:cover;-webkit-user-drag:none}
+.shot [data-picture]{width:100%;height:100%}
+.shot [data-picture] img{object-fit:contain}
+.shot time,.shotQueued,.shotDelete,.shotAdd{position:absolute;display:flex;align-items:center;justify-content:center;color:white;background:#080b13b3;border:1px solid #ffffff22;border-radius:100px;backdrop-filter:blur(10px)}
+.shot time{bottom:6px;left:6px;font:500 10px/17px 'Segoe UI',sans-serif;letter-spacing:.4px;padding:0 6px;pointer-events:none;font-variant-numeric:tabular-nums}
+.shot button:not([data-picture]),.shotQueued{right:6px;width:22px;height:22px}
+.shotAdd,.shotQueued{bottom:6px}
+.shotDelete{top:6px;opacity:0}
+.shot:hover .shotDelete,.shot:focus-within .shotDelete{opacity:1}
+.shotDelete:hover{color:#ffaba7}
+.shotAdd:hover,.shotQueued{background:var(--tone);color:#0a142b}
+#share .shot svg{width:14px;height:14px}
+#share .file [data-picture]{height:29px;width:41px;border-radius:6px;background:#ffffff0c;flex:none}
+#share .file [data-picture]:hover{outline:1px solid var(--tone)}
+#dock.short .shot time{display:none}
+#dock.narrow #shotStage .footrow{gap:6px}
+#dock.narrow #shotStage .footrow [data-do=pick] svg{display:none}

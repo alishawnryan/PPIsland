@@ -87,6 +87,15 @@ internal sealed class CompositionView:FrameworkElement,IDisposable {
         if(controller!=null&&!disposed&&owner.IsVisible&&!focused)
             controller.MoveFocus(CoreWebView2MoveFocusReason.Programmatic);
     }
+    [DllImport("user32.dll")]static extern bool GetCursorPos(out System.Drawing.Point point);
+    public void ReleaseForDrag(){
+        if(!Captured||disposed||controller==null)return;
+        // OLE eats the eventual button-up. End the WebView pointer sequence first.
+        System.Drawing.Point point;
+        GetCursorPos(out point);ScreenToClient(handle,ref point);
+        ReleaseCapture();
+        controller.SendMouseInput(CoreWebView2MouseEventKind.LeftButtonUp,0,0,point);
+    }
     public void EndVisit(){
         if(!tracking||disposed||controller==null||Captured)return;
         tracking=false;

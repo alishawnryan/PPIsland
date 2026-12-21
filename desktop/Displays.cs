@@ -34,7 +34,7 @@ internal sealed partial class Island {
         SourceInitialized+=(s,e)=>Place();
         screens.Interval=TimeSpan.FromMilliseconds(33);
         screens.Tick+=(s,e)=>{
-            if(closed||hidden||checking||preview)return;
+            if(closed||hidden||checking||preview||pictureBusy)return;
             if(fixedDisplay==IntPtr.Zero&&(surface==null||!surface.Captured)&&CursorDisplay()!=monitor){Place();SendScreens();CheckFullscreen(true);}
             else if(since.ElapsedMilliseconds>=scanAt)CheckFullscreen(false);
         };

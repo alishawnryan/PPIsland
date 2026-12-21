@@ -268,6 +268,13 @@ internal sealed partial class Island:Window {
                 return;
             }
             if(HandleScreenSettings(type,msg))return;
+            if(type=="screenshot"||type=="viewPicture"||type=="dragPicture"){
+                if(!checking&&!preview){
+                    var pictureId=msg.ContainsKey("item")?msg["item"] as string:null;
+                    Dispatcher.BeginInvoke(new Action(()=>PictureAction(type,pictureId)));
+                }
+                return;
+            }
             if(type=="pickFiles"||type=="chooseApp"||type=="saveFile"){
                 Dispatcher.BeginInvoke(new Action(()=>{if(!closed&&!launcher.Handle(type,msg))transfer.Handle(type,msg);}));
                 return;
@@ -358,7 +365,11 @@ internal sealed partial class Island:Window {
         }catch(Exception e){Log("options",e);return false;}
     }
     void ShowIsland(string command){
-        if(closed)return;
+        if(closed||pictureBusy)return;
+        if(command=="screenshot"){
+            if(!checking&&!preview)Dispatcher.BeginInvoke(new Action(()=>PictureAction(command,null)));
+            return;
+        }
         if(hidden){
             hidden=false;Place();Show();
             if(ready&&player==null)player=new PlayerSession(Send);

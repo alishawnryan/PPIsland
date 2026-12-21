@@ -68,6 +68,7 @@ document.addEventListener('keydown',e=>{
   if(!target||target!=='search'&&e.target.closest('input:not([type=range])'))return;
   e.preventDefault();e.stopImmediatePropagation();
   if(target==='search')toggleSearch();
+  else if(target==='screenshot')nativeSend('screenshot');
   else if(target==='settings')openSizes();
   else if(target.startsWith('slot'))launchProgram(pins[Number(target.slice(-1))-1]);
   else openPage(target,{select:true});

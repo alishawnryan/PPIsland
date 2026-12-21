@@ -1,0 +1,82 @@
+using System;
+using System.Drawing;
+using System.Runtime.InteropServices;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Input;
+using Forms=System.Windows.Forms;
+
+internal sealed partial class Island {
+    [DllImport("dwmapi.dll")]static extern int DwmFlush();
+    bool pictureBusy;
+
+    async void PictureAction(string action,string id){
+        if(closed||transfer==null||pictureBusy||dropTarget==null||dropTarget.Active){
+            if(!closed&&!pictureBusy)Send(new{type="pictureDone",action});
+            return;
+        }
+        pictureBusy=true;
+        try{
+            if(action=="screenshot"){
+                await CaptureArea();return;
+            }
+            var item=transfer.Picture(id);
+            if(!LocalPictures.Supported(item))return;
+            if(action=="viewPicture")LocalPictures.Preview(item);
+            if(action=="dragPicture"&&(Forms.Control.MouseButtons&Forms.MouseButtons.Left)!=0){
+                var data=transfer.Pictures.DragData(item);
+                dropTarget.Exporting=true;
+                if(surface!=null)surface.ReleaseForDrag();
+                else Mouse.Capture(null);
+                DragDrop.DoDragDrop(this,data,DragDropEffects.Copy);
+            }
+        }catch(Exception error){
+            Log("picture",error);
+            string note=action=="screenshot"?"无法截取当前屏幕，请重试":"无法读取图片，请确认文件仍然可用";
+            PictureNote(note);
+        }finally{
+            pictureBusy=false;
+            if(dropTarget!=null)dropTarget.Exporting=false;
+            if(!closed){
+                if(action=="dragPicture"&&surface!=null)surface.EndVisit();
+                Send(new{type="pictureDone",action});
+            }
+        }
+    }
+    void PictureNote(string note){
+        Send(new{type="tip",text=note});
+        if(tray!=null&&(hidden||!IsActive)){
+            lastMailAccount=null;
+            tray.ShowBalloonTip(3500,"PP 灵动岛 · 截图",note,Forms.ToolTipIcon.Info);
+        }
+    }
+    async Task CaptureArea(){
+        bool restore=IsVisible;
+        Bitmap crop=null;
+        try{
+            if(restore)Hide();
+            // Let the compositor present a frame without our window or settings.
+            await Task.Delay(45);
+            if(closed)return;
+            DwmFlush();
+            crop=SnipWindow.SelectArea();
+        }finally{
+            if(!closed&&restore&&!hidden)Show();
+        }
+        if(crop==null)return;
+        using(crop){
+            bool copied=false;
+            try{LocalPictures.Copy(crop);copied=true;}
+            catch(Exception e){Log("clipboard",e);}
+            try{
+                var shot=await Task.Run(()=>transfer.Pictures.Save(crop));
+                if(closed)return;
+                transfer.Captured(shot);
+                if(!copied)PictureNote("截图已存入互传，但剪贴板被占用");
+            }catch(Exception e){
+                Log("save capture",e);
+                PictureNote(copied?"已复制截图，无法保存到互传，请检查磁盘空间":"截图未保存，请检查磁盘和剪贴板");
+            }
+        }
+    }
+}

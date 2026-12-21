@@ -2,7 +2,7 @@
 // In-memory view model. No Windows API calls, credentials, file contents or network requests.
 const studyHost=new EventTarget();
 const deliver=(type,values={})=>studyHost.dispatchEvent(new MessageEvent('message',{data:{type,...values}}));
-const stubKeys={search:288};
+const stubKeys={search:288,screenshot:339};
 const studyNetwork={cloud:false,network:'',url:'',configured:false,nets:[{address:'192.168.1.8',label:'Wi-Fi · 192.168.1.8'}]};
 const stubPrograms=apps.map(([name,alias],i)=>({id:'demo'+i,name,alias}));
 const studyDisplays={pinned:'',current:'demo1',autoEdge:true,screens:[
@@ -37,6 +37,7 @@ studyHost.postMessage=message=>{
       };
       picker.oncancel=()=>deliver('dialogClosed');picker.click();break;
     }
+    case 'screenshot':flash('桌面版支持框选截图，样稿不会读取屏幕');deliver('pictureDone',{action:type});break;
     case 'pickFiles':$('#files').click();break;
     case 'removeFile':stageFiles(picks.filter(f=>f.id!==item));break;
     case 'share':{

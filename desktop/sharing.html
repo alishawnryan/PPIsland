@@ -1,4 +1,13 @@
 <div id="fileBody">
+  <div id="shotStage" class="step" hidden>
+    <div id="shotStrip" aria-label="最近 12 张本地截图"></div>
+    <div class="footrow">
+      <button class="plain" data-do="pictureFolder" title="查看所有本地截图"><i data-icon="album"></i>全部截图</button>
+      <button class="plain" data-do="pick"><i data-icon="plus"></i>添加文件</button>
+      <button class="plain" data-do="make"><i data-icon="qr"></i>仅接收</button>
+      <button class="pillAction" data-do="shots" id="backToShare"></button>
+    </div>
+  </div>
   <div id="pickStage" class="step">
     <button class="dropzone" data-do="pick"><i data-icon="upload"></i><strong>拖入或选择文件</strong><small>Ctrl + V 粘贴图片、文件或文字</small></button>
     <button class="plain accent" data-do="make"><i data-icon="qr"></i>仅接收手机文件</button>

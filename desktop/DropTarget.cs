@@ -30,6 +30,7 @@ public sealed class IslandDrop: IIslandDropTarget, IDisposable {
     IntPtr window;
     short kind;
     bool inside;
+    internal bool Exporting {get;set;}
     public bool Active {get{return inside;}}
     readonly FileTransfers transfer;
     internal IslandDrop(IntPtr hwnd,Action<object> target,FileTransfers files){
@@ -55,7 +56,7 @@ public sealed class IslandDrop: IIslandDropTarget, IDisposable {
         return 0;
     }
     public int DragEnter(IDataObject data,uint keys,long point,ref uint effect){
-        try{kind=Supported(data);}catch{kind=0;}
+        try{kind=Exporting?(short)0:Supported(data);}catch{kind=0;}
         return DragOver(keys,point,ref effect);
     }
     public int DragOver(uint keys,long point,ref uint effect){

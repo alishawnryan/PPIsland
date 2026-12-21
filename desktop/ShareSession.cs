@@ -40,9 +40,10 @@ internal sealed class ShareItem {
         var item=Memory("文字片段",Encoding.UTF8.GetBytes(text));
         item.IsText=true;return item;
     }
-    public Stream Open(){
+    public Stream Open(){return Open(FileShare.Read);}
+    internal Stream Open(FileShare access){
         if(Bytes!=null)return new MemoryStream(Bytes,false);
-        var f=File.Open(FilePath,FileMode.Open,FileAccess.Read,FileShare.Read);
+        var f=File.Open(FilePath,FileMode.Open,FileAccess.Read,access);
         if(f.Length==Size&&File.GetLastWriteTimeUtc(FilePath)==stamp)return f;
         f.Dispose();throw new IOException("文件已变动，请重新添加");
     }

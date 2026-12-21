@@ -1,6 +1,6 @@
 'use strict';
 let fallbackKey=false,recording='',bindings={},occupied=[],sharingSettings={cloud:false,url:'',configured:false,network:'',nets:[]};
-const keyLabels={search:'快捷启动',music:'音乐',todo:'待办',share:'文件互传',settings:'设置'};
+const keyLabels={search:'快捷启动',screenshot:'框选截图',music:'音乐',todo:'待办',share:'文件互传',settings:'设置'};
 const settingsTabs=[['appearance','sliders','外观'],['display','monitor','屏幕'],['modules','modules','板块'],['themes','palette','主题'],['keys','keys','快捷键'],['network','share','互传'],['updates','refresh','更新']];
 $('#sizeTitle').outerHTML='<div id="sizeTitle" role="group" aria-label="设置">'+settingsTabs.map(([key,glyph,label])=>
   '<button data-do="settingsPage" data-value="'+key+'">'+icon(glyph)+label+'</button>').join('')+'</div>';
@@ -77,7 +77,9 @@ bridge.addEventListener('message',e=>{
   const m=e.data;
   if(m.type==='shortcuts'){
     fallbackKey=m.fallback;
-    bindings=m.keys;occupied=m.conflicts;recording='';renderKeys(m.note);
+    bindings=m.keys;occupied=m.conflicts;
+    const snipKey=bindings.screenshot&&!occupied.includes('screenshot')?keyCaption(bindings.screenshot):'';
+    $('#snipButton').title=snipKey?'框选截图  '+snipKey:'框选截图';recording='';renderKeys(m.note);
     if(!m.note&&occupied.length)flash('有快捷键被占用，请在设置中更换');
     else if(!m.note&&fallbackKey)flash('Alt + 空格已占用，按 Ctrl + Alt + 空格搜索');
   }

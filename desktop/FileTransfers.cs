@@ -14,6 +14,7 @@ internal sealed class FileTransfers:IDisposable {
     readonly List<ShareItem> files=new List<ShareItem>();
     readonly Action<object> send;
     readonly string settings;
+    internal readonly LocalPictures Pictures;
     readonly DispatcherTimer tick=new DispatcherTimer();
     readonly Dispatcher dispatcher=Dispatcher.CurrentDispatcher;
     readonly bool test;
@@ -22,6 +23,7 @@ internal sealed class FileTransfers:IDisposable {
     ShareSession session;
     int polls;
     public FileTransfers(string dir,Action<object> post,bool checking){
+        Pictures=new LocalPictures(dir,post);
         settings=Path.Combine(dir,"transfer.dat");send=post;test=checking;
         try{
             var lines=Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(settings),null,DataProtectionScope.CurrentUser)).Split('\n');
@@ -39,8 +41,15 @@ internal sealed class FileTransfers:IDisposable {
         var nets=LanAddress.List().Select(a=>new{address=a.IP.ToString(),label=a.Name+" · "+a.IP}).ToArray();
         send(new{type="transferSettings",cloud,url,network,nets,configured=key!="",note});
     }
-    void Stage(){send(new{type="dropped",items=files.Select(x=>x.Meta()).ToArray()});}
-    public void Initialize(){Config();if(session!=null)End(true);else if(files.Count>0)Stage();}
+    void Stage(){
+        send(new{type="dropped",items=files.Select(x=>x.Meta()).ToArray()});
+        Pictures.Thumbnails(files);
+    }
+    public ShareItem Picture(string id){
+        return Pictures.Find(id)??files.FirstOrDefault(x=>x.Id==id);
+    }
+    public void Captured(ShareItem item){Pictures.Refresh(files,item);}
+    public void Initialize(){Config();if(!test)Pictures.Initialize(files);if(session!=null)End(true);else if(files.Count>0)Stage();}
     public bool Add(IEnumerable<ShareItem> added){
         if(session!=null){Tip("请先结束当前分享");return false;}
         var list=added.ToList();
@@ -111,7 +120,7 @@ internal sealed class FileTransfers:IDisposable {
     void End(bool clear){
         tick.Stop();var old=session;session=null;
         if(old!=null)old.Dispose();
-        if(clear)files.Clear();
+        if(clear){files.Clear();Pictures.Thumbnails(files);}
         send(new{type="ended",items=files.Select(x=>x.Meta()).ToArray()});
     }
     async void Save(string id){
@@ -163,6 +172,16 @@ internal sealed class FileTransfers:IDisposable {
                         if(dialog.ShowDialog()==Forms.DialogResult.OK)Add(dialog.FileNames.Select(ShareItem.Disk));
                     }break;
                 case "pasteFiles":Paste();break;
+                case "pictureFolder":Pictures.OpenFolder();break;
+                case "addScreenshot":{
+                    var shot=Pictures.Find((string)msg["item"]);
+                    if(shot!=null&&!files.Any(x=>x.FilePath==shot.FilePath)){
+                        using(shot.Open()){}
+                        Add(new[]{shot});
+                    }
+                    break;
+                }
+                case "deleteScreenshot":Pictures.Delete(Pictures.Find((string)msg["item"]),files);break;
                 case "removeFile":if(session==null){files.RemoveAll(x=>x.Id==(string)msg["item"]);Stage();}break;
                 case "share":Begin();break;
                 case "endShare":End((bool)msg["clear"]);break;

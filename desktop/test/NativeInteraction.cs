@@ -64,6 +64,57 @@ internal sealed class NativeInteraction:Window {
         toggle=()=>SendMessage(h,0x312,new IntPtr(ids["search"]),new IntPtr((75<<16)|6));
         return host;
     }
+    async Task Pictures(){
+        // Synthetic capture only. Inspect the packaged file-drop payload, then feed
+        // those paths to a local Chromium drop target without a network or OS input.
+        var app=Assembly.LoadFrom(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"PPIsland.exe"));
+        string dir=Path.GetFullPath("desktop/obj/NativeProfile/picture-fixture");
+        Directory.CreateDirectory(dir);
+        var type=app.GetType("LocalPictures",true);
+        var store=Activator.CreateInstance(type,dir,new Action<object>(o=>{}));
+        object file;
+        using(var bitmap=new System.Drawing.Bitmap(413,217)){
+            using(var g=System.Drawing.Graphics.FromImage(bitmap))g.Clear(System.Drawing.Color.SteelBlue);
+            file=type.GetMethod("Save").Invoke(store,new object[]{bitmap});
+        }
+        var data=(DataObject)type.GetMethod("DragData").Invoke(store,new[]{file});
+        var files=data.GetFileDropList().Cast<string>().ToArray();
+        try{
+            var meta=file.GetType().GetMethod("Meta").Invoke(file,null);
+            var id=file.GetType().GetField("Id").GetValue(file).ToString();
+            var thumb=type.GetMethod("Thumbnail",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,new[]{file});
+            var actions=new List<string>();
+            core.WebMessageReceived+=(s,e)=>{
+                var m=json.Deserialize<Dictionary<string,object>>(e.WebMessageAsJson);
+                if(m.ContainsKey("item")&&(string)m["item"]==id)actions.Add((string)m["type"]);
+            };
+            core.PostWebMessageAsJson(json.Serialize(new{type="share"}));
+            core.PostWebMessageAsJson(json.Serialize(new{type="screenshots",items=new[]{meta},added=true}));
+            core.PostWebMessageAsJson(json.Serialize(new{type="picture",id,src=thumb}));
+            await Expect("!!document.querySelector('#shotStrip img')");await Task.Delay(360);
+            var pos=await PointOn("#shotStrip [data-picture]");
+            int x=pos[0],y=pos[1];
+            Move(x,y);Button(x,y,true);Button(x,y,false);await Task.Delay(120);
+            core.PostWebMessageAsJson(json.Serialize(new{type="pictureDone",action="viewPicture"}));
+            Button(x,y,true);Move(x+15,y,true);await Task.Delay(100);Button(x+15,y,false);await Task.Delay(120);
+            if(!actions.SequenceEqual(new[]{"viewPicture","dragPicture"}))
+                throw new Exception("Picture input: "+String.Join(",",actions));
+            core.NavigateToString(@"<body style='margin:0'><main style='height:100vh'>Fixture</main>
+                <script>document.ondragover=e=>e.preventDefault();
+                document.ondrop=async e=>{e.preventDefault();const f=e.dataTransfer.files[0];
+                  const b=await createImageBitmap(f);window.accepted=[f.name,f.type,b.width,b.height]}</script>");
+            await Expect("document.body.innerText==='Fixture'");
+            var payload=new{items=new object[0],files,dragOperationsMask=1};
+            foreach(string op in new[]{"dragEnter","dragOver","drop"}){
+                await core.CallDevToolsProtocolMethodAsync("Input.dispatchDragEvent",json.Serialize(new{type=op,x=100,y=100,data=payload}));
+                await Task.Delay(70);
+            }
+            await Expect("window.accepted?.join('|')==="+json.Serialize(Path.GetFileName(files[0])+"|image/png|413|217"));
+            Console.WriteLine("Native capture thumbnail click, drag threshold, CF_HDROP path and local Chromium image drop passed");
+        }finally{
+            if(files.Length==1&&Path.GetDirectoryName(files[0])==Path.Combine(dir,"Screenshots"))File.Delete(files[0]);
+        }
+    }
     async void Run(object sender,RoutedEventArgs args){
         var code=1;
         var h=new WindowInteropHelper(this).Handle;
@@ -173,6 +224,7 @@ internal sealed class NativeInteraction:Window {
             await Expect("document.querySelector('#dock').dataset.page==='auth'");
             Console.WriteLine("Native inbox wheel scrolling and sixth tab passed");
             Console.WriteLine("DirectComposition hover, seek, interrupted fold, shortcut, Escape, fullscreen and persistent opacity passed");
+            await Pictures();
             code=0;
         }catch(Exception e){Console.Error.WriteLine(e);}
         finally{if(launcher!=null)launcher.Dispose();view.Dispose();Application.Current.Shutdown(code);}
