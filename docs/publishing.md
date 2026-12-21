@@ -2,6 +2,8 @@
 
 本项目使用 [GitHub Releases](https://github.com/alishawnryan/PPIsland/releases) 分发安装包。普通用户不用登录 GitHub。客户端仅在用户点击检查时读取正式版本的签名清单。
 
+每个版本都在对应的 `docs/releases/v版本号.md` 中写明功能变化、操作入口、修复和升级提示。首段先说明用户最关心的变化。发布脚本将同一份文字写入客户端签名更新清单和 GitHub 正式版说明。仓库首页的「更新记录」链接会自动跟随最新正式版。发布完成后，核对 Latest 页面的更新说明、三个附件和上一版客户端的实际检查与下载结果。
+
 ## 发布步骤
 
 在原发布电脑上使用当前 Windows 用户、PowerShell 7.2 或更高版本、Git、[GitHub CLI](https://cli.github.com/)，并满足根目录的构建条件。

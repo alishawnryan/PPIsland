@@ -36,7 +36,7 @@ function build(){
     desktopFollow(),read('light.js'),read('mail.js'),design.tasks(ui('tools.js')),ui('calendar.js').replace('  taskTime.innerHTML=',"  if(taskTime.textContent===dayLabel(reminderDate)+' '+hhmm(reminderDate))return;\n  taskTime.innerHTML="),ui('transfer.js'),
     design.replace(ui('settings.js').replace("if(mode!=='open')openPage('music');","if(page==='auth')lockAuth();if(mode!=='open')openPage(visibleModules[0]);"),'inbox:42,results:34','inbox:39,results:34'),
     read('client.js'),read('programs.js'),read('themes.js'),read('backdrop.js'),read('screens.js'),read('modules.js'),read('home.js'),read('auth.js'),read('updates.js'),read('options.js'),read('sharing.js'),
-    ui('study/controls.js').replace(/const baseInbox=[\s\S]*?(?=document.addEventListener\('pointerdown')/,''),
+    read('compact.js'),ui('study/controls.js').replace(/const baseInbox=[\s\S]*?(?=document.addEventListener\('pointerdown')/,''),
     design.eventsFor(ui('events.js')).replace('if(desktop&&desktopAction(action,val))','if(desktop&&(mailAction(action,val)||desktopAction(action,val)))')
       .replace("if(mode==='open'&&page==='mail'&&mailId!=null){mailId=null;renderInbox();return}", "if(mode==='open'&&page==='mail'&&(mailId!=null||mailView!=='list')){mailAction('mailBack');return}")
       .replace(/case 'read':mails\.filter[^\n]+/,'').replace("case 'mailDemo':newMail();break;",'')];

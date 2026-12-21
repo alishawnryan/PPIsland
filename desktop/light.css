@@ -79,3 +79,7 @@ body:is([data-desktop],[data-study]) #dock.morphing :is(#mini,#nav,#collapse,.pa
 #dock.morphing #music #art{scale:1;transition:none}
 #dock.morphing:before{animation:none;opacity:0}
 #dock.morphing #dot{visibility:hidden}
+/* Match the cover endpoints while at rest, so opening needs no geometry read. */
+#dock[data-mode=compact] #music #art{width:var(--cover);height:var(--cover);left:var(--pad);top:var(--inset)}
+#dock[data-mode=open] #nav button:hover svg{animation:navPress 116ms ease-out}
+@keyframes navPress{0%,100%{scale:1}38%{scale:1.095}}

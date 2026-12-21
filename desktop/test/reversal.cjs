@@ -72,6 +72,23 @@ const sample=path.resolve(__dirname,'../../PP灵动岛-UI精修样稿.html');
     test(jumps.peak<=2&&jumps.jump<2&&jumps.alpha<.04&&jumps.cover<2,'interrupted motion jumped');
     await wait(320);
     test(!await p.locator('.travelling,.coverFlight,.morphing').count(),'orphan animations');
+    // Sample the first three 165 Hz frames even when CI only presents at 60 Hz.
+    const widths=await p.evaluate(()=>{
+      const values=[];
+      for(const id of ['mail','search','mail','search','music']){
+        document.querySelector('#nav [data-value='+id+']').dispatchEvent(new PointerEvent('pointerenter',{pointerType:'mouse'}));
+        for(const el of document.querySelectorAll('.page.travelling')){
+          for(const a of el.getAnimations())if(a.effect.getKeyframes().some(f=>f.transform)){
+            a.currentTime=3000/165;
+          }
+        }
+        values.push(document.querySelector('.page.active').getBoundingClientRect().width/document.querySelector('#island').offsetWidth);
+      }
+      return values;
+    });
+    console.log('Three-frame widths at 165 Hz',widths.map(v=>v.toFixed(2)));
+    test(widths.every(v=>v>.30),'delayed response on high refresh menu reversal');
+    await wait(275);
     await send('search');await p.keyboard.type('note');await send('search');await wait(320);
     test(await mode()==='compact'&&await p.evaluate(()=>document.activeElement.id!=='query'),'shortcut failed to close focused search');
     test(await p.evaluate(()=>masks.at(-1)[3])===compact[3],'mask did not return to compact');

@@ -1,6 +1,5 @@
 const softOut='cubic-bezier(.2,.75,.25,1)';
 const panels=$$('.page'),panelEffects=new Map();
-const glyphs=panels.map(panel=>nav.querySelector('[data-value="'+panel.id+'"] svg'));
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const geometry={};
 const cacheNav=new ResizeObserver(()=>{
@@ -8,20 +7,27 @@ const cacheNav=new ResizeObserver(()=>{
   geometry.h=nav.offsetTop;
   geometry.g=nav.offsetLeft;
   geometry.menu=nav.offsetHeight;
+  geometry.miniW=mini.offsetWidth;geometry.miniH=mini.offsetHeight;
+  const small=$('#miniArt'),big=$('#art');
+  const x=mini.offsetLeft+small.offsetLeft,y=small.offsetTop,w=small.offsetWidth;
+  geometry.cover=w?{x,y,w,dx:big.offsetLeft-x,dy:big.offsetTop-y,dw:big.offsetWidth-w}:null;
+  geometry.box=liveBox;
 });
 cacheNav.observe(area);cacheNav.observe(nav);
 function releasePanel(track){
   if(panelEffects.get(track.el)!==track)return;
   panelEffects.delete(track.el);
   track.el.classList.remove('travelling');
-  track.effect.cancel();track.pulse.cancel();
+  track.effect.cancel();
 }
 function finishPanelMotion(){for(const tr of panelEffects.values())releasePanel(tr)}
 // Positions are fractions, velocity is in fractions per millisecond. Re-targeting
 // preserves the slope as well as the pose. Damping bounds the small return swing.
 function spring(from,to,velocity,decay,frequency,duration){
   const delta=from-to,b=(velocity+decay*delta)/frequency;
-  const count=Math.ceil(duration/6),points=[];
+  // These are control points. The compositor interpolates on each display
+  // refresh, independent of the sampling interval used to describe the curve.
+  const count=Math.ceil(duration/9),points=[];
   for(let i=0;i<=count;i++){
     const offset=i/count,t=offset*duration,u=frequency*t;
     const c=Math.cos(u),s=Math.sin(u),e=Math.exp(-decay*t);
@@ -55,15 +61,18 @@ function glide(el,opening,side,prior,pace){
   const was=panelEffects.get(el),from=prior?.size??(opening ? .048:1);
   if(was)releasePanel(was);
   if(!opening&&from<.012)return;
-  const i=panels.indexOf(el),glyph=glyphs[i];
   const w=geometry.w||area.offsetWidth,h=geometry.h||nav.offsetTop;
   const inset=geometry.g??nav.offsetLeft,half=(geometry.menu||nav.offsetHeight)/2-1;
   const slot=visibleModules.indexOf(el.id);
-  const x=slot<0?0:inset+(w-2*inset)*(slot+.5)/visibleModules.length-w/2-(nav.hasAttribute('data-labels')?15:0);
-  const v=prior?.speed??(opening ? .013:-.005);
-  const tr=spring(from,opening?1:0,v,(opening ? .036:.041)+.005*pace,.021+.003*pace,opening?192:144);
+  const x=slot<0?0:inset+(w-2*inset)*(slot+.5)/visibleModules.length-w/2-(nav.hasAttribute('data-labels')&&!dock.classList.contains('narrow')?15:0);
+  // Reverse without resetting position or velocity. Stronger acceleration
+  // pulls a retreating page back into view during the first few refreshes.
+  const v=prior?.speed??(opening ? .020:-.005);
+  const back=opening&&prior&&v<=0;
+  const decay=back ? .060 : (opening ? .040 : .041)+.005*pace;
+  const tr=spring(from,opening?1:0,v,decay,back ? .030 : .022+.003*pace,opening?174:144);
   tr.el=el;
-  const frames=[],pulse=[];
+  const frames=[];
   for(const p of tr.points){
     const {size:s,offset,t}=p,k=Math.max(0,1-s);
     const u=Math.max(0,1-t/95),carry=u*u*(3-2*u);
@@ -77,11 +86,9 @@ function glide(el,opening,side,prior,pace){
     if(!offset&&prior){p.tx=prior.tx;p.ty=prior.ty;p.sx=prior.sx}
     frames.push({offset,transform:'translate3d('+p.tx.toFixed(2)+'px,'+p.ty.toFixed(2)+'px,0) scale('+p.sx.toFixed(4)+','+s.toFixed(4)+')',
       opacity:clamp(s*2.1,0,1)});
-    pulse.push({offset,scale:String(1+.105*Math.sin(Math.PI*Math.min(1,s/.6)))});
   }
   el.classList.add('travelling');
   tr.effect=animatePath(el,frames,tr);
-  tr.pulse=animatePath(glyph,pulse,tr);
   panelEffects.set(el,tr);
   tr.effect.onfinish=()=>releasePanel(tr);
 }
@@ -98,7 +105,7 @@ function selectPanel(prev,dest,show){
       releasePanel(panelEffects.get(prev));prev=tr.el;old=pose(tr);
     }else releasePanel(tr);
   }
-  const side=1/(panels.indexOf(dest)-panels.indexOf(prev));
+  const side=1/(visibleModules.indexOf(dest.id)-visibleModules.indexOf(prev.id)||1);
   const pace=clamp((1-(old?.size??1))*1.75,0,1);
   glide(prev,false,-side,old,pace);
   glide(dest,true,side,next,pace);
@@ -106,6 +113,7 @@ function selectPanel(prev,dest,show){
 let lastShell='',lastSection='',lastDetail='',flight=null,coverArt,shellTrack=null;
 let resumeFold=false,refreshMask=()=>{};
 const expanded=$('#expanded'),mini=$('#mini'),collapseButton=$('#collapse');
+cacheNav.observe(mini);cacheNav.observe($('#miniArt'));cacheNav.observe($('#art'));
 function stopFlight(){
   if(flight){flight.cancel();flight=null}
   coverArt?.remove();dock.classList.remove('flying');
@@ -120,13 +128,19 @@ function stopShell(reversing=false,keepCover=false){
     refreshMask();
   }
 }
-function flyCover(tr){
+function prepareCover(){
   if(!coverArt){
     coverArt=document.createElement('div');coverArt.className='coverFlight';
     coverArt.innerHTML=$('#art svg').outerHTML.replace(/id="([^"]+)"/g,'id="fly-$1"')
       .replaceAll('url(#','url(#fly-').replaceAll('href="#','href="#fly-');
     coverArt.setAttribute('aria-hidden','true');
   }
+}
+window.addEventListener('load',()=>{
+  if(!reduce.matches&&visibleModules[0]==='music')prepareCover();
+},{once:true});
+function flyCover(tr){
+  prepareCover();
   if(!tr.cover){
     const small=$('#miniArt'),big=$('#art');
     const x=mini.offsetLeft+small.offsetLeft,y=small.offsetTop,w=small.offsetWidth;
@@ -147,27 +161,31 @@ function foldingBounds(){
 }
 function morphShell(opening){
   const last=shellTrack,prior=last?pose(last):null;
-  const withCover=page==='music'&&!panelEffects.size&&(!shellTrack||!!flight);
+  const withCover=page==='music'&&visibleModules[0]==='music'&&!panelEffects.size&&(!shellTrack||!!flight);
   stopShell(!!last,withCover&&!!flight);
   const tr=shellTrack=spring(prior?.size??(opening?0:1),opening?1:0,
-    prior?.speed??(opening ? .009:-.003),opening ? .031:.028,.017,opening?222:205);
+    prior?.speed??(opening ? .013:-.003),opening ? .035:.028,opening ? .019:.017,opening?204:205);
   dock.classList.add('morphing');
-  const w=tr.w=geometry.w||area.offsetWidth,h=tr.h=geometry.tall||area.offsetHeight;
+  const cached=geometry.box===liveBox&&geometry.miniW;
+  const w=tr.w=cached?geometry.w:area.offsetWidth,h=tr.h=cached?geometry.tall:area.offsetHeight;
   // The same endpoints are valid throughout a return unless the host resized.
   const reuse=last&&w===last.w&&h===last.h&&liveBox.top===last.inset&&last.fullscreen===maxed;
   tr.inset=liveBox.top;tr.fullscreen=maxed;
-  tr.top=dock.offsetTop;
+  tr.top=maxed?2/devicePixelRatio:opening?liveBox.top:draft.compact.top;
   const travel=maxed?0:draft.compact.top-liveBox.top;
-  tr.cover=reuse?last.cover:null;
-  const side=tr.side=reuse?last.side:(w-mini.offsetWidth)/2;
-  const bottom=tr.bottom=reuse?last.bottom:h-mini.offsetHeight;
+  tr.cover=reuse?last.cover:cached&&!detail?geometry.cover:null;
+  const side=tr.side=reuse?last.side:(w-(cached?geometry.miniW:mini.offsetWidth))/2;
+  const bottom=tr.bottom=reuse?last.bottom:h-(cached?geometry.miniH:mini.offsetHeight);
   const clip=[],show=[],hide=[];
   for(const p of tr.points){
     const {size:s,offset}=p,k=clamp(1-s,0,1);
     p.edge=!offset&&reuse?prior.edge:side*k;
     p.bottom=!offset&&reuse?prior.bottom:bottom*k;
     p.shift=travel*(k-(opening?0:1));
-    clip.push({offset,translate:'0 '+p.shift+'px',clipPath:'inset(0px '+p.edge+'px '+p.bottom+'px '+p.edge+'px round '+(draft.compact.radius*k+liveBox.radius*(1-k))+'px)'});
+    const edge=p.edge.toFixed(2)+'px ';
+    const frame={offset,clipPath:'inset(0px '+edge+p.bottom.toFixed(2)+'px '+edge+'round '+(draft.compact.radius*k+liveBox.radius*(1-k)).toFixed(2)+'px)'};
+    if(travel)frame.translate='0 '+p.shift.toFixed(2)+'px';
+    clip.push(frame);
     const fade=clamp((s-.13)/.59,0,1),text=clamp(1-s/.46,0,1);
     p.openAlpha=!offset&&prior?prior.openAlpha:fade*fade*(3-2*fade);
     p.miniAlpha=!offset&&prior?prior.miniAlpha:text*text*(3-2*text);
@@ -182,8 +200,8 @@ function morphShell(opening){
   tr.effect.onfinish=()=>{
     if(shellTrack!==tr)return;
     stopShell();
-    if(!opening&&mode==='compact'&&(page!=='music'||detail)){
-      page='music';detail='';draw();
+    if(!opening&&mode==='compact'&&(page!==visibleModules[0]||detail)){
+      page=visibleModules[0];detail='';draw();
     }
   };
 }

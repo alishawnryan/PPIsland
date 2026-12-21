@@ -105,7 +105,9 @@ function startDesktop(){
         openPage(msg.type,{select:true});
         if(msg.type==='todo')taskText.focus({preventScroll:true});
         break;
-      case 'music':if(!sizePanel.hidden)closeSizes();openPage('music');break;
+      case 'music':case 'expand':
+        if(!sizePanel.hidden)closeSizes();
+        openPage(msg.type==='expand'?visibleModules[0]:'music');break;
       case 'playerError':flash('未找到网易云音乐，请先打开客户端');break;
       case 'collapse':if(!sizePanel.hidden)closeSizes();rest(false);break;
       case 'motion':
@@ -136,13 +138,13 @@ function startDesktop(){
   // Expansion accepts the destination immediately. While folding, keep the
   // still-visible edges interactive, then return all free pixels to Windows.
   let sentAreas='',frame=0;
-  const side=$('#sideSlot'),zoom=$('#qrZoom');
+  const side=$('#sideSlot'),zoom=$('#qrZoom'),feedback=$('#feedback');
   function hitAreas(){
     frame=0;
     const rects=[];
     function add(el,bridge=0){
       // Ignore temporary scale/translation during unfold and settings entry.
-      const r=el===side?el.getBoundingClientRect():
+      const r=el===side||el===feedback?el.getBoundingClientRect():
         {x:(innerWidth-el.offsetWidth)/2,y:el.offsetTop,width:el.offsetWidth,height:el.offsetHeight,bottom:el.offsetTop+el.offsetHeight};
       if(r.width<2||r.height<2)return;
       const top=Math.max(0,r.y-bridge);
@@ -167,8 +169,9 @@ function startDesktop(){
     if(!sizePanel.hidden)add(sizePanel);
     if(side.classList.contains('visible'))add(side,10);
     if(!zoom.hidden)add(zoom);
-    const key=JSON.stringify(rects);
-    if(key!==sentAreas&&rects.length){sentAreas=key;send({type:'hitAreas',rects})}
+    if(feedback.classList.contains('visible'))add(feedback,5);
+    const key=(fold?'fold':'')+JSON.stringify(rects);
+    if(key!==sentAreas&&rects.length){sentAreas=key;send({type:'hitAreas',rects,folding:!!fold})}
   }
   function syncAreas(){if(!frame)frame=requestAnimationFrame(hitAreas)}
   refreshMask=syncAreas;
@@ -183,7 +186,8 @@ function startDesktop(){
   activity.observe(dock,{attributes:true,attributeFilter:['data-mode']});
   activity.observe(sizePanel,{attributes:true,attributeFilter:['hidden']});
   const resizeAreas=new ResizeObserver(syncAreas),changedAreas=new MutationObserver(syncAreas);
-  for(const element of [dock,sizePanel,side,zoom])resizeAreas.observe(element);
+  for(const element of [dock,sizePanel,side,zoom,feedback])resizeAreas.observe(element);
+  changedAreas.observe(feedback,{attributes:true,attributeFilter:['class']});
   changedAreas.observe(dock,{attributes:true,attributeFilter:['data-mode']});
   changedAreas.observe(side,{attributes:true,attributeFilter:['class']});
   changedAreas.observe(document.documentElement,{attributes:true,attributeFilter:['style']});

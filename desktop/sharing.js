@@ -42,15 +42,23 @@ function drawGallery(){
   }).join('');
   shotStrip.scrollLeft=scroll;
 }
-let pictureExpiry,pictureVisible=false;
+let pictureExpiry,pictureVisible='';
 function updatePictureVisibility(){
-  clearTimeout(pictureExpiry);
-  if(page==='share'&&mode==='open'){
-    if(!pictureVisible){pictureVisible=true;drawGallery();nativeSend('pictureVisibility',{active:true})}
+  const preview=mode==='compact'&&visibleModules[0]==='share'&&!!screenshots.length&&!picks.length;
+  if(page==='share'&&mode==='open'||preview){
+    clearTimeout(pictureExpiry);pictureExpiry=0;
+    const kind=preview?'preview':'gallery';
+    if(pictureVisible===kind)return;
+    pictureVisible=kind;
+    if(preview){
+      for(const id of thumbnails.keys())if(id!==screenshots[0].id)thumbnails.delete(id);
+      shotStrip.replaceChildren();
+    }else drawGallery();
+    nativeSend('pictureVisibility',{active:true,preview});
     return;
   }
-  if(pictureVisible)pictureExpiry=setTimeout(()=>{
-    pictureVisible=false;nativeSend('pictureVisibility',{active:false});thumbnails.clear();
+  if(pictureVisible&&!pictureExpiry)pictureExpiry=setTimeout(()=>{
+    pictureExpiry=0;pictureVisible='';nativeSend('pictureVisibility',{active:false});thumbnails.clear();
     renderShare();shotStrip.replaceChildren();
   },20000);
 }
@@ -118,7 +126,7 @@ function stageFiles(list){
   picks=list;showShots=!list.length&&!!screenshots.length;fileMode=list.length?'check':'pick';openPage('share');
   $('#items').scrollTop=$('#items').scrollHeight;
 }
-function closeZoom(){qrZoom.hidden=true;qrZoom.replaceChildren()}
+function closeZoom(){if(!qrZoom.hidden){qrZoom.hidden=true;qrZoom.replaceChildren()}}
 function shareAction(action,item){
   switch(action){
     case 'screenshot':nativeDialog=true;pausedHover();nativeSend('screenshot');break;
@@ -172,6 +180,7 @@ bridge.addEventListener('message',e=>{
       if(!screenshots.length)showShots=false;
       else if(fileMode==='pick'||m.added&&fileMode==='check')showShots=true;
       renderShare();
+      updatePictureVisibility();
       if(first)shotStrip.scrollLeft=0;
       if(m.added&&!maxed)flash(['code','busy'].includes(fileMode)?'已存入最近截图，当前分享保持不变':'已复制截图并存入互传');
       break;

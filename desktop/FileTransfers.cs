@@ -172,7 +172,7 @@ internal sealed class FileTransfers:IDisposable {
                         if(dialog.ShowDialog()==Forms.DialogResult.OK)Add(dialog.FileNames.Select(ShareItem.Disk));
                     }break;
                 case "pasteFiles":Paste();break;
-                case "pictureVisibility":Pictures.SetVisible((bool)msg["active"],files);break;
+                case "pictureVisibility":Pictures.SetVisible((bool)msg["active"],files,msg.ContainsKey("preview")&&(bool)msg["preview"]);break;
                 case "pictureFolder":Pictures.OpenFolder();break;
                 case "addScreenshot":{
                     var shot=Pictures.Find((string)msg["item"]);

@@ -49,5 +49,22 @@
 #dock.narrow #nav[data-labels] button span{opacity:0}
 #dock.narrow #nav[data-labels] button:hover svg{opacity:0}
 #dock.narrow #nav[data-labels] button:hover span{opacity:1;transform:translateX(-50%);left:50%;font-size:10.5px}
-#dock:not(.morphing):is([data-mode=edge],[data-mode=compact]) #expanded{content-visibility:hidden}
-#dock:not(.morphing):is([data-mode=edge],[data-mode=compact]) #island{will-change:auto}
+#sizePanel #layoutMode{grid-template-columns:repeat(3,minmax(0,1fr))}
+#dock #mini[data-primary]:not([data-primary=music]){padding:0 17px;container-type:inline-size}
+#mini[data-primary]:not([data-primary=music])>:not(#compactSummary),#mini[data-primary=music] #compactSummary{display:none!important}
+#compactSummary,.compactPart{display:flex;flex:1;min-width:0;align-items:center;gap:9px;white-space:nowrap}
+#compactSummary{justify-content:center;height:100%;pointer-events:none;color:#f4f5f9;font-size:13px;font-weight:500;letter-spacing:.1px}
+#compactSummary img{height:min(38px,var(--compact-h) - 10px);aspect-ratio:1.28;object-fit:cover;border-radius:6px;flex:none}
+#compactSummary img+.compactPart svg{display:none}
+.compactPart svg{flex:none;color:var(--theme-ink,#afcbff);width:17px;height:17px;stroke-width:1.8}
+.compactPart strong,.compactPart small{overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.compactPart strong{font-weight:550}
+.compactPart small{margin-left:auto;font-size:11.5px;color:#fffa;flex-shrink:0;max-width:48%}
+.compactPart[data-summary=clockTile] strong{font-size:16px;letter-spacing:.15px}
+.compactPart[data-summary=dateTile] svg{color:#ffb6b8}
+.compactPart:is([data-summary=todo],[data-summary=agendaTile]) svg{color:#ffd38a}
+.compactPart[data-summary=weatherTile] svg{color:#89dcff}
+#mini[data-primary=home] .compactPart{flex:0 1 auto;justify-content:center;gap:7px}
+#mini[data-primary=home] .compactPart:first-child:not(:last-child){flex-shrink:0;max-width:48%}
+.compactPart+.compactPart:before{content:"";display:block;height:14px;width:1px;background:#ffffff30;flex:none;margin:0 7px 0 5px}
+@container (max-width:204px){#compactSummary small{display:none}.compactPart{justify-content:center}}

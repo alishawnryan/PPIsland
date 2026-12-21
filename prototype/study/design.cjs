@@ -24,7 +24,7 @@ function state(source){
   state=replace(state,"  if(name!==page)editing=false;","  if(name!==page){editing=false;closeZoom()}");
   state=replace(state,"  $('#windowBar').hidden=", "  updateShell();\n  $('#windowBar').hidden=");
   state=replace(state,"editing=false;detail='';page='music';mode=maxed?",
-    "editing=false;resumeFold=!lock;\n  if(maxed||scene!=='music'||reduce.matches||drag||mode!=='open'&&!shellTrack){detail='';page='music'}\n  mode=maxed?");
+    "editing=false;resumeFold=!lock;\n  if(maxed||scene!=='music'||reduce.matches||drag||mode!=='open'&&!shellTrack){detail='';page=visibleModules[0]}\n  mode=maxed?");
   state=replace(state,"  openPage('music',{hover:true});\n}", "  if(!reopenFold()&&!peekEdge())openPage('music',{hover:true});\n}");
   state=replace(state,'function leaveIsland(){','function leaveIsland(){\n  if(leaveEdge())return;');
   state=replace(state,'function rest(lock=true){','function rest(lock=true){\n  cancelPeek();');
@@ -54,7 +54,7 @@ function eventsFor(events){
   events=replace(events,"if(page==='search'&&mode==='open')rest();else openPage('search',{select:true});","toggleSearch();");
   events=replace(events,"reduce.matches=body.classList.toggle('reduced');","reduce.matches=body.classList.toggle('reduced');\n      if(reduce.matches){finishPanelMotion();stopShell();darken()}paintTrack(currentSong().duration);");
   events=events.replace(".replaceAll('url(#','url(#mini-')",`.replaceAll('url(#','url(#mini-').replaceAll('href="#','href="#mini-')`);
-  events=replace(events,"if(desktop)mode='compact';","if(desktop||localStorageHasLayout){mode=restingShape(false);if(mode==='open')page=visibleModules[0]}");
+  events=replace(events,"if(desktop)mode='compact';","if(desktop||localStorageHasLayout){mode=restingShape(false);page=visibleModules[0]}");
   return events;
 }
 function symbols(source){

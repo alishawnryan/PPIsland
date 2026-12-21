@@ -3,7 +3,7 @@ const moduleKey=sizeStorage.replace('.sizes.','.modules.');
 const widgetNames={clockTile:'时间',dateTile:'日期',weatherTile:'天气',agendaTile:'事项提醒'};
 const modulePanel=document.createElement('section');
 modulePanel.id='modulePanel';modulePanel.hidden=true;
-modulePanel.innerHTML='<div class="modeSelect" id="layoutMode"><button data-layout="menu">板块菜单</button><button data-layout="home">主界面区块</button></div>'+
+modulePanel.innerHTML='<div class="modeSelect" id="layoutMode"><button data-layout="menu">板块菜单</button><button data-layout="home">主页展开</button><button data-layout="summary">主页收缩</button></div>'+
   '<div id="moduleList"></div><div id="locationOptions" hidden></div><div class="moduleFoot"><span id="moduleNote" role="status"></span><button id="restoreModules">全部显示</button></div>';
 sizePanel.append(modulePanel);
 let layoutMode='menu',layoutData;
@@ -18,15 +18,17 @@ function loadLayout(){
   try{data=JSON.parse(localStorage.getItem(moduleKey))}catch{}
   // 0.4 stored a plain list of enabled tabs. Keep their first tab and order.
   if(Array.isArray(data))data={menu:{order:data,enabled:[...data,'home']}};
-  return {menu:normalizeLayout(data?.menu,toolsList),home:normalizeLayout(data?.home,widgetNames)};
+  const home=normalizeLayout(data?.home,widgetNames);
+  return {menu:normalizeLayout(data?.menu,toolsList),home,summary:normalizeLayout(data?.summary||home,widgetNames)};
 }
 function drawModuleList(){
-  const {order,enabled}=layoutData[layoutMode],home=layoutMode==='home';
+  const {order,enabled}=layoutData[layoutMode],home=layoutMode!=='menu';
   for(const el of $('#layoutMode').children)el.setAttribute('aria-pressed',String(el.dataset.layout===layoutMode));
   $('#locationOptions').hidden=!home;
   $('#moduleList').innerHTML=order.map(id=>'<button role="switch" data-module="'+id+'" aria-checked="'+enabled.includes(id)+'" title="拖动排序，也可按 Alt + 方向键">'+
     '<b aria-hidden="true"></b>'+icon(id)+'<span>'+(home?widgetNames:toolsList)[id]+'</span><i></i></button>').join('');
-  $('#moduleNote').textContent=home?'拖动区块排序，开关控制显示。':'拖动排序，首个开启的板块优先展开。';
+  $('#moduleNote').textContent=layoutMode==='summary'?'主页排首位时横排显示，窄尺寸逐项轮换。':
+    home?'拖动调整展开布局，开关控制显示。':'收缩和展开都显示排在最前的已开启板块。';
 }
 function applyModules(next,write=false){
   if(write){
@@ -35,6 +37,8 @@ function applyModules(next,write=false){
   }
   layoutData=next;
   visibleModules=next.menu.enabled;
+  mini.dataset.primary=visibleModules[0];
+  mini.setAttribute('aria-label','展开'+toolsList[visibleModules[0]]);
   finishPanelMotion();
   nav.style.setProperty('--slots',visibleModules.length);
   for(const id of next.menu.order){
@@ -44,7 +48,8 @@ function applyModules(next,write=false){
   }
   drawModuleList();
   if(write){
-    if(mode==='open'&&!visibleModules.includes(page))openPage(visibleModules[0]);
+    if(layoutMode==='menu'&&mode==='open'&&page!==visibleModules[0])openPage(visibleModules[0],{hover:true});
+    else if(mode==='compact'||mode==='edge'){page=visibleModules[0];detail='';draw()}
     else draw();
     renderHome(true);
   }
@@ -103,7 +108,13 @@ function sortable(box,attr,group){
 sortable($('#moduleList'),'module',()=>layoutMode);
 $('#layoutMode').onclick=e=>{
   const type=e.target.closest('button')?.dataset.layout;
-  if(type){layoutMode=type;drawModuleList();if(type==='home')openPage('home')}
+  if(!type)return;
+  layoutMode=type;drawModuleList();
+  if(type==='summary'&&visibleModules[0]==='home'){
+    if(page==='auth')lockAuth();
+    if(page==='mail')clearMailFields();
+    cancelPeek();pausedHover();page='home';detail='';mode='compact';draw();
+  }else openPage(type==='menu'?visibleModules[0]:'home',{hover:true});
 };
 $('#moduleList').onclick=e=>{
   const id=e.target.closest('button')?.dataset.module;

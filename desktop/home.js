@@ -55,31 +55,42 @@ bridge.addEventListener('message',e=>{
   }
   renderHome(true);
 });
+let dateFormat,formatZone;
 function localParts(){
   const now=new Date();
   const options={hour:'2-digit',minute:'2-digit',hourCycle:'h23',month:'long',day:'numeric',weekday:'long'};
   if(forecast?.zone)options.timeZone=forecast.zone;
-  let parts;
-  try{parts=new Intl.DateTimeFormat('zh-CN',options).formatToParts(now)}
-  catch{delete options.timeZone;parts=new Intl.DateTimeFormat('zh-CN',options).formatToParts(now)}
+  if(!dateFormat||formatZone!==options.timeZone){
+    formatZone=options.timeZone;
+    try{dateFormat=new Intl.DateTimeFormat('zh-CN',options)}
+    catch{delete options.timeZone;dateFormat=new Intl.DateTimeFormat('zh-CN',options)}
+  }
+  const parts=dateFormat.formatToParts(now);
   const fields=Object.fromEntries(parts.map(x=>[x.type,x.value]));
   return {time:fields.hour+':'+fields.minute,day:fields.month+'月'+fields.day+'日',week:fields.weekday};
 }
-let homeLast='';
+let homeLast='',homeValues,homeMinute=-1;
+function homeActive(){return mode==='open'&&page==='home'||mode==='compact'&&visibleModules[0]==='home'}
 function renderHome(force=false){
-  if(!force&&(mode!=='open'||page!=='home'))return;
+  if(!force&&!homeActive())return;
   const {enabled}=layoutData.home;
-  if(!force&&enabled.includes('weatherTile')&&visibleModules.includes('home'))requestWeather(place,false);
+  if(!force&&layoutData[mode==='compact'?'summary':'home'].enabled.includes('weatherTile')&&visibleModules.includes('home'))requestWeather(place,false);
+  const minute=Math.floor(Date.now()/60000);
+  if(!force&&homeMinute===minute)return;
+  homeMinute=minute;
   const {time,day,week}=localParts();
-  const waiting=tasks.filter(t=>!t.done).sort((a,b)=>a.at-b.at);
-  const next=waiting[0],old=forecast&&Date.now()-forecast.stamp>1800000;
+  let next,count=0;
+  for(const task of tasks)if(!task.done){count++;if(!next||task.at<next.at)next=task}
+  const old=forecast&&Date.now()-forecast.stamp>1800000;
   const data={
     clockTile:['时间',time,forecast?.zone?forecast.zone.split('/').pop().replaceAll('_',' '):'本地时间'],
     dateTile:['日期',day,week],
     weatherTile:[forecast?.label||'天气',loadingWeather?'查询中':forecast?Math.round(forecast.celsius)+'°':weatherError?'重试':'设置地区',
       loadingWeather?'天气':forecast?forecast.condition+(weatherError||old?' · 上次更新':''):weatherError?'点此检查地区':'查看当地天气'],
-    agendaTile:['事项提醒'+(waiting.length?' · '+waiting.length:''),next?.name||'暂无待办',next?when(next):'点此添加事项']
+    agendaTile:['事项提醒'+(count?' · '+count:''),next?.name||'暂无待办',next?when(next):'点此添加事项']
   };
+  homeValues=data;
+  if(force&&typeof refreshSummary==='function')refreshSummary();
   const key=JSON.stringify([enabled,data]);
   if(key===homeLast||homeGrid.classList.contains('sorting'))return;
   homeLast=key;homeGrid.dataset.count=enabled.length;
@@ -96,10 +107,11 @@ homeGrid.onclick=e=>{
   if(id==='weatherTile'&&place&&weatherError){requestWeather(place,true);return}
   if(id)homeSettings();
 };
-new MutationObserver(()=>{if(page==='home'&&mode==='open')renderHome()}).observe(dock,{attributes:true,attributeFilter:['data-mode','data-page']});
+new MutationObserver(()=>renderHome()).observe(dock,{attributes:true,attributeFilter:['data-mode','data-page']});
 function minuteTick(){
   setTimeout(()=>{
-    if(page==='home'&&mode==='open')renderHome();
+    if(homeActive())renderHome();
+    if(mode==='compact')refreshSummary();
     minuteTick();
   },60050-Date.now()%60000);
 }

@@ -119,14 +119,14 @@ internal sealed class LocalPictures {
             }
         }
     }
-    bool visible;
-    public void SetVisible(bool active,IList<ShareItem> staged){
-        visible=active;
+    bool visible,previewOnly;
+    public void SetVisible(bool active,IList<ShareItem> staged,bool preview=false){
+        visible=active;previewOnly=preview;
         if(active)Thumbnails(staged);else requested.Clear();
     }
     public void Thumbnails(IList<ShareItem> staged){
         if(!visible)return;
-        var current=recent.Concat(staged).Where(Supported).Distinct().ToArray();
+        var current=previewOnly?recent.Take(1).ToArray():recent.Concat(staged).Where(Supported).Distinct().ToArray();
         requested.RemoveWhere(id=>!current.Any(x=>x.Id==id));
         foreach(var item in current)if(requested.Add(item.Id))Load(item);
     }

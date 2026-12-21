@@ -79,7 +79,7 @@ internal sealed partial class Island:Window {
                 var app=new Application{ShutdownMode=ShutdownMode.OnMainWindowClose};
                 var win=new Island();
                 var again=ThreadPool.RegisterWaitForSingleObject(signal,delegate{
-                    if(!win.closed)win.Dispatcher.BeginInvoke(new Action(()=>win.ShowIsland("music")));
+                    if(!win.closed)win.Dispatcher.BeginInvoke(new Action(()=>win.ShowIsland("expand")));
                 },null,Timeout.Infinite,false);
                 try{app.Run(win);}finally{again.Unregister(null);}
                 return exitCode;
@@ -121,13 +121,15 @@ internal sealed partial class Island:Window {
         MouseEnter+=(s,e)=>{if(compat)PointerEntered();};
         PreviewMouseDown+=(s,e)=>{if(compat&&view!=null){if(!IsActive)Activate();if(!view.IsKeyboardFocusWithin)view.Focus();}};
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged+=DisplayChanged;
-        DpiChanged+=(s,e)=>Dispatcher.BeginInvoke(new Action(Place));
+        DpiChanged+=(s,e)=>Dispatcher.BeginInvoke(new Action(()=>{Place();ApplyWindowRegion();}));
+        // The compact island still receives input. Only release WebView caches
+        // when there is no visible interactive surface at all.
+        IsVisibleChanged+=(s,e)=>Budget(!IsVisible);
         timer.Interval=TimeSpan.FromMilliseconds(checking?600:750);
         timer.Tick+=Tick;
         since.Start();timer.Start();
     }
     bool lowMemory;
-    long idleAt;
     void Budget(bool low){
         if(low==lowMemory||core==null||closed)return;
         lowMemory=low;
@@ -135,11 +137,11 @@ internal sealed partial class Island:Window {
         catch(NotImplementedException){}catch(COMException){}catch(InvalidOperationException){}
     }
     void PointerEntered(){
-        Budget(false);
         if(dropTarget!=null&&dropTarget.Active)return;
         hoverCheck.Start();
-        // SendMouseInput already delivers the real pointer to the DOM on DComp.
-        if(compat)Send(new{type="enter"});
+        // Start unfolding without waiting for Chromium's next batched pointer
+        // move. The DOM handler is idempotent and routes the actual pointer.
+        Send(new{type="enter"});
     }
     void PointerLeft(){
         if(dropTarget!=null&&dropTarget.Active)return;
@@ -231,7 +233,7 @@ internal sealed partial class Island:Window {
             string type=msg["type"] as string;
             if(type=="hitAreas"){
                 var rows=msg["rects"] as System.Collections.ArrayList;
-                if(rows==null||rows.Count>5)return;
+                if(rows==null||rows.Count>6)return;
                 var regions=new List<Rect>();
                 foreach(object value in rows){
                     var row=value as System.Collections.ArrayList;
@@ -241,7 +243,11 @@ internal sealed partial class Island:Window {
                     regions.Add(new Rect(x,y,w,h));
                 }
                 hitRects=regions.ToArray();
-                if(surface!=null)surface.SetAreas(hitRects);return;
+                if(surface!=null)surface.SetAreas(hitRects);
+                // During folding DirectComposition still draws the return path.
+                // Keep its enclosing region until the final compact mask arrives.
+                if(surface==null||!msg.ContainsKey("folding")||!(bool)msg["folding"])ApplyWindowRegion();
+                return;
             }
             if(type=="bounds"){
                 wantedW=Math.Max(456,Math.Min(912,(int)msg["width"]));
@@ -269,12 +275,7 @@ internal sealed partial class Island:Window {
                 return;
             }
             if(!ready)return;
-            if(type=="resting"){
-                idleAt=(bool)msg["idle"]?since.ElapsedMilliseconds+4500:0;
-                if(idleAt==0)Budget(false);
-                if(idleAt!=0&&gameHidden&&IsVisible)Hide();
-                return;
-            }
+            if(type=="resting"){if((bool)msg["idle"]&&gameHidden&&IsVisible)Hide();return;}
             if(type.StartsWith("update",StringComparison.Ordinal)){
                 if(checking||preview){
                     Send(new{type="updateState",current=ReleaseVersion.Number,state="idle",message="预览模式不下载更新。"});
@@ -347,7 +348,7 @@ internal sealed partial class Island:Window {
     }
     void MakeTray(){
         menu=TrayRenderer.NewMenu();
-        menu.Items.Add("展开灵动岛",null,(s,e)=>ShowIsland("music"));
+        menu.Items.Add("展开灵动岛",null,(s,e)=>ShowIsland("expand"));
         menu.Items.Add("快捷启动",null,(s,e)=>ShowIsland("openSearch"));
         menu.Items.Add("文件互传",null,(s,e)=>ShowIsland("share"));
         menu.Items.Add("设置",null,(s,e)=>ShowIsland("settings"));
@@ -382,7 +383,7 @@ internal sealed partial class Island:Window {
             Activate();if(surface!=null)surface.FocusBrowser();else if(view!=null)view.Focus();
             Send(new{type="openInbox",account=lastMailAccount});
         };
-        tray.MouseClick+=(s,e)=>{if(e.Button==Forms.MouseButtons.Left)ShowIsland("music");};
+        tray.MouseClick+=(s,e)=>{if(e.Button==Forms.MouseButtons.Left)ShowIsland("expand");};
     }
     void WriteOptions(string path){
         File.WriteAllText(path,"motion="+(motionEnabled?"on":"off")+"\nfullscreen="+(autoEdge?"on":"off")+"\nhideGame="+(hideGame?"on":"off")+"\nscreen="+pinnedKey);
@@ -394,6 +395,29 @@ internal sealed partial class Island:Window {
         }catch(Exception e){Log("options",e);return false;}
     }
     Rect[] hitRects=new Rect[0];
+    [DllImport("gdi32.dll")]static extern int CombineRgn(IntPtr dst,IntPtr a,IntPtr b,int op);
+    [DllImport("gdi32.dll")]static extern bool DeleteObject(IntPtr obj);
+    void ApplyWindowRegion(){
+        if(quiet||closed||!IsLoaded)return;
+        var handle=new WindowInteropHelper(this).Handle;
+        if(handle==IntPtr.Zero)return;
+        // HTTRANSPARENT alone only continues hit testing on the same thread.
+        // Exclude the empty desktop at the HWND level, including the gaps
+        // between the island and settings. All incoming rectangles are in DIPs.
+        var dpi=VisualTreeHelper.GetDpi(this);
+        var region=CreateRectRgn(0,0,0,0);
+        if(region==IntPtr.Zero)return;
+        try{
+            foreach(var r in hitRects){
+                var piece=CreateRectRgn((int)Math.Floor(r.X*dpi.DpiScaleX),(int)Math.Floor(r.Y*dpi.DpiScaleY),
+                    (int)Math.Ceiling(r.Right*dpi.DpiScaleX),(int)Math.Ceiling(r.Bottom*dpi.DpiScaleY));
+                if(piece==IntPtr.Zero)return;
+                try{if(CombineRgn(region,region,piece,2)==0)return;}finally{DeleteObject(piece);}
+            }
+            // Windows takes ownership on success.
+            if(SetWindowRgn(handle,region,true)!=0)region=IntPtr.Zero;
+        }finally{if(region!=IntPtr.Zero)DeleteObject(region);}
+    }
     IntPtr CheckPointer(IntPtr h,int msg,IntPtr wp,IntPtr lp,ref bool handled){
         if(msg!=0x84||!ready||!IsVisible)return IntPtr.Zero;
         long pos=lp.ToInt64();
@@ -407,7 +431,6 @@ internal sealed partial class Island:Window {
             if(!checking&&!preview)Dispatcher.BeginInvoke(new Action(()=>PictureAction(command,null)));
             return;
         }
-        Budget(false);
         if(gameHidden){
             Send(new{type="fullscreen",enabled=true,hide=false});Show();
         }
@@ -482,7 +505,6 @@ internal sealed partial class Island:Window {
         long ms=since.ElapsedMilliseconds;
         if(!ready){if(ms>22000)Fail("界面未能正常初始化",null);return;}
         if(player!=null)player.Health();
-        if(hidden||gameHidden&&!IsVisible||idleAt>0&&ms>=idleAt){Budget(true);idleAt=0;}
 
         if(preview){
             if(ms>180000){Close();return;}
