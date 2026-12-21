@@ -52,7 +52,7 @@ const study=path.resolve(__dirname,'../../PP灵动岛-UI精修样稿.html');
       test(Math.abs(await alpha()-(1-val/100))<.01,'opacity lost on reload');
       if(app){
         await full(true);await wait(300);
-        test(await alpha()>.85&&await state()==='edge','fullscreen line invisible');
+        test(Math.abs(await alpha()-(1-val/100))<.01&&await state()==='edge','fullscreen edge opacity');
         await full(false);await wait(300);
         await p.evaluate(()=>emit({type:'music'}));await wait(250);
         test(Math.abs(await alpha()-(1-val/100))<.01,'opacity not restored');

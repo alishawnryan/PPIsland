@@ -35,7 +35,7 @@ function build(){
     design.musicEffects(ui('music.js')),
     desktopFollow(),read('light.js'),read('mail.js'),design.tasks(ui('tools.js')),ui('calendar.js').replace('  taskTime.innerHTML=',"  if(taskTime.textContent===dayLabel(reminderDate)+' '+hhmm(reminderDate))return;\n  taskTime.innerHTML="),ui('transfer.js'),
     design.replace(ui('settings.js').replace("if(mode!=='open')openPage('music');","if(page==='auth')lockAuth();if(mode!=='open')openPage(visibleModules[0]);"),'inbox:42,results:34','inbox:39,results:34'),
-    read('client.js'),read('programs.js'),read('themes.js'),read('screens.js'),read('modules.js'),read('auth.js'),read('updates.js'),read('options.js'),read('sharing.js'),
+    read('client.js'),read('programs.js'),read('themes.js'),read('backdrop.js'),read('screens.js'),read('modules.js'),read('home.js'),read('auth.js'),read('updates.js'),read('options.js'),read('sharing.js'),
     ui('study/controls.js').replace(/const baseInbox=[\s\S]*?(?=document.addEventListener\('pointerdown')/,''),
     design.eventsFor(ui('events.js')).replace('if(desktop&&desktopAction(action,val))','if(desktop&&(mailAction(action,val)||desktopAction(action,val)))')
       .replace("if(mode==='open'&&page==='mail'&&mailId!=null){mailId=null;renderInbox();return}", "if(mode==='open'&&page==='mail'&&(mailId!=null||mailView!=='list')){mailAction('mailBack');return}")
@@ -44,7 +44,7 @@ function build(){
   new Script(js);
   const css=['shell','panels','companion','moon','layout','polish'].map(n=>ui(n+'.css')).join('\n')
     .replace(/url\("%%WALL[12]%%"\)/g,'none')+'\n'+
-    [read('features.css'),ui('study/skin.css'),ui('study/panels.css'),ui('study/stage.css'),read('window.css'),read('mail.css'),read('light.css'),read('themes.css'),read('screens.css'),read('modules.css'),read('updates.css'),ui('study/fullscreen.css'),ui('study/appearance.css'),read('pictures.css')].join('\n');
+    [read('features.css'),ui('study/skin.css'),ui('study/panels.css'),ui('study/stage.css'),read('window.css'),read('mail.css'),read('light.css'),read('themes.css'),read('screens.css'),read('modules.css'),read('updates.css'),ui('study/fullscreen.css'),ui('study/appearance.css'),read('pictures.css'),read('home.css'),read('backdrop.css')].join('\n');
   const html=design.lighting(ui('surface.html')).replace('<body>','<body data-follow data-desktop>')
     .replace('PP 灵动岛 · 月影','PP 灵动岛 · 暮色')
     .replace(/<svg viewBox="0 0 240 240"[\s\S]*?<\/svg>/,art)

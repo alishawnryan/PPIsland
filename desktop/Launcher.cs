@@ -25,7 +25,7 @@ internal sealed class Launcher:IDisposable {
     readonly JavaScriptSerializer json=new JavaScriptSerializer();
     readonly Dictionary<string,Entry> catalog=new Dictionary<string,Entry>();
     readonly List<string> extras=new List<string>();
-    readonly Dictionary<string,string> icons=new Dictionary<string,string>();
+    readonly HashSet<string> icons=new HashSet<string>();
     readonly Dictionary<string,int> wanted=new Dictionary<string,int>();
     readonly Dictionary<string,int> ids=new Dictionary<string,int>();
     static readonly string[] actions={"search","music","todo","share","settings","slot1","slot2","slot3","slot4","slot5","slot6","screenshot"};
@@ -210,8 +210,8 @@ internal sealed class Launcher:IDisposable {
     [DllImport("shell32.dll",CharSet=CharSet.Unicode)]static extern IntPtr SHGetFileInfo(string path,uint attributes,out FileInfoNative info,uint size,uint flags);
     [DllImport("user32.dll")]static extern bool DestroyIcon(IntPtr h);
     void Icons(string list){
-        var rows=list.Split(',').Distinct().Take(12).Where(id=>catalog.ContainsKey(id)&&!icons.ContainsKey(id)).Select(id=>catalog[id]).ToArray();
-        foreach(var row in rows)icons[row.id]="";
+        var rows=list.Split(',').Distinct().Take(12).Where(id=>catalog.ContainsKey(id)&&!icons.Contains(id)).Select(id=>catalog[id]).ToArray();
+        foreach(var row in rows)icons.Add(row.id);
         if(rows.Length==0)return;
         var ui=source.Dispatcher;
         ThreadPool.QueueUserWorkItem(delegate{
@@ -231,7 +231,7 @@ internal sealed class Launcher:IDisposable {
                     }
                 }catch{}
                 if(!closed)ui.BeginInvoke(new Action(()=>{
-                    icons[item.id]=value;post(new{type="appIcon",item=item.id,value});
+                    post(new{type="appIcon",item=item.id,value});
                 }));
             }
         });

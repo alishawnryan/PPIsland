@@ -8,7 +8,8 @@ displayPanel.innerHTML=
   '<div id="screenList" role="group" aria-label="点击固定到指定屏幕"></div>'+
   '<p id="screenNote" role="status"></p>'+
   '<button type="button" id="autoShrink" role="switch" aria-checked="true">'+
-  '<span>浏览器在前台时也收起<small>任意应用全屏时，当前屏幕始终显示横线</small></span><i aria-hidden="true"></i></button>';
+  '<span>浏览器在前台时也收起<small>浏览器普通窗口和最大化时收成横线</small></span><i aria-hidden="true"></i></button>'+
+  '<button type="button" id="hideGame" role="switch" aria-checked="false"><span>全屏游戏隐藏横线<small>当前屏幕有非浏览器全屏应用时完全隐藏，退出后恢复</small></span><i aria-hidden="true"></i></button>';
 sizePanel.append(displayPanel);
 let screenState=null;
 function renderScreens(data){
@@ -20,6 +21,7 @@ function renderScreens(data){
   $('#followCursor').setAttribute('aria-pressed',String(follow));
   $('#pinScreen').setAttribute('aria-pressed',String(!follow));
   $('#pinScreen').disabled=!current;
+  $('#hideGame').setAttribute('aria-checked',String(!!data.hideGame));
   $('#autoShrink').setAttribute('aria-checked',String(!!data.autoEdge));
   // Keep focus and the scroll position when only the selection changes.
   const key=JSON.stringify(screens);
@@ -53,5 +55,6 @@ $('#pinScreen').onclick=()=>{
   const current=screenState.screens.find(d=>d.id===screenState.current)||screenState.screens[0];
   if(current)nativeSend('setDisplay',{pinned:current.id});
 };
+$('#hideGame').onclick=()=>{if(screenState)nativeSend('setDisplay',{hideGame:!screenState.hideGame})};
 $('#autoShrink').onclick=()=>{if(screenState)nativeSend('setDisplay',{autoEdge:!screenState.autoEdge})};
 bridge.addEventListener('message',e=>{if(e.data?.type==='displaySettings')renderScreens(e.data)});

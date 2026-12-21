@@ -31,6 +31,10 @@ class FullscreenLayers {
         var scan=island.GetMethod("FullscreenOn",BindingFlags.Static|BindingFlags.NonPublic);
         var actual=(IntPtr)scan.Invoke(null,new[]{(object)IntPtr.Zero,Area(-1200,20,1200,840),Area(-1200,20,1200,796)});
         if(actual!=expected)throw new Exception(note+" expected "+expected+" got "+actual);
+        var hide=island.GetMethod("HideForFullscreen",BindingFlags.NonPublic|BindingFlags.Static);
+        if((bool)hide.Invoke(null,new object[]{actual,false})||
+            (bool)hide.Invoke(null,new object[]{actual,true})!=(expected!=IntPtr.Zero))
+            throw new Exception("incorrect game hiding: "+note);
         Console.WriteLine("OK "+note);
     }
     static void Run(){

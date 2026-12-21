@@ -43,7 +43,7 @@ try {
     $winmd=(Get-ChildItem -Path "${env:ProgramFiles(x86)}\Windows Kits\10\UnionMetadata" -Filter Windows.winmd -Recurse | Where-Object { $_.Directory.Name -like '10.*' } | Sort-Object FullName -Descending | Select-Object -First 1).FullName
     $facade=(Get-ChildItem -Path "$env:WINDIR\Microsoft.NET\assembly\GAC_MSIL\System.Runtime" -Filter System.Runtime.dll -Recurse | Select-Object -First 1).FullName
     $refs+=@("/r:$winmd","/r:$fw\System.Runtime.WindowsRuntime.dll","/r:$facade")
-    $sources=@('ReleaseVersion.cs','ReleaseUpdater.cs','/resource:update-public.xml,update-public.xml','BackgroundPlayer.cs','Island.cs','CompositionView.cs','Displays.cs','ScreenOptions.cs','MailService.cs','MailFolders.cs','AuthCodes.cs','PlayerSession.cs','DropTarget.cs','FileTransfers.cs','LocalPictures.cs','SnipWindow.cs','IslandCapture.cs','ShareSession.cs','RelayClient.cs','Launcher.cs','TrayRenderer.cs')
+    $sources=@('ReleaseVersion.cs','ReleaseUpdater.cs','/resource:update-public.xml,update-public.xml','BackgroundPlayer.cs','Island.cs','CompositionView.cs','Displays.cs','ScreenOptions.cs','MailService.cs','MailFolders.cs','AuthCodes.cs','PlayerSession.cs','DropTarget.cs','FileTransfers.cs','Weather.cs','LocalPictures.cs','SnipWindow.cs','SnipEditor.cs','PinnedShot.cs','IslandCapture.cs','ShareSession.cs','RelayClient.cs','Launcher.cs','TrayRenderer.cs')
     if($DragPreview){
         $preview=Join-Path $work 'drag-preview'
         [void](New-Item -ItemType Directory -Path $preview -Force)

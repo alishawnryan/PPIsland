@@ -39,8 +39,18 @@ function startDesktop(){
     else closeSizes();
   }
   window.addEventListener('contextmenu',e=>{
-    if(e.target.closest('input'))return;
-    e.preventDefault();openSettings();
+    if(e.target.closest('input,textarea'))return;
+    e.preventDefault();
+    const hit=el=>{
+      const r=el.getBoundingClientRect();
+      return e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom;
+    };
+    if(body.classList.contains('gameHidden')||!qrZoom.hidden)return;
+    if(!sizePanel.hidden&&hit(sizePanel))return;
+    if(!hit(dock)||!e.target.closest('#dock'))return;
+    const fold=foldingBounds();
+    if(fold&&(e.clientY<fold.top||e.clientY>=fold.top+fold.height||Math.abs(e.clientX-innerWidth/2)>fold.width/2))return;
+    openSettings();
   });
   window.addEventListener('blur',()=>{
     if(!sizePanel.hidden&&document.activeElement?.matches('input[type=file]'))return;
@@ -104,7 +114,7 @@ function startDesktop(){
         paintTrack(currentSong().duration);
         body.classList.toggle('reduced',reduce.matches);
         break;
-      case 'fullscreen':setFullscreen(msg.enabled,msg.reenter);syncAreas();break;
+      case 'fullscreen':setFullscreen(msg.enabled,msg.reenter,msg.hide);syncAreas();break;
       case 'leave':
         darken();hideNames();
         leaveIsland();
@@ -139,6 +149,10 @@ function startDesktop(){
       rects.push([r.x,top,r.width,r.bottom-top].map(Math.round));
     }
     const fold=foldingBounds();
+    if(body.classList.contains('gameHidden')){
+      if(sentAreas!=='[]'){sentAreas='[]';send({type:'hitAreas',rects:[]})}
+      return;
+    }
     if(fold){
       const y=fold.top,top=Math.max(0,y-hoverBridge());
       rects.push([(innerWidth-fold.width)/2,top,fold.width,fold.height+y-top].map(Math.round));
@@ -158,6 +172,16 @@ function startDesktop(){
   }
   function syncAreas(){if(!frame)frame=requestAnimationFrame(hitAreas)}
   refreshMask=syncAreas;
+  let resting=false;
+  function syncRest(){
+    const idle=sizePanel.hidden&&['compact','idle','edge'].includes(dock.dataset.mode);
+    if(idle===resting)return;
+    resting=idle;
+    send({type:'resting',idle});
+  }
+  const activity=new MutationObserver(syncRest);
+  activity.observe(dock,{attributes:true,attributeFilter:['data-mode']});
+  activity.observe(sizePanel,{attributes:true,attributeFilter:['hidden']});
   const resizeAreas=new ResizeObserver(syncAreas),changedAreas=new MutationObserver(syncAreas);
   for(const element of [dock,sizePanel,side,zoom])resizeAreas.observe(element);
   changedAreas.observe(dock,{attributes:true,attributeFilter:['data-mode']});
@@ -170,5 +194,5 @@ function startDesktop(){
   }
   window.addEventListener('resize',syncAreas);
   syncAreas();
-  send({type:'ready'});
+  send({type:'ready'});syncRest();
 }

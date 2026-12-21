@@ -40,6 +40,7 @@ internal sealed partial class Island:Window {
     Launcher launcher;
     FileTransfers transfer;
     MailService mail;
+    Weather weather;
     AuthCodes auth;
     ReleaseUpdater updates;
     string lastMailAccount;
@@ -125,7 +126,16 @@ internal sealed partial class Island:Window {
         timer.Tick+=Tick;
         since.Start();timer.Start();
     }
+    bool lowMemory;
+    long idleAt;
+    void Budget(bool low){
+        if(low==lowMemory||core==null||closed)return;
+        lowMemory=low;
+        try{core.MemoryUsageTargetLevel=low?CoreWebView2MemoryUsageTargetLevel.Low:CoreWebView2MemoryUsageTargetLevel.Normal;}
+        catch(NotImplementedException){}catch(COMException){}catch(InvalidOperationException){}
+    }
     void PointerEntered(){
+        Budget(false);
         if(dropTarget!=null&&dropTarget.Active)return;
         hoverCheck.Start();
         // SendMouseInput already delivers the real pointer to the DOM on DComp.
@@ -139,6 +149,7 @@ internal sealed partial class Island:Window {
     async void Initialize(object sender,RoutedEventArgs ev){
         Loaded-=Initialize;
         try{
+            HwndSource.FromHwnd(new WindowInteropHelper(this).Handle).AddHook(CheckPointer);
             if(!checking)MakeTray();
             var environment=await CoreWebView2Environment.CreateAsync(null,Path.Combine(dataDir,"WebView"));
             if(closed)return;
@@ -150,6 +161,8 @@ internal sealed partial class Island:Window {
                     await surface.Start(environment);
                     if(closed)return;
                     core=surface.Core;
+                    // Chromium owns the GPU visuals. WPF only paints the transparent hit mask.
+                    HwndSource.FromHwnd(new WindowInteropHelper(this).Handle).CompositionTarget.RenderMode=RenderMode.SoftwareOnly;
                 }catch(Exception e){
                     if(closed)return;
                     Log("DirectComposition fallback",e);
@@ -217,9 +230,8 @@ internal sealed partial class Island:Window {
             var msg=json.Deserialize<Dictionary<string,object>>(text);
             string type=msg["type"] as string;
             if(type=="hitAreas"){
-                if(surface==null)return;
                 var rows=msg["rects"] as System.Collections.ArrayList;
-                if(rows==null||rows.Count==0||rows.Count>5)return;
+                if(rows==null||rows.Count>5)return;
                 var regions=new List<Rect>();
                 foreach(object value in rows){
                     var row=value as System.Collections.ArrayList;
@@ -228,7 +240,8 @@ internal sealed partial class Island:Window {
                     if(x< -32||y< -32||x>1024||y>1024||w<1||h<1||w>1024||h>1024)return;
                     regions.Add(new Rect(x,y,w,h));
                 }
-                surface.SetAreas(regions.ToArray());return;
+                hitRects=regions.ToArray();
+                if(surface!=null)surface.SetAreas(hitRects);return;
             }
             if(type=="bounds"){
                 wantedW=Math.Max(456,Math.Min(912,(int)msg["width"]));
@@ -256,6 +269,12 @@ internal sealed partial class Island:Window {
                 return;
             }
             if(!ready)return;
+            if(type=="resting"){
+                idleAt=(bool)msg["idle"]?since.ElapsedMilliseconds+4500:0;
+                if(idleAt==0)Budget(false);
+                if(idleAt!=0&&gameHidden&&IsVisible)Hide();
+                return;
+            }
             if(type.StartsWith("update",StringComparison.Ordinal)){
                 if(checking||preview){
                     Send(new{type="updateState",current=ReleaseVersion.Number,state="idle",message="预览模式不下载更新。"});
@@ -265,6 +284,16 @@ internal sealed partial class Island:Window {
                     });
                     updates.Handle(type);
                 }
+                return;
+            }
+            if(type=="clearWeather"){if(weather!=null)weather.Cancel();return;}
+            if(type=="homeWeather"){
+                int ticket=(int)msg["request"];
+                if(checking||preview){Send(new{type="weatherResult",request=ticket,error="预览模式不读取位置"});return;}
+                if(weather==null)weather=new Weather(Send);
+                Dispatcher.BeginInvoke(new Action(async ()=>{
+                    if(!closed)await weather.Query(ticket,(bool)msg["auto"],msg["city"] as string,(bool)msg["explicit"]);
+                }));
                 return;
             }
             if(HandleScreenSettings(type,msg))return;
@@ -356,7 +385,7 @@ internal sealed partial class Island:Window {
         tray.MouseClick+=(s,e)=>{if(e.Button==Forms.MouseButtons.Left)ShowIsland("music");};
     }
     void WriteOptions(string path){
-        File.WriteAllText(path,"motion="+(motionEnabled?"on":"off")+"\nfullscreen="+(autoEdge?"on":"off")+"\nscreen="+pinnedKey);
+        File.WriteAllText(path,"motion="+(motionEnabled?"on":"off")+"\nfullscreen="+(autoEdge?"on":"off")+"\nhideGame="+(hideGame?"on":"off")+"\nscreen="+pinnedKey);
     }
     bool SaveOptions(){
         try{
@@ -364,11 +393,23 @@ internal sealed partial class Island:Window {
             return true;
         }catch(Exception e){Log("options",e);return false;}
     }
+    Rect[] hitRects=new Rect[0];
+    IntPtr CheckPointer(IntPtr h,int msg,IntPtr wp,IntPtr lp,ref bool handled){
+        if(msg!=0x84||!ready||!IsVisible)return IntPtr.Zero;
+        long pos=lp.ToInt64();
+        var pt=PointFromScreen(new Point((short)pos,(short)(pos>>16)));
+        foreach(var rect in hitRects)if(rect.Contains(pt))return IntPtr.Zero;
+        handled=true;return new IntPtr(-1);
+    }
     void ShowIsland(string command){
         if(closed||pictureBusy)return;
         if(command=="screenshot"){
             if(!checking&&!preview)Dispatcher.BeginInvoke(new Action(()=>PictureAction(command,null)));
             return;
+        }
+        Budget(false);
+        if(gameHidden){
+            Send(new{type="fullscreen",enabled=true,hide=false});Show();
         }
         if(hidden){
             hidden=false;Place();Show();
@@ -391,6 +432,7 @@ internal sealed partial class Island:Window {
         if(launcher!=null)launcher.Dispose();
         if(transfer!=null)transfer.Dispose();
         if(updates!=null)updates.Dispose();
+        if(weather!=null)weather.Dispose();
         if(mail!=null)mail.Dispose();
         if(surface!=null)surface.Dispose();
         if(view!=null)view.Dispose();
@@ -417,6 +459,8 @@ internal sealed partial class Island:Window {
             double y=(int)msg["edgeTop"]/VisualTreeHelper.GetDpi(this).DpiScaleY+h/2;
             bool covered=VisualTreeHelper.HitTest(surface,new Point(mid,y))!=null;
             bool outside=VisualTreeHelper.HitTest(surface,new Point(4,30))==null;
+            if((mode=="edge"||mode=="compact")&&!(bool)msg["settings"])
+                outside=outside&&VisualTreeHelper.HitTest(surface,new Point(mid,y+h/2+38))==null;
             if(quiet)center=covered;
             pass=pass&&covered&&outside;
         }
@@ -438,6 +482,7 @@ internal sealed partial class Island:Window {
         long ms=since.ElapsedMilliseconds;
         if(!ready){if(ms>22000)Fail("界面未能正常初始化",null);return;}
         if(player!=null)player.Health();
+        if(hidden||gameHidden&&!IsVisible||idleAt>0&&ms>=idleAt){Budget(true);idleAt=0;}
 
         if(preview){
             if(ms>180000){Close();return;}

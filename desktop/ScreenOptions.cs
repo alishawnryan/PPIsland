@@ -32,6 +32,7 @@ internal sealed partial class Island {
             if(!File.Exists(path))return;
             foreach(string line in File.ReadAllLines(path)){
                 if(line.StartsWith("screen=",StringComparison.Ordinal))pinnedKey=line.Substring(7);
+                if(line.StartsWith("hideGame=",StringComparison.Ordinal))hideGame=line=="hideGame=on";
                 if(line.StartsWith("fullscreen=",StringComparison.Ordinal))autoEdge=line!="fullscreen=off";
                 if(line.StartsWith("motion=",StringComparison.Ordinal))motionEnabled=line!="motion=off";
             }
@@ -70,7 +71,7 @@ internal sealed partial class Island {
         if(!ready)return;
         var pinned=Pinned();
         var current=displayList.FirstOrDefault(d=>d.Handle==monitor);
-        Send(new{type="displaySettings",autoEdge,note,
+        Send(new{type="displaySettings",autoEdge,hideGame,note,
             pinned=pinned!=null?pinned.Id:pinnedKey==""?"":"disconnected",
             current=current==null?"":current.Id,
             screens=displayList.Select(d=>new{id=d.Id,number=d.Number,width=d.Width,height=d.Height,primary=d.Primary}).ToArray()});
@@ -82,7 +83,7 @@ internal sealed partial class Island {
     bool HandleScreenSettings(string type,Dictionary<string,object> msg){
         if(type=="displayConfig"){SendScreens();return true;}
         if(type!="setDisplay")return false;
-        string previous=pinnedKey;bool enabled=autoEdge;
+        string previous=pinnedKey;bool enabled=autoEdge,wasHidden=hideGame;
         object value;
         if(msg.TryGetValue("pinned",out value)&&value is string){
             string id=(string)value;
@@ -91,31 +92,32 @@ internal sealed partial class Island {
             pinnedKey=item==null?"":item.Key;
         }
         if(msg.TryGetValue("autoEdge",out value)&&value is bool)autoEdge=(bool)value;
+        if(msg.TryGetValue("hideGame",out value)&&value is bool)hideGame=(bool)value;
         if(!checking&&!preview&&!SaveOptions()){
-            pinnedKey=previous;autoEdge=enabled;SendScreens("未能保存，已保留原设置");return true;
+            pinnedKey=previous;autoEdge=enabled;hideGame=wasHidden;SendScreens("未能保存，已保留原设置");return true;
         }
         if(edgeOption!=null)edgeOption.Checked=autoEdge;
         ResolvePinned();Place();SendScreens();CheckFullscreen(true);
         return true;
     }
     bool VerifyScreenChoice(){
-        var original=pinnedKey;
+        var original=pinnedKey;var oldHide=hideGame;
         var path=Path.Combine(dataDir,"display-test-"+Guid.NewGuid().ToString("N")+".txt");
         try{
             foreach(var d in displayList){
                 HandleScreenSettings("setDisplay",new Dictionary<string,object>{{"pinned",d.Id}});
                 if(TargetDisplay()!=d.Handle||monitor!=d.Handle)return false;
-                WriteOptions(path);
+                hideGame=true;WriteOptions(path);hideGame=false;
                 pinnedKey="";ResolvePinned();
                 ReadDisplayOptions(path);ResolvePinned();
-                if(pinnedKey!=d.Key||TargetDisplay()!=d.Handle)return false;
+                if(!hideGame||pinnedKey!=d.Key||TargetDisplay()!=d.Handle)return false;
             }
             pinnedKey="missing-fixture";ResolvePinned();
             if(TargetDisplay()!=displayList.First(d=>d.Primary).Handle||Pinned()!=null)return false;
             HandleScreenSettings("setDisplay",new Dictionary<string,object>{{"pinned",""}});
             return fixedDisplay==IntPtr.Zero;
         }finally{
-            pinnedKey=original;ResolvePinned();Place();SendScreens();
+            hideGame=oldHide;pinnedKey=original;ResolvePinned();Place();SendScreens();
             if(File.Exists(path))File.Delete(path);
         }
     }

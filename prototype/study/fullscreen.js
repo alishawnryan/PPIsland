@@ -27,7 +27,8 @@ function leaveEdge(){
   return false;
 }
 
-function setFullscreen(enabled,reenter=false){
+function setFullscreen(enabled,reenter=false,hide=false){
+  body.classList.toggle('gameHidden',!!hide);
   const entering=enabled&&(!maxed||reenter);
   maxed=enabled;
   body.classList.toggle('fullscreen',maxed);

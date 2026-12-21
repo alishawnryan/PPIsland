@@ -58,7 +58,7 @@ function eventsFor(events){
   return events;
 }
 function symbols(source){
-  const enriched=replace(source,"share:'互传'};","share:'互传',auth:'2FA'};\nlet visibleModules=Object.keys(toolsList);");
+  const enriched=replace(source,"share:'互传'};","share:'互传',auth:'2FA',home:'主页'};\nlet visibleModules=Object.keys(toolsList);");
   return replace(enriched,"const toolsList = ",src('symbols.js')+'\nconst toolsList = ');
 }
 function musicEffects(source){
@@ -68,7 +68,7 @@ function musicEffects(source){
 function lighting(html){
   html=replace(html,'<button class="icon" data-do="collapse" id="collapse"', '<button class="icon" data-do="sizes" id="dockSettings" title="设置" aria-label="打开设置" aria-controls="sizePanel" aria-expanded="false"><i data-icon="settings"></i></button><button class="icon" data-do="collapse" id="collapse"');
   html=replace(html,'<article id="music"', '<div id="expanded"><article id="music"');
-  html=replace(html,'<div id="dropTarget">','<article id="auth" class="page" aria-label="2FA"></article></div><div id="dropTarget">');
+  html=replace(html,'<div id="dropTarget">','<article id="auth" class="page" aria-label="2FA"></article><article id="home" class="page" aria-label="主界面"></article></div><div id="dropTarget">');
   let surface=replace(html,'<div class="tint"></div>','<div class="tint"></div><div id="reflectedLight" aria-hidden="true"></div>');
   return replace(surface,'<span id="wave"></span>','<span id="wave" aria-hidden="true"><i id="playedTrack"><i id="flowLight"></i></i></span>');
 }

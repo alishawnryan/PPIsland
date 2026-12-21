@@ -198,6 +198,10 @@ internal sealed partial class Island {
     static bool ShouldShrinkForWindow(IntPtr win,Box screen,bool foreground){
         return foreground&&BrowserWindow(win)||Covers(win,screen);
     }
+    static bool HideForFullscreen(IntPtr full,bool enabled){
+        return enabled&&full!=IntPtr.Zero&&!BrowserWindow(full);
+    }
+    bool hideGame,gameHidden;
     IntPtr fullWindow,lastFront;
     long holdUntil;
     void CheckFullscreen(bool force){
@@ -225,9 +229,15 @@ internal sealed partial class Island {
             (active!=IntPtr.Zero&&active!=lastBrowser);
         fullWindow=full;lastBrowser=active;lastFront=front;
         bool next=full!=IntPtr.Zero||active!=IntPtr.Zero;
-        if(next==edge&&!force&&!reenter)return;
+        bool hide=HideForFullscreen(full,hideGame);
+        if(next==edge&&hide==gameHidden&&!force&&!reenter)return;
         edge=next;
-        if(next)SetWindowPos(self,new IntPtr(-1),0,0,0,0,0x0013);
-        Send(new{type="fullscreen",enabled=edge,reenter});
+        if(gameHidden!=hide){
+            gameHidden=hide;
+            if(hide)Hide();
+            else if(!hidden){Place();Show();}
+        }
+        if(next&&!hide)SetWindowPos(self,new IntPtr(-1),0,0,0,0,0x0013);
+        Send(new{type="fullscreen",enabled=edge,reenter,hide});
     }
 }

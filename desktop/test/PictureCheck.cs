@@ -42,8 +42,46 @@ internal static class PictureCheck {
             Action input=()=>{
                 SendMessage(form.Handle,0x201,new IntPtr(1),At(402,230));
                 SendMessage(form.Handle,0x200,new IntPtr(1),At(12,20));
-                if(cancel)SendMessage(form.Handle,0x100,new IntPtr(27),IntPtr.Zero);
-                else SendMessage(form.Handle,0x202,IntPtr.Zero,At(12,20));
+                SendMessage(form.Handle,0x202,IntPtr.Zero,At(12,20));
+                Check(form.DialogResult==DialogResult.None,"selection committed without confirmation");
+                var bar=form.Toolbar;
+                Action<int> tool=n=>{
+                    var pt=At(bar.X+(n*2+1)*bar.Width/22,bar.Y+12);
+                    SendMessage(form.Handle,0x201,new IntPtr(1),pt);
+                    SendMessage(form.Handle,0x202,IntPtr.Zero,pt);
+                };
+                Action<int,int,int,int> stroke=(x,y,u,v)=>{
+                    SendMessage(form.Handle,0x201,new IntPtr(1),At(x,y));
+                    SendMessage(form.Handle,0x200,new IntPtr(1),At(u,v));
+                    SendMessage(form.Handle,0x202,IntPtr.Zero,At(u,v));
+                };
+                if(cancel){
+                    tool(0);Check(form.Selection.IsEmpty,"reselect");
+                    stroke(12,20,402,230);
+                    SendMessage(form.Handle,0x100,new IntPtr(27),IntPtr.Zero);return;
+                }
+                tool(1);stroke(30,35,230,35);
+                tool(2);stroke(42,72,230,100);
+                tool(3);stroke(30,131,310,131);
+                tool(4);stroke(50,165,50,165);
+                form.Controls.OfType<TextBox>().Single().Text="测试文字";
+                SendMessage(form.Handle,0x100,new IntPtr(13),IntPtr.Zero);
+                using(var preview=new Bitmap(frame.Width,frame.Height)){
+                    form.DrawToBitmap(preview,new Rectangle(Point.Empty,preview.Size));
+                    if(!modal)preview.Save(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"editor.png"));
+                }
+                using(var edited=form.RenderCrop()){
+                    Check(edited.Size==form.Selection.Size,"crop size");
+                    foreach(int y in new[]{35,72,131})Check(edited.GetPixel(120-12,y-20).R>205,"missing pen/box/arrow");
+                    Check(Enumerable.Range(148,33).Any(y=>Enumerable.Range(40,100).Any(x=>edited.GetPixel(x,y).R>205)),"missing text");
+                    using(var pin=new PinnedShot(edited,Point.Empty)){
+                        Check(pin.TopMost&&!pin.ShowInTaskbar,"pin mode");
+                        if(modal){pin.Show(form);pin.Close();}
+                    }
+                }
+                tool(6);
+                using(var edited=form.RenderCrop())Check(!Enumerable.Range(148,33).Any(y=>Enumerable.Range(40,100).Any(x=>edited.GetPixel(x,y).R>205)),"undo text");
+                tool(modal?7:10);Check(form.PinRequested==modal,"pin action");
             };
             if(modal)form.Shown+=(s,e)=>form.BeginInvoke(input);else input();
             var result=modal?form.ShowDialog():form.DialogResult;
@@ -76,7 +114,9 @@ internal static class PictureCheck {
         Keys(dir);
         using(var frame=new Bitmap(560,320)){
             using(var g=Graphics.FromImage(frame))g.Clear(Color.FromArgb(44,103,169));
-            Select(frame,true);Select(frame,false);
+            Clipboard.SetText("cancel-sentinel");Select(frame,true);
+            Check(Clipboard.GetText()=="cancel-sentinel","cancel replaced clipboard");
+            Select(frame,false);
             using(var copy=frame.Clone(new Rectangle(0,0,frame.Width,frame.Height),System.Drawing.Imaging.PixelFormat.Format24bppRgb))
                 LocalPictures.Copy(copy);
             Check(IsClipboardFormatAvailable(8),"missing CF_DIB");

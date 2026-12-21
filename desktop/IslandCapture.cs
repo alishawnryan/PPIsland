@@ -53,18 +53,23 @@ internal sealed partial class Island {
     async Task CaptureArea(){
         bool restore=IsVisible;
         Bitmap crop=null;
+        bool pin=false;System.Drawing.Point position;
         try{
             if(restore)Hide();
             // Let the compositor present a frame without our window or settings.
             await Task.Delay(45);
             if(closed)return;
             DwmFlush();
-            crop=SnipWindow.SelectArea();
+            crop=SnipWindow.SelectArea(out pin,out position);
         }finally{
             if(!closed&&restore&&!hidden)Show();
         }
         if(crop==null)return;
         using(crop){
+            if(pin&&!closed){
+                try{new PinnedShot(crop,position).Show();}
+                catch(Exception ex){Log("pin",ex);PictureNote("无法置顶，截图仍会保存到互传");}
+            }
             bool copied=false;
             try{LocalPictures.Copy(crop);copied=true;}
             catch(Exception e){Log("clipboard",e);}

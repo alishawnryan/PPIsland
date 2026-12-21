@@ -18,6 +18,7 @@ studyHost.postMessage=message=>{
   switch(type){
     case 'displayConfig':case 'setDisplay':
       if(message.pinned!==undefined){studyDisplays.pinned=message.pinned;studyDisplays.current=message.pinned||'demo1'}
+      if(typeof message.hideGame==='boolean')studyDisplays.hideGame=message.hideGame;
       if(typeof message.autoEdge==='boolean')studyDisplays.autoEdge=message.autoEdge;
       deliver('displaySettings',{...studyDisplays,note:'样稿使用模拟屏幕，实际位置可在桌面程序中设置。'});break;
     case 'updateStatus':case 'updateCheck':
@@ -37,6 +38,7 @@ studyHost.postMessage=message=>{
       };
       picker.oncancel=()=>deliver('dialogClosed');picker.click();break;
     }
+    case 'homeWeather':deliver('weatherResult',{request:message.request,error:'离线样稿不读取位置，请在桌面版查询天气。'});break;
     case 'screenshot':flash('桌面版支持框选截图，样稿不会读取屏幕');deliver('pictureDone',{action:type});break;
     case 'pickFiles':$('#files').click();break;
     case 'removeFile':stageFiles(picks.filter(f=>f.id!==item));break;

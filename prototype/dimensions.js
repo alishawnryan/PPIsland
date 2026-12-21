@@ -16,7 +16,7 @@ const Dimensions=(()=>{
   };
   const defaults={compact:{width:306,height:46,radius:24,top:12,stroke:0},
     edge:{width:86,height:7,radius:4,top:2,stroke:1}};
-  const modules=['music','mail','search','todo','share','auth'];
+  const modules=['music','mail','search','todo','share','auth','home'];
   const validBox=(s,range)=>s&&fields.every(k=>Number.isInteger(s[k])&&s[k]>=range[k][0]&&s[k]<=range[k][1])&&
     (s.stroke===undefined||Number.isInteger(s.stroke)&&s.stroke>=0&&s.stroke<=4);
   const box=s=>({...Object.fromEntries(fields.map(k=>[k,s[k]])),stroke:s.stroke??0});

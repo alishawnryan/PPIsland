@@ -93,6 +93,7 @@ function updateShape(key,value){
     $('#inheritSize').disabled=false;
     $('#scopePicker [data-scope='+sizeScope+']').classList.add('overridden');
   }
+  if(hasShapes&&key==='top')stopShell();
   applyDimensions(draft);editPreview();sizeSummary();
   const presets=[...Dimensions.builtins,...sizes.custom];
   $$('#presets [aria-pressed]').forEach((b,i)=>b.setAttribute('aria-pressed',String(Dimensions.equal(presetValues(presets[i]),draft))));
@@ -183,6 +184,7 @@ function openSizes(){
   $('#dockSettings')?.setAttribute('aria-expanded','true');
   trigger('sizes').setAttribute('aria-expanded','true');
   sizeName.value='';setDraft(sizes.current);
+  if(hasShapes)editPreview();
   if(!reduce.matches)sizePanel.animate([
     {opacity:0,transform:'translateY(10px) scale(.97)'},
     {opacity:1,transform:'none'}

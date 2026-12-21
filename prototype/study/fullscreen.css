@@ -1,8 +1,9 @@
 #dock[data-mode=edge]{--top:var(--edge-y);--width:var(--edge-w);--height:var(--edge-h);--radius:var(--edge-r);--outline:var(--edge-stroke)}
-#dock[data-mode=edge] #island{background:#131318;opacity:.94}
+#dock[data-mode=edge] #island{background:#131318;opacity:var(--island-opacity,1)}
 #dock[data-mode=edge] #island>*{visibility:hidden!important;transition:none!important}
 #dock[data-mode=edge] #island:before{opacity:0;transition:none}
-body.fullscreen #dock{--top:var(--full-y,2px)}
+body.fullscreen:not(:has(#sizePanel:not([hidden]))) #dock{--top:var(--full-y,2px)}
+body.gameHidden #dock,body.gameHidden #sideSlot,body.gameHidden #feedback{visibility:hidden!important;pointer-events:none!important;opacity:0!important}
 body.fullscreen #dock:after,#dock[data-mode=open]:after{
   content:"";position:absolute;left:50%;translate:-50% 0;bottom:100%;width:var(--bridge-width,var(--edge-w));
   height:var(--bridge,0px);background:rgba(0,0,0,.008)

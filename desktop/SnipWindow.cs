@@ -5,7 +5,7 @@ using System.Drawing.Imaging;
 using System.Windows.Forms;
 
 // Physical coordinates throughout, including displays to the left of the primary.
-internal sealed class SnipWindow : Form {
+internal sealed partial class SnipWindow : Form {
     readonly Bitmap frame;
     readonly Rectangle desktop;
     readonly Font caption;
@@ -13,7 +13,8 @@ internal sealed class SnipWindow : Form {
     bool selecting;
     internal Rectangle Selection {get;private set;}
 
-    internal static Bitmap SelectArea(){
+    internal static Bitmap SelectArea(out bool pin,out Point position){
+        pin=false;position=Point.Empty;
         var bounds=SystemInformation.VirtualScreen;
         if(bounds.Width<1||bounds.Height<1||(long)bounds.Width*bounds.Height>100000000)
             throw new InvalidOperationException("当前屏幕尺寸不支持截图");
@@ -22,7 +23,9 @@ internal sealed class SnipWindow : Form {
                 g.CopyFromScreen(bounds.Location,Point.Empty,bounds.Size,CopyPixelOperation.SourceCopy);
             using(var form=new SnipWindow(image,bounds)){
                 if(form.ShowDialog()!=DialogResult.OK)return null;
-                return image.Clone(form.Selection,PixelFormat.Format24bppRgb);
+                pin=form.PinRequested;
+                position=Point.Add(bounds.Location,new Size(form.Selection.Location));
+                return form.RenderCrop();
             }
         }
     }
@@ -40,10 +43,10 @@ internal sealed class SnipWindow : Form {
         base.OnShown(e);Bounds=desktop;Activate();
     }
     protected override void OnDeactivate(EventArgs e){
-        base.OnDeactivate(e);if(Visible&&DialogResult==DialogResult.None)DialogResult=DialogResult.Cancel;
+        base.OnDeactivate(e);if(!saving&&Visible&&DialogResult==DialogResult.None)DialogResult=DialogResult.Cancel;
     }
     protected override void OnKeyDown(KeyEventArgs e){
-        if(e.KeyCode==Keys.Escape){e.Handled=true;DialogResult=DialogResult.Cancel;}
+        if(KeyAction(e.KeyData)){e.Handled=true;e.SuppressKeyPress=true;}
         else base.OnKeyDown(e);
     }
     internal static Rectangle SelectionBounds(Point a,Point b,Size size){
@@ -53,6 +56,7 @@ internal sealed class SnipWindow : Form {
     protected override void OnMouseDown(MouseEventArgs e){
         if(e.Button==MouseButtons.Right){DialogResult=DialogResult.Cancel;return;}
         if(e.Button!=MouseButtons.Left)return;
+        if(editing){EditorDown(e.Location);return;}
         selecting=true;Capture=true;origin=pointer=e.Location;Selection=Rectangle.Empty;Invalidate();
     }
     void InvalidatePointer(){
@@ -61,15 +65,17 @@ internal sealed class SnipWindow : Form {
         if(Selection.Width>0&&Selection.Height>0)Invalidate(Rectangle.Inflate(Selection,3,3));
     }
     protected override void OnMouseMove(MouseEventArgs e){
+        if(editing){EditorMove(e.Location);return;}
         InvalidatePointer();pointer=e.Location;
         if(selecting)Selection=SelectionBounds(origin,pointer,frame.Size);
         InvalidatePointer();
     }
     protected override void OnMouseUp(MouseEventArgs e){
+        if(editing){if(e.Button==MouseButtons.Left)EditorUp(e.Location);return;}
         if(!selecting||e.Button!=MouseButtons.Left)return;
-        selecting=false;Capture=false;
+        pointer=e.Location;selecting=false;Capture=false;
         Selection=SelectionBounds(origin,e.Location,frame.Size);
-        if(Selection.Width>=2&&Selection.Height>=2)DialogResult=DialogResult.OK;
+        if(Selection.Width>=2&&Selection.Height>=2)BeginEdit();
         else{Selection=Rectangle.Empty;Invalidate();}
     }
     protected override void OnPaint(PaintEventArgs e){
@@ -83,6 +89,7 @@ internal sealed class SnipWindow : Form {
         if(box.Width>0&&box.Height>0){
             using(var pen=new Pen(Color.FromArgb(141,207,255),2))g.DrawRectangle(pen,box);
         }
+        if(editing){PaintEditor(g);return;}
         var label=selecting?box.Width+" × "+box.Height:"拖动框选截图    ·    Esc 或右键取消";
         var size=TextRenderer.MeasureText(label,caption);
         var screen=Screen.FromPoint(Point.Add(pointer,new Size(desktop.Location))).Bounds;
@@ -99,6 +106,7 @@ internal sealed class SnipWindow : Form {
         TextRenderer.DrawText(g,label,caption,new Point(x+11,y+7),Color.White);
     }
     protected override void Dispose(bool disposing){
+        if(disposing&&lettering!=null)lettering.Dispose();
         if(disposing&&caption!=null)caption.Dispose();
         base.Dispose(disposing);
     }

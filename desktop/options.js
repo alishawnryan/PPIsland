@@ -30,6 +30,7 @@ function settingsPage(key){
   updatePanel.hidden=key!=='updates';
   if(key==='updates')nativeSend('updateStatus');
   modulePanel.hidden=key!=='modules';
+  if(key==='modules'&&layoutMode==='home'&&!sizePanel.hidden)openPage('home');
   displayPanel.hidden=key!=='display';
   if(key==='display')nativeSend('displayConfig');
   themePanel.hidden=key!=='themes';

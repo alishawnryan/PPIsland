@@ -92,13 +92,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
       }],
       ['Visibility persists, never removes every entry',async()=>{
         await send({type:'settings'});await v.click('#sizeTitle [data-value=modules]');await v.waitForTimeout(230);await shot('modules45');
-        for(const id of ['music','search','todo','mail','share','auth'])await v.click('#modulePanel [data-module='+id+']');
+        for(const id of ['home','music','search','todo','mail','share','auth'])await v.click('#modulePanel [data-module='+id+']');
         assert.equal(await v.locator('#nav button:not([hidden])').count(),1);
         await v.reload();await v.waitForTimeout(520);await v.mouse.move(0,500);await v.mouse.move(284,28);await v.waitForTimeout(350);
         assert.equal(await v.locator('#nav button:not([hidden])').count(),1);
         assert.equal(await v.getAttribute('#dock','data-page'),'auth');
         await send({type:'settings'});await v.click('#sizeTitle [data-value=modules]');await v.click('#restoreModules');
-        assert.equal(await v.locator('#nav button:not([hidden])').count(),6);
+        assert.equal(await v.locator('#nav button:not([hidden])').count(),7);
       }]
     ];
     for(const [name,f] of tests)try{await f();console.log('PASS',name)}catch(e){console.error('FAIL',name,e.message.slice(0,180));process.exitCode=1}

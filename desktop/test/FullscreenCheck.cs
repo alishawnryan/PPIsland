@@ -53,6 +53,8 @@ class FullscreenCheck {
         foreach(var field in typeof(Rect).GetFields())box.GetType().GetField(field.Name).SetValue(box,field.GetValue(mon.screen));
         var check=type.GetMethod("Covers",BindingFlags.Static|BindingFlags.NonPublic);
         if((bool)check.Invoke(null,new object[]{h,box})!=expected)throw new Exception("incorrect fullscreen detection");
+        var hide=type.GetMethod("HideForFullscreen",BindingFlags.Static|BindingFlags.NonPublic);
+        if((bool)hide.Invoke(null,new object[]{h,true}))throw new Exception("browser mistaken for game");
         var shrink=type.GetMethod("ShouldShrinkForWindow",BindingFlags.Static|BindingFlags.NonPublic);
         if(shrink==null||!(bool)shrink.Invoke(null,new object[]{h,box,true}))throw new Exception("active browser did not shrink");
         if((bool)shrink.Invoke(null,new object[]{h,box,false})!=expected)throw new Exception("background browser affected normal mode");

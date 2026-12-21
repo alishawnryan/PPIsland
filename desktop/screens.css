@@ -19,12 +19,12 @@
 .monitorName{color:#fff;font-size:12px}
 .monitorChoice small{color:#ffffff93;font-size:10.5px;font-variant-numeric:tabular-nums}
 #screenNote{color:#ffffff9c;font-size:11.5px;line-height:17px;margin:0 0 10px}
-#displayPanel #autoShrink{width:100%;border-top:1px solid #ffffff12;border-radius:0;text-align:left;justify-content:space-between;padding:12px 2px 4px;gap:10px;background:transparent;color:white;font-size:13px}
-#autoShrink small{display:block;color:#ffffff95;font-size:11.5px;margin-top:4px}
-#autoShrink i{position:relative;width:39px;height:23px;border-radius:14px;background:#ffffff26;transition:background .18s}
-#autoShrink i:after{content:"";position:absolute;width:17px;height:17px;border-radius:50%;background:white;top:3px;left:3px;box-shadow:0 1px 4px #0003;transition:transform .23s var(--spring)}
-#autoShrink[aria-checked=true] i{background:var(--iris)}
-#autoShrink[aria-checked=true] i:after{transform:translateX(16px);background:#11131c}
+#displayPanel :is(#autoShrink,#hideGame){width:100%;border-top:1px solid #ffffff12;border-radius:0;text-align:left;justify-content:space-between;padding:12px 2px 4px;gap:10px;background:transparent;color:white;font-size:13px}
+:is(#autoShrink,#hideGame) small{display:block;color:#ffffff95;font-size:11.5px;margin-top:4px}
+:is(#autoShrink,#hideGame) i{position:relative;width:39px;height:23px;border-radius:14px;background:#ffffff26;transition:background .18s}
+:is(#autoShrink,#hideGame) i:after{content:"";position:absolute;width:17px;height:17px;border-radius:50%;background:white;top:3px;left:3px;box-shadow:0 1px 4px #0003;transition:transform .23s var(--spring)}
+:is(#autoShrink,#hideGame)[aria-checked=true] i{background:var(--iris)}
+:is(#autoShrink,#hideGame)[aria-checked=true] i:after{transform:translateX(16px);background:#11131c}
 @media(max-width:414px){
   #sizePanel #sizeTitle button{padding:0 7px}
   #sizePanel #sizeTitle button svg{display:none}

@@ -42,6 +42,19 @@ function drawGallery(){
   }).join('');
   shotStrip.scrollLeft=scroll;
 }
+let pictureExpiry,pictureVisible=false;
+function updatePictureVisibility(){
+  clearTimeout(pictureExpiry);
+  if(page==='share'&&mode==='open'){
+    if(!pictureVisible){pictureVisible=true;drawGallery();nativeSend('pictureVisibility',{active:true})}
+    return;
+  }
+  if(pictureVisible)pictureExpiry=setTimeout(()=>{
+    pictureVisible=false;nativeSend('pictureVisibility',{active:false});thumbnails.clear();
+    renderShare();shotStrip.replaceChildren();
+  },20000);
+}
+new MutationObserver(updatePictureVisibility).observe(dock,{attributes:true,attributeFilter:['data-page','data-mode']});
 function pictureReady(m){
   if(!m.src?.startsWith('data:image/png;base64,')||![...picks,...screenshots].some(f=>f.id===m.id))return;
   thumbnails.set(m.id,m.src);

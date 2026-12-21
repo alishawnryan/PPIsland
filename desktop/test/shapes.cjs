@@ -61,7 +61,7 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
     assert.deepEqual(await dims(),[130,10,5]);
     await settings();await style('open');await p.click('[data-scope="all"]');
     await fill('width',360);await fill('height',222);await apply();
-    for(const id of ['music','mail','todo','search','share','auth']){
+    for(const id of ['music','mail','todo','search','share','auth','home']){
       await p.evaluate(id=>openPage(id),id);await wait(270);
       const faults=await p.evaluate(id=>{
         const gear=document.querySelector('#dockSettings'),r=gear.getBoundingClientRect(),problems=[];
@@ -74,6 +74,6 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
       },id);
       await snap('min48-'+id);assert.deepEqual(faults,[],id+' gear overlaps '+faults);
     }
-    assert.deepEqual(errors,[]);console.log('Gear across six modules, three independent layouts, module overrides, presets, reload, fullscreen and dwell passed.');
+    assert.deepEqual(errors,[]);console.log('Gear across seven modules, three independent layouts, module overrides, presets, reload, fullscreen and dwell passed.');
   }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
