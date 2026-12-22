@@ -1,6 +1,10 @@
-/* Five compact tabs keep the appearance readout and close button visible. */
+/* Keep the settings tabs compact alongside the close button. */
 #sizePanel #sizeTitle button{padding:0 6px;gap:4px}
 #sizePanel #sizeTitle svg{width:14px;height:14px}
+body:is([data-desktop],[data-study]) #sizePanel[data-section=display]{
+  --general-top:clamp(5px,var(--settings-top,280px),100dvh - 365px);
+  top:var(--general-top);max-height:min(430px,100dvh - var(--general-top) - 6px);overflow-y:auto
+}
 #displayPanel{--pick:color-mix(in srgb,var(--iris) 13%,transparent);padding-top:12px}
 #displayPanel button{transition:background-color .14s,color .14s,box-shadow .15s;color:#ffffffac}
 .screenModes{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:#ffffff0c;border-radius:13px;padding:3px}
@@ -8,8 +12,8 @@
 .screenModes button svg{height:15px;width:15px}
 #displayPanel .screenModes button[aria-pressed=true]{color:white;background:#ffffff19;box-shadow:0 1px 3px #0003,inset 0 0 0 1px #ffffff0d}
 #displayPanel button:hover{color:white;background:#ffffff0b}
-#screenList{display:flex;gap:9px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#ffffff2e transparent;margin:13px 0 8px;padding-bottom:2px}
-#screenList .monitorChoice{flex:1 0 93px;height:99px;border-radius:15px;flex-direction:column;gap:3px;position:relative;background:#ffffff07;box-shadow:inset 0 0 0 1px #ffffff0f}
+#screenList{display:flex;gap:9px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#ffffff2e transparent;margin:10px 0 7px;padding-bottom:2px}
+#screenList .monitorChoice{flex:1 0 93px;height:84px;border-radius:15px;flex-direction:column;gap:3px;position:relative;background:#ffffff07;box-shadow:inset 0 0 0 1px #ffffff0f}
 #screenList .monitorChoice:hover{background:#ffffff0d}
 #screenList .monitorChoice[aria-pressed=true]{background:var(--pick);box-shadow:inset 0 0 0 1.25px color-mix(in srgb,var(--iris) 76%,transparent);color:var(--iris)}
 .monitorShape{display:grid;place-items:center;width:45px;height:29px;border-radius:6px;position:relative;margin:2px 0 8px;box-shadow:inset 0 0 0 1.35px currentColor;font:600 12px "Segoe UI",sans-serif}
@@ -18,13 +22,23 @@
 .here .monitorShape,.monitorChoice[aria-pressed=true] .monitorShape{color:var(--iris);background:linear-gradient(135deg,color-mix(in srgb,var(--iris) 28%,transparent),transparent)}
 .monitorName{color:#fff;font-size:12px}
 .monitorChoice small{color:#ffffff93;font-size:10.5px;font-variant-numeric:tabular-nums}
-#screenNote{color:#ffffff9c;font-size:11.5px;line-height:17px;margin:0 0 10px}
-#displayPanel :is(#autoShrink,#hideGame){width:100%;border-top:1px solid #ffffff12;border-radius:0;text-align:left;justify-content:space-between;padding:12px 2px 4px;gap:10px;background:transparent;color:white;font-size:13px}
-:is(#autoShrink,#hideGame) small{display:block;color:#ffffff95;font-size:11.5px;margin-top:4px}
-:is(#autoShrink,#hideGame) i{position:relative;width:39px;height:23px;border-radius:14px;background:#ffffff26;transition:background .18s}
-:is(#autoShrink,#hideGame) i:after{content:"";position:absolute;width:17px;height:17px;border-radius:50%;background:white;top:3px;left:3px;box-shadow:0 1px 4px #0003;transition:transform .23s var(--spring)}
-:is(#autoShrink,#hideGame)[aria-checked=true] i{background:var(--iris)}
-:is(#autoShrink,#hideGame)[aria-checked=true] i:after{transform:translateX(16px);background:#11131c}
+#screenNote{color:#ffffff9c;font-size:11.5px;line-height:17px;margin:0 0 6px}
+#displayPanel [role=switch]{width:100%;border-top:1px solid #ffffff12;border-radius:0;text-align:left;justify-content:space-between;padding:7px 2px 5px;gap:10px;background:transparent;color:white;font-size:13px}
+#displayPanel [role=switch] small{display:block;color:#ffffff95;font-size:11.5px;margin-top:3px;line-height:16px}
+#displayPanel [role=switch] i{position:relative;flex:none;width:39px;height:23px;border-radius:14px;background:#ffffff26;transition:background .18s}
+#displayPanel [role=switch] i:after{content:"";position:absolute;width:17px;height:17px;border-radius:50%;background:white;top:3px;left:3px;box-shadow:0 1px 4px #0003;transition:transform .23s var(--spring)}
+#displayPanel [role=switch][aria-checked=true] i{background:var(--iris)}
+#displayPanel [role=switch][aria-checked=true] i:after{transform:translateX(16px);background:#11131c}
+#displayPanel #loginStartup{border-top:0;padding:1px 2px 9px}
+#displayPanel [role=switch]:focus-visible{outline:1px solid var(--iris);outline-offset:1px}
+#displayPanel #loginStartup:disabled i{opacity:.55}
+@media(max-height:666px){
+  #displayPanel{padding-top:7px}
+  #screenList{margin:6px 0 4px}
+  #screenList .monitorChoice{height:70px}
+  #displayPanel [role=switch]{padding-block:5px}
+  #displayPanel #loginStartup{padding-bottom:6px}
+}
 @media(max-width:414px){
   #sizePanel #sizeTitle button{padding:0 7px}
   #sizePanel #sizeTitle button svg{display:none}

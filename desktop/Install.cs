@@ -5,16 +5,13 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
-using System.Runtime.InteropServices;
-using System.Runtime.InteropServices.ComTypes;
 using System.Security.Cryptography;
-using System.Text;
 using System.Threading;
 using Microsoft.Win32;
 
 internal static class Install {
     public const string Version=ReleaseVersion.Number;
-    public const string Product="PP 灵动岛";
+    public const string Product=WindowsShortcut.Product;
     const string RegistryPath=@"Software\Microsoft\Windows\CurrentVersion\Uninstall\PPIsland";
     const string Removal="Uninstall.exe";
     public static readonly string Setup=Assembly.GetExecutingAssembly().Location;
@@ -120,44 +117,15 @@ internal static class Install {
         }
     }
 
-    [ComImport,Guid("00021401-0000-0000-C000-000000000046")] class ShellLink {}
-    [ComImport,Guid("000214F9-0000-0000-C000-000000000046"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    interface ILink {
-        void GetPath([MarshalAs(UnmanagedType.LPWStr),Out]StringBuilder path,int len,IntPtr data,int flags);
-        void GetIDList(out IntPtr p);void SetIDList(IntPtr p);
-        void GetDescription(IntPtr p,int n);
-        void SetDescription([MarshalAs(UnmanagedType.LPWStr)]string desc);
-        void GetWorkingDirectory(IntPtr p,int n);
-        void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)]string dir);
-        void GetArguments(IntPtr p,int n);void SetArguments([MarshalAs(UnmanagedType.LPWStr)]string args);
-        void GetHotkey(out short n);void SetHotkey(short n);
-        void GetShowCmd(out int n);void SetShowCmd(int n);
-        void GetIconLocation(IntPtr p,int n,out int index);
-        void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)]string p,int index);
-        void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)]string p,int flags);
-        void Resolve(IntPtr hwnd,int flags);
-        void SetPath([MarshalAs(UnmanagedType.LPWStr)]string p);
-    }
     static bool OwnLink(string file){
-        if(!File.Exists(file))return false;
-        var link=(ILink)new ShellLink();
-        try{
-            ((IPersistFile)link).Load(file,0);
-            var target=new StringBuilder(32768);link.GetPath(target,target.Capacity,IntPtr.Zero,4);
-            return String.Equals(target.ToString(),Exe,StringComparison.OrdinalIgnoreCase)||
-                Previous!=null&&String.Equals(target.ToString(),Path.Combine(Previous,"PPIsland.exe"),StringComparison.OrdinalIgnoreCase);
-        }catch{return false;}finally{Marshal.FinalReleaseComObject(link);}
+        return WindowsShortcut.Matches(file,Exe)||
+            Previous!=null&&WindowsShortcut.Matches(file,Path.Combine(Previous,"PPIsland.exe"));
     }
     public static bool DesktopSelected{get{return !File.Exists(DesktopLink)||OwnLink(DesktopLink);}}
     internal static void Shortcut(string file,bool wanted){
         if(File.Exists(file)&&!OwnLink(file))return;
         if(!wanted){if(File.Exists(file))File.Delete(file);return;}
-        Directory.CreateDirectory(Path.GetDirectoryName(file));
-        var link=(ILink)new ShellLink();
-        try{
-            link.SetPath(Exe);link.SetWorkingDirectory(Base);link.SetDescription(Product);
-            link.SetIconLocation(Exe,0);((IPersistFile)link).Save(file,true);
-        }finally{Marshal.FinalReleaseComObject(link);}
+        WindowsShortcut.Save(file,Exe);
     }
 
     // Temporary scans or a closing process may briefly hold an EXE. Never
@@ -256,12 +224,18 @@ internal static class Install {
             Cleanup(backup,!committed);
         }
     }
-    public static void Run(bool desktop,string path,bool preserveLinks=false){
+    public static bool Run(bool desktop,string path,bool preserveLinks=false){
         Base=ResolveDestination(path);
         VerifyAvailable();
         UpdatePayload(Base);
+        bool moved=Previous!=null&&!String.Equals(Previous,Base,StringComparison.OrdinalIgnoreCase);
+        if(moved)LoginStartup.Current(Exe).MoveFrom(Path.Combine(Previous,"PPIsland.exe"));
         int kb=(int)(All.Sum(n=>new FileInfo(Target(Base,n)).Length)/1024);
+        bool ask;
         using(var key=Registry.CurrentUser.CreateSubKey(RegistryPath)){
+            // Record only that the offer was shown. The user's Startup folder
+            // is authoritative for the actual setting, including external removal.
+            ask=!Installed||!Object.Equals(key.GetValue("StartupPrompted"),1);
             key.SetValue("InstallLocation",Base);
             key.SetValue("DisplayName",Product);
             key.SetValue("DisplayVersion",Version);
@@ -272,16 +246,23 @@ internal static class Install {
             key.SetValue("NoRepair",1,RegistryValueKind.DWord);
         }
         if(!preserveLinks){Shortcut(StartLink,true);Shortcut(DesktopLink,desktop);}
-        if(Previous!=null&&!String.Equals(Previous,Base,StringComparison.OrdinalIgnoreCase)){
+        if(moved){
             var old=FileVersionInfo.GetVersionInfo(Path.Combine(Previous,"PPIsland.exe"));
             if(old.ProductName!=null&&old.ProductName.StartsWith(Product,StringComparison.Ordinal)){
                 try{RemoveFiles(Previous,true);}catch(IOException){}catch(UnauthorizedAccessException){}
             }
         }
+        return ask;
+    }
+    public static void MarkStartupPrompted(){
+        using(var key=Registry.CurrentUser.OpenSubKey(RegistryPath,true)){
+            if(key!=null)key.SetValue("StartupPrompted",1,RegistryValueKind.DWord);
+        }
     }
     public static void Uninstall(){
         VerifyAvailable();
         if(!Installed)throw new IOException("找不到当前用户的安装记录。");
+        LoginStartup.Current(Exe).Set(false);
         Shortcut(DesktopLink,false);Shortcut(StartLink,false);
         RemoveFiles(Base,false);
         string self=Target(Base,Removal);

@@ -2,6 +2,8 @@
 const displayPanel=document.createElement('section');
 displayPanel.id='displayPanel';displayPanel.hidden=true;
 displayPanel.innerHTML=
+  '<button type="button" id="loginStartup" role="switch" aria-label="开机自启" aria-describedby="startupNote" aria-checked="false" disabled>'+
+  '<span>开机自启<small id="startupNote" role="status">正在读取启动项…</small></span><i aria-hidden="true"></i></button>'+
   '<div class="screenModes" role="group" aria-label="灵动岛位置">'+
   '<button type="button" id="followCursor">'+icon('pointer')+'跟随鼠标</button>'+
   '<button type="button" id="pinScreen">'+icon('pin')+'固定屏幕</button></div>'+
@@ -9,8 +11,19 @@ displayPanel.innerHTML=
   '<p id="screenNote" role="status"></p>'+
   '<button type="button" id="autoShrink" role="switch" aria-checked="true">'+
   '<span>浏览器在前台时也收起<small>浏览器普通窗口和最大化时收成横线</small></span><i aria-hidden="true"></i></button>'+
-  '<button type="button" id="hideGame" role="switch" aria-checked="false"><span>全屏游戏隐藏横线<small>当前屏幕有非浏览器全屏应用时完全隐藏，退出后恢复</small></span><i aria-hidden="true"></i></button>';
+  '<button type="button" id="hideGame" role="switch" aria-checked="false"><span>全屏游戏隐藏横线<small>非浏览器应用全屏时隐藏，退出后恢复</small></span><i aria-hidden="true"></i></button>';
 sizePanel.append(displayPanel);
+const startupSwitch=$('#loginStartup');
+startupSwitch.onclick=()=>{
+  startupSwitch.disabled=true;
+  nativeSend('setStartup',{enabled:startupSwitch.getAttribute('aria-checked')!=='true'});
+};
+bridge.addEventListener('message',({data})=>{
+  if(data?.type!=='startupState')return;
+  startupSwitch.setAttribute('aria-checked',String(!!data.enabled));
+  startupSwitch.disabled=!!data.locked;
+  $('#startupNote').textContent=data.note||'登录当前 Windows 账户后自动打开灵动岛';
+});
 let screenState=null;
 function renderScreens(data){
   screenState=data;

@@ -50,10 +50,7 @@ internal sealed class Setup:Window {
         btn.MouseLeave+=(s,e)=>btn.Opacity=1;
         return btn;
     }
-    public Setup(bool uninstall,bool preview){
-        remove=uninstall;
-        bool update=Install.Installed;
-        Title=remove?"卸载 PP 灵动岛":"安装 PP 灵动岛";
+    StackPanel BuildSheet(string heading,string caption){
         Width=486;SizeToContent=SizeToContent.Height;MaxHeight=SystemParameters.WorkArea.Height;
         WindowStyle=WindowStyle.None;AllowsTransparency=true;WindowStartupLocation=WindowStartupLocation.CenterScreen;
         ResizeMode=ResizeMode.NoResize;Background=Brushes.Transparent;
@@ -71,13 +68,20 @@ internal sealed class Setup:Window {
             RenderOptions.SetBitmapScalingMode(image,BitmapScalingMode.HighQuality);header.Children.Add(image);
         }
         var name=new StackPanel();
-        name.Children.Add(Label(remove?"卸载 PP 灵动岛":"PP 灵动岛",23,"#FFFFFF",true));
-        name.Children.Add(Label("暮色   ·   Windows 11 x64   ·   体验版 "+Install.Version,12,"#B8B9DA"));
+        name.Children.Add(Label(heading,23,"#FFFFFF",true));
+        name.Children.Add(Label(caption,12,"#B8B9DA"));
         header.Children.Add(name);block.Children.Add(header);
         header.MouseLeftButtonDown+=(s,e)=>{if(e.LeftButton==MouseButtonState.Pressed)DragMove();};
         block.Children.Add(new Border{Margin=new Thickness(0,21,0,18),Height=1,Background=Ink("#24FFFFFF")});
-        var note=Label(remove?"将移除程序和快捷方式，保留本机的尺寸预设和 WebView2 用户数据。":
-            "右键灵动岛，在「设置 → 屏幕」中选择跟随鼠标或固定屏幕。收为横线后，移入可预览，悬停两秒展开。",14,"#F1F1FF");
+        return block;
+    }
+    public Setup(bool uninstall,bool preview){
+        remove=uninstall;
+        bool update=Install.Installed;
+        Title=remove?"卸载 PP 灵动岛":"安装 PP 灵动岛";
+        var block=BuildSheet(remove?"卸载 PP 灵动岛":"PP 灵动岛","暮色   ·   Windows 11 x64   ·   体验版 "+Install.Version);
+        var note=Label(remove?"将移除程序、开机自启项和快捷方式，保留本机的尺寸预设和 WebView2 用户数据。":
+            "右键灵动岛，在「设置 → 通用」中选择跟随鼠标或固定屏幕。收为横线后，移入可预览，悬停两秒展开。",14,"#F1F1FF");
         note.LineHeight=24;block.Children.Add(note);
         var where=Label(remove?"已安装位置":"安装位置",12,"#B7B8D7");where.Margin=new Thickness(0,14,0,5);block.Children.Add(where);
         var line=new DockPanel{Margin=new Thickness(0,0,0,16)};
@@ -136,6 +140,41 @@ internal sealed class Setup:Window {
             timeout.Tick+=(s,e)=>{timeout.Stop();Close();};timeout.Start();
         }
     }
+    // A separate modal also works for the updater, which has no setup window.
+    internal Setup(bool update,Action enableStartup){
+        Title="PP 灵动岛 · 开机自启";
+        var block=BuildSheet("开机时启动 PP 灵动岛？",(update?"更新完成":"安装完成")+"   ·   "+Install.Version);
+        var note=Label("开启后，登录当前 Windows 账户时会自动打开灵动岛。",14,"#F1F1FF");
+        note.LineHeight=24;block.Children.Add(note);
+        status=Label("本次会正常启动。稍后可在「设置 → 通用 → 开机自启」中修改。",12,"#B8B9DA");
+        status.Margin=new Thickness(0,8,0,22);block.Children.Add(status);
+        var buttons=new UniformGrid{Columns=2};
+        cancel=ActionButton("暂不开启",false);
+        cancel.Margin=new Thickness(0,0,4,0);
+        cancel.IsCancel=true;
+        confirm=ActionButton("允许自启",true);
+        confirm.Margin=new Thickness(4,0,0,0);
+        cancel.Click+=(s,e)=>Close();
+        confirm.Click+=(s,e)=>{
+            try{enableStartup();}
+            catch(Exception){
+                status.Text="未能开启，请检查启动文件夹的写入权限或同名快捷方式。可稍后在设置中重试。";
+                status.Foreground=Ink("#FFC7C3");return;
+            }
+            Close();
+        };
+        buttons.Children.Add(cancel);buttons.Children.Add(confirm);block.Children.Add(buttons);
+        Loaded+=(s,e)=>cancel.Focus();
+    }
+    static void LaunchAfterInstall(bool ask){
+        if(ask){
+            new Setup(Install.Installed,()=>LoginStartup.Current(Install.Exe).Set(true)).ShowDialog();
+            // Failure to remember the prompt must not prevent application launch.
+            try{Install.MarkStartupPrompted();}
+            catch(IOException){}catch(UnauthorizedAccessException){}catch(System.Security.SecurityException){}
+        }
+        Process.Start(new ProcessStartInfo(Install.Exe){UseShellExecute=false,WorkingDirectory=Install.Base});
+    }
     void ChooseDirectory(){
         if(working)return;
         try{
@@ -154,17 +193,21 @@ internal sealed class Setup:Window {
         bool link=desktop.IsChecked==true;
         destination.IsEnabled=desktop.IsEnabled=false;
         var worker=new Thread(delegate(){
-            string error=null;
+            string error=null;bool ask=false;
             try{
                 if(remove)Install.Uninstall();
-                else {
-                    Install.Run(link,path);
-                    Process.Start(new ProcessStartInfo(Install.Exe){UseShellExecute=false,WorkingDirectory=Install.Base});
-                }
+                else ask=Install.Run(link,path);
             }catch(Exception ex){error=ex.Message;}
             Dispatcher.BeginInvoke(new Action(()=>{
                 working=false;
-                if(error==null){Close();return;}
+                if(error==null){
+                    if(!remove){
+                        Hide();
+                        try{LaunchAfterInstall(ask);}
+                        catch(Exception ex){MessageBox.Show("已安装，请从开始菜单打开 PP 灵动岛。\n"+ex.Message,"PP 灵动岛",MessageBoxButton.OK,MessageBoxImage.Warning);}
+                    }
+                    Close();return;
+                }
                 status.Text=error;status.Foreground=Ink("#FFC7C3");
                 destination.IsEnabled=desktop.IsEnabled=cancel.IsEnabled=confirm.IsEnabled=true;
             }));
@@ -188,8 +231,8 @@ internal sealed class Setup:Window {
                 ready.Set();acknowledged=true;
                 if(!current.WaitForExit(30000))throw new IOException("旧版仍在使用，请从托盘退出后重试。");
             }
-            Install.Run(false,Install.Base,true);
-            Process.Start(new ProcessStartInfo(Install.Exe){UseShellExecute=false,WorkingDirectory=Install.Base});
+            bool ask=Install.Run(false,Install.Base,true);
+            LaunchAfterInstall(ask);
             return 0;
         }catch(Exception ex){
             if(acknowledged)MessageBox.Show("未能完成更新。"+ex.Message+"\n请从原位置重新打开灵动岛，或运行完整安装包。","PP 灵动岛",MessageBoxButton.OK,MessageBoxImage.Warning);

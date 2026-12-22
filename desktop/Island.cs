@@ -75,7 +75,10 @@ internal sealed partial class Island:Window {
             Directory.CreateDirectory(dataDir);
             bool first;
             using(var signal=new EventWaitHandle(false,EventResetMode.AutoReset,Signal+(checking||preview?".Test":""),out first)){
-                if(!first){signal.Set();return 0;}
+                if(!first){
+                    if(Array.IndexOf(args,"--startup")<0)signal.Set();
+                    return 0;
+                }
                 var app=new Application{ShutdownMode=ShutdownMode.OnMainWindowClose};
                 var win=new Island();
                 var again=ThreadPool.RegisterWaitForSingleObject(signal,delegate{
@@ -279,6 +282,12 @@ internal sealed partial class Island:Window {
             }
             if(!ready)return;
             if(type=="resting"){if((bool)msg["idle"]&&gameHidden&&IsVisible)Hide();return;}
+            if(type=="startupStatus"||type=="setStartup"){
+                if(checking||preview){
+                    Send(new{type="startupState",enabled=false,locked=true,note="预览模式不更改系统启动项。"});return;
+                }
+                SendStartupState(type=="setStartup",msg);return;
+            }
             if(type.StartsWith("update",StringComparison.Ordinal)){
                 if(checking||preview){
                     Send(new{type="updateState",current=ReleaseVersion.Number,state="idle",message="预览模式不下载更新。"});
@@ -348,6 +357,24 @@ internal sealed partial class Island:Window {
             try{tray.ShowBalloonTip(6500,"PP 灵动岛 · 新邮件",address+" 收到 "+count+" 封新邮件。点击查看收件箱。",Forms.ToolTipIcon.Info);}
             catch(Exception ex){Log("mail notification",ex);}
         }));
+    }
+    void SendStartupState(bool change,Dictionary<string,object> msg){
+        bool enabled=false,known=false;
+        string note="";
+        try{
+            var startup=LoginStartup.Current(Assembly.GetExecutingAssembly().Location);
+            enabled=startup.Enabled;known=true;
+            object value;
+            if(change&&msg.TryGetValue("enabled",out value)&&value is bool){
+                startup.Set((bool)value);
+                enabled=startup.Enabled;
+                if(enabled!=(bool)value)note="未能更改开机自启，请重试。";
+            }
+        }catch(Exception e){
+            Log("startup shortcut",e);
+            note=known?"未能更改，请检查启动文件夹权限或同名快捷方式。":"无法读取启动项，请重新打开设置。";
+        }
+        Send(new{type="startupState",enabled,locked=!known,note});
     }
     void MakeTray(){
         menu=TrayRenderer.NewMenu();

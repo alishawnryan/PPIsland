@@ -19,9 +19,14 @@ const sample=path.resolve(__dirname,'../../PP灵动岛-UI精修样稿.html');
           screens:[{id:'screen1',number:1,width:2560,height:1440,primary:true},
             {id:'screen2',number:2,width:1920,height:1080},
             {id:'screen3',number:3,width:1440,height:2560}]};
-        window.sent=[];
+        window.sent=[];window.startupEnabled=false;
         bus.postMessage=m=>{
           sent.push(m);
+          if(m.type==='startupStatus')emit({type:'startupState',enabled:startupEnabled});
+          if(m.type==='setStartup'){
+            if(!window.rejectStartup)startupEnabled=m.enabled;
+            emit({type:'startupState',enabled:startupEnabled,note:window.rejectStartup?'未能更改开机自启':''});
+          }
           if(m.type==='displayConfig')emit(state);
           if(m.type==='setDisplay'){
             if('pinned' in m)state.pinned=m.pinned;
@@ -36,6 +41,23 @@ const sample=path.resolve(__dirname,'../../PP灵动岛-UI精修样稿.html');
       if(app)await page.evaluate(()=>emit({type:'settings'}));else await page.keyboard.press(',');
       await wait(245);
       await page.locator('#sizeTitle [data-value=display]').click();
+      const startup=page.getByRole('switch',{name:'开机自启',exact:true});
+      assert.equal(await startup.getAttribute('aria-checked'),'false');
+      await startup.click();
+      assert.equal(await startup.getAttribute('aria-checked'),'true');
+      await page.locator('#sizeTitle [data-value=keys]').click();
+      await page.locator('#sizeTitle [data-value=display]').click();
+      assert.equal(await startup.getAttribute('aria-checked'),'true');
+      if(app){
+        assert.deepEqual(await page.evaluate(()=>sent.filter(m=>m.type==='setStartup')),[{type:'setStartup',enabled:true}]);
+        await page.evaluate(()=>{window.rejectStartup=true});
+        await startup.click();
+        assert.equal(await startup.getAttribute('aria-checked'),'true');
+        assert.match(await page.textContent('#startupNote'),/未能更改/);
+        await page.evaluate(()=>{window.rejectStartup=false});
+      }
+      await startup.press('Space');
+      assert.equal(await startup.getAttribute('aria-checked'),'false');
       const on=async s=>assert.equal(await page.getAttribute(s,'aria-pressed'),'true');
       await on('#followCursor');
       await page.click('#pinScreen');
@@ -61,9 +83,11 @@ const sample=path.resolve(__dirname,'../../PP灵动岛-UI精修样稿.html');
           await page.locator('#sizeTitle [data-value='+tab+']').click();
           const box=await page.evaluate(()=>{
             const panel=document.querySelector('#sizePanel'),close=panel.querySelector('[data-do=cancelSize]');
-            return {fit:panel.scrollWidth<=panel.clientWidth+1,inside:close.getBoundingClientRect().right<=panel.getBoundingClientRect().right};
+            return {fit:panel.scrollWidth<=panel.clientWidth+1,inside:close.getBoundingClientRect().right<=panel.getBoundingClientRect().right,
+              bottom:panel.getBoundingClientRect().bottom,limit:innerHeight};
           });
           assert.ok(box.fit&&box.inside,tab+' overflow on '+width);
+          if(tab==='display')assert.ok(box.bottom<=box.limit,'General settings cut off at '+width);
         }
       }
       if(app){
@@ -79,6 +103,6 @@ const sample=path.resolve(__dirname,'../../PP灵动岛-UI精修样稿.html');
       await page.close();
     }
     assert.deepEqual(errors,[]);
-    console.log('Monitor selector, fallback, browser toggle, reactivation, compact settings and offline preview passed.');
+    console.log('Startup consent switch, readback, error handling, monitor selector, fallback, reactivation and offline preview passed.');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

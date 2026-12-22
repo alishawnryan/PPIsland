@@ -9,13 +9,16 @@ const studyDisplays={pinned:'',current:'demo1',autoEdge:true,screens:[
   {id:'demo1',number:1,width:2560,height:1440,primary:true},
   {id:'demo2',number:2,width:1920,height:1080,primary:false}
 ]};
-let activeTransfer=0,nextFileId=1;
+let activeTransfer=0,nextFileId=1,studyStartup=false;
 function prepareFile(f){
   return {name:f.name,kind:f.name==='文字片段'?'text':'file',id:String(nextFileId++),size:f.size??(f.summary?.includes('MB')?Math.round(parseFloat(f.summary.split('·').pop())*1048576):Math.max(1,parseInt(f.summary,10)||1)*3)};
 }
 studyHost.postMessage=message=>{
   const {type,action,item,value}=message;
   switch(type){
+    case 'startupStatus':case 'setStartup':
+      if(type==='setStartup')studyStartup=message.enabled===true;
+      deliver('startupState',{enabled:studyStartup,note:'仅供预览，不会更改 Windows 启动项。'});break;
     case 'displayConfig':case 'setDisplay':
       if(message.pinned!==undefined){studyDisplays.pinned=message.pinned;studyDisplays.current=message.pinned||'demo1'}
       if(typeof message.hideGame==='boolean')studyDisplays.hideGame=message.hideGame;

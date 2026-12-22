@@ -1,7 +1,7 @@
 'use strict';
 let fallbackKey=false,recording='',bindings={},occupied=[],sharingSettings={cloud:false,url:'',configured:false,network:'',nets:[]};
 const keyLabels={search:'快捷启动',screenshot:'框选截图',music:'音乐',todo:'待办',share:'文件互传',settings:'设置'};
-const settingsTabs=[['appearance','sliders','外观'],['display','monitor','屏幕'],['modules','modules','板块'],['themes','palette','主题'],['keys','keys','快捷键'],['network','share','互传'],['updates','refresh','更新']];
+const settingsTabs=[['appearance','sliders','外观'],['display','monitor','通用'],['modules','modules','板块'],['themes','palette','主题'],['keys','keys','快捷键'],['network','share','互传'],['updates','refresh','更新']];
 $('#sizeTitle').outerHTML='<div id="sizeTitle" role="group" aria-label="设置">'+settingsTabs.map(([key,glyph,label])=>
   '<button data-do="settingsPage" data-value="'+key+'">'+icon(glyph)+label+'</button>').join('')+'</div>';
 $('#sizePanel [data-do=cancelSize]').setAttribute('aria-label','关闭设置');
@@ -32,7 +32,10 @@ function settingsPage(key){
   modulePanel.hidden=key!=='modules';
   if(key==='modules'&&layoutMode==='home'&&!sizePanel.hidden)openPage('home');
   displayPanel.hidden=key!=='display';
-  if(key==='display')nativeSend('displayConfig');
+  if(key==='display'){
+    startupSwitch.disabled=true;
+    nativeSend('startupStatus');nativeSend('displayConfig');
+  }
   themePanel.hidden=key!=='themes';
   $('#bindingPanel').hidden=key!=='keys';$('#networkPanel').hidden=key!=='network';
   if(key==='keys')renderKeys();
