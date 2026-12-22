@@ -19,6 +19,8 @@ function sampleRows(account,box='inbox',end=0,fresh=false){
 for(const [account,service,address] of sampleBoxes){deliver('mailAccount',{account,service,address});sampleRows(account)}
 function sampleArrival(){arrival++;sampleRows(activeAccount,'inbox',0,true)}
 const otherMessages=studyHost.postMessage;
+let sampleKey={id:'sample',address:'demo@example.com',label:'示例账号'};
+let demoStored=false,demoAddress='',demoLabel='',demoUntil=0;
 studyHost.postMessage=m=>{
   const {account,box,folder,uid,validity,request}=m;
   if(m.type==='mailPage'){sampleRows(account,box,Number(m.end)||0);deliver('mailDone',{account,box});return}
@@ -28,10 +30,31 @@ studyHost.postMessage=m=>{
     const a=accounts.get(account);a.unread=m.type==='mailAll'?0:Math.max(0,a.unread-1);
     deliver('mailFlag',{account,folder:folder||'INBOX',uid,validity,all:m.type==='mailAll'});return;
   }
-  if(m.type==='authLookup'||m.type==='authMail'){
-    const mail=m.type==='authMail';
+  if(m.type==='authMail'){
     deliver('authResult',{request,message:'请输入 demo@example.com 查看示例。',items:m.address==='demo@example.com'?
-      [{label:mail?'示例验证邮件':'演示账号',code:mail?'031762':'285316',expires:Date.now()+30000,stamp:Date.now()}]:[]});
+      [{label:'示例验证邮件',code:'031762',expires:Date.now()+30000,stamp:Date.now()}]:[]});
+    return;
+  }
+  if(m.type.startsWith('auth')){
+    const result=data=>deliver('authResult',{request,...data});
+    if(m.type==='authLock')return;
+    if(m.type==='authList')return result({items:sampleKey?[sampleKey]:[]});
+    if(m.type==='authQuick'&&m.secret!=='demo')return result({error:true,message:'仅限样稿，请输入 demo 体验。'});
+    if(m.type==='authCreate'&&m.address!=='demo@example.com')return result({error:true,message:'请用 demo@example.com 体验。'});
+    if(m.type==='authQr')return result({error:true,message:'请在桌面版中生成真实二维码。'});
+    if(m.type==='authReveal')return result({secret:'DEMO · 虚构密钥'});
+    if(m.type==='authDelete'){sampleKey=null;return result({removed:true})}
+    if(['authOpen','authCreate','authQuick'].includes(m.type)){
+      demoStored=m.type==='authOpen';
+      demoAddress=demoStored?sampleKey.address:m.address||'';
+      demoLabel=demoStored?sampleKey.label:'示例账号';demoUntil=Date.now()+60000;
+    }
+    if(m.type==='authSave'){
+      demoStored=true;demoLabel=m.label||demoLabel;
+      sampleKey={id:'sample',address:demoAddress,label:demoLabel};
+    }
+    result({label:demoLabel,address:demoAddress,code:'285316',saved:demoStored,period:30,session:'sample',
+      expires:Date.now()+30000,deadline:demoUntil});
     return;
   }
   otherMessages(m);

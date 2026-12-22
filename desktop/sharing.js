@@ -126,7 +126,10 @@ function stageFiles(list){
   picks=list;showShots=!list.length&&!!screenshots.length;fileMode=list.length?'check':'pick';openPage('share');
   $('#items').scrollTop=$('#items').scrollHeight;
 }
-function closeZoom(){if(!qrZoom.hidden){qrZoom.hidden=true;qrZoom.replaceChildren()}}
+function closeZoom(){
+  if(!qrZoom.hidden){qrZoom.hidden=true;qrZoom.replaceChildren()}
+  delete qrZoom.dataset.owner;
+}
 function shareAction(action,item){
   switch(action){
     case 'screenshot':nativeDialog=true;pausedHover();nativeSend('screenshot');break;
@@ -217,4 +220,6 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();if(!e.repeat)nativeSend('pasteFiles');
   }
 });
-new MutationObserver(()=>{if(page!=='share'||mode!=='open')closeZoom()}).observe(dock,{attributes:true,attributeFilter:['data-page','data-mode']});
+new MutationObserver(()=>{
+  if(page!==(qrZoom.dataset.owner||'share')||mode!=='open')closeZoom();
+}).observe(dock,{attributes:true,attributeFilter:['data-page','data-mode']});

@@ -74,19 +74,23 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
       ['Personal records are not rewritten by upgrade or startup',async()=>{
         assert.equal(await v.evaluate(()=>localStorage.getItem('pp.tasks.v1')),'[{"id":42,"name":"abc","at":1999999999999,"custom":123}, {"unknown":1}]');
       }],
-      ['Explicit 2FA lookup hides codes on exit',async()=>{
+      ['Quick 2FA and email codes are separate and hide on exit',async()=>{
         await open('auth');
-        await v.fill('#authEmail','abc@example.invalid');await v.click('#authLookup');
-        const msg=await last('authLookup');assert.equal(msg.address,'abc@example.invalid');
-        await send({type:'authResult',request:msg.request,items:[{label:'示例账号',code:'012345',id:'one',expires:Date.now()+25000}]});
+        await v.fill('#authSecret','JBSWY3DPEHPK3PXP');
+        await v.waitForFunction(()=>sent.some(m=>m.type==='authQuick'));
+        const msg=await last('authQuick');assert.equal(msg.address,undefined);
+        await send({type:'authResult',request:msg.request,label:'示例账号',code:'012345',session:'one',period:30,deadline:Date.now()+60000,expires:Date.now()+25000});
         assert.match(await v.textContent('#auth'),/012\s?345/);await shot('codes45');
         await v.hover('#nav [data-value=music]');
         assert.doesNotMatch(await v.textContent('#auth'),/012\s?345/);
         await v.hover('#nav [data-value=auth]');await v.waitForTimeout(230);
         await v.click('#authMail');await v.fill('#authEmail','alice@example.invalid');await v.click('#authLookup');
         const req=await last('authMail');assert.equal(req.address,'alice@example.invalid');
+        await send({type:'authResult',request:req.request,items:[{code:'012345',label:'test',expires:Date.now()+55000,stamp:Date.now()}]});
+        assert.match(await v.textContent('#authResults'),/012345/);
+        await v.click('#authLookup');const retry=await last('authMail');
         await v.fill('#authEmail','bob@example.invalid');
-        await send({type:'authResult',request:req.request,items:[{code:'123456',label:'test',expires:Date.now()+55000}]});
+        await send({type:'authResult',request:retry.request,items:[{code:'123456',label:'test',expires:Date.now()+55000}]});
         assert.doesNotMatch(await v.textContent('#auth'),/123\s?456/);
         assert.doesNotMatch(await v.evaluate(()=>JSON.stringify(localStorage)),/012345|123456/);
       }],

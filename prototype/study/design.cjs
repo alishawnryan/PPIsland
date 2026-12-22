@@ -40,7 +40,7 @@ function state(source){
   state=replace(state,"if(!reopenFold()&&!peekEdge())openPage('music',{hover:true});","if(!reopenFold()&&!peekEdge())openPage(visibleModules[0],{hover:true});");
   state=replace(state,"function openPage(name,options={}){","function openPage(name,options={}){\n  if(page==='auth'&&name!==page)lockAuth();");
   state=replace(state,"function rest(lock=true){","function rest(lock=true){\n  if(page==='auth')lockAuth();");
-  state=replace(state,"  mail:'点击邮件查看详情，也可以按邮箱筛选',","  mail:'点击邮箱地址切换账号，滚动列表查看更早的邮件',auth:'在样稿中可输入 demo@example.com 体验虚构验证码',");
+  state=replace(state,"  mail:'点击邮件查看详情，也可以按邮箱筛选',","  mail:'点击邮箱地址切换账号，滚动列表查看更早的邮件',auth:desktop?'输入密钥即可生成动态码，点数字复制':'输入 demo 体验虚构动态码',");
   state=replace(state,"  const effective=drag", "  syncPageLayout();\n  const effective=drag");
   state=replace(state,"  $('#collapse').inert=effective!=='open';","  $('#collapse').inert=$('#dockSettings').inert=effective!=='open';");
   state=replace(state,"mode=maxed?'edge':scene==='music'?'compact':'idle';","mode=restingShape(lock);\n  if(mode==='open')page=visibleModules[0];");

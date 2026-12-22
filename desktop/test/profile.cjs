@@ -44,7 +44,7 @@ const path=require('node:path'),fs=require('node:fs'),{chromium}=require('playwr
     await page.hover('#nav [data-value=todo]');await page.waitForTimeout(320);
     assert.match(await page.textContent('#tasks'),/收快递/);
     await page.hover('#nav [data-value=auth]');await page.waitForTimeout(290);
-    await page.click('#authAdd');await page.fill('#authEmail','test@example.invalid');await page.fill('#authSecret','SAMPLE-ONLY');
+    await page.fill('#authSecret','SAMPLE-ONLY');
     await snap('compactBind45');
     await page.hover('#nav [data-value=music]');await page.waitForTimeout(230);
     assert.equal(await page.inputValue('#authSecret'),'');
@@ -57,9 +57,10 @@ const path=require('node:path'),fs=require('node:fs'),{chromium}=require('playwr
     await page.click('#mailSwitcher');
     assert.equal(await page.locator('.selectAccount').count(),3);
     await page.hover('#nav [data-value=auth]');await page.waitForTimeout(225);
-    await page.fill('#authEmail','demo@example.com');await page.click('#authLookup');
-    assert.match(await page.textContent('#authResults'),/285316/);
-    await page.click('#authMail');await page.click('#authLookup');
+    assert.ok(await page.isVisible('#authSecret'));
+    await page.fill('#authSecret','demo');await page.click('#authLookup');
+    assert.match(await page.textContent('#authDigits'),/285316/);
+    await page.click('#authMail');await page.fill('#authEmail','demo@example.com');await page.click('#authLookup');
     assert.match(await page.textContent('#authResults'),/031762/);
     assert.deepEqual(errors,[]);
     console.log('Upgrade preferences, minimum size, secret clear on exit, offline mail and dynamic/email code demos passed.');
