@@ -8,12 +8,14 @@ async function run(browser,prior){
   const view=await browser.newPage({viewport:{width:568,height:500},offline:true});
   view.setDefaultTimeout(3500);
   view.on('pageerror',e=>{console.error(e);process.exitCode=1});
-  await view.addInitScript(()=>{
+  const moon=!prior&&process.argv.includes('--moon');
+  await view.addInitScript(moon=>{
+    if(moon)localStorage.setItem('pp-island.theme.v1.skin','moon');
     window.chrome=window.chrome||{};window.sent=[];
     const bus=window.chrome.webview=new EventTarget();
     bus.postMessage=m=>sent.push(m);
     window.emit=m=>bus.dispatchEvent(new MessageEvent('message',{data:m}));
-  });
+  },moon);
   const send=data=>view.evaluate(m=>emit(m),data);
   const shot=name=>view.screenshot({path:path.join(folder,name+'.png')});
   const move=async id=>{
@@ -23,6 +25,7 @@ async function run(browser,prior){
   const state=async state=>view.waitForFunction(s=>document.getElementById('dock').dataset.mode===s,state);
   try{
     await view.goto(pathToFileURL(file).href);
+    if(moon)assert.equal(await view.getAttribute('body','data-skin'),'moon');
     await send({type:'catalog',apps:Array.from({length:161},(_,i)=>({name:'应用 '+i,alias:'App'+i,id:'id'+i,icon:''}))});
     await view.waitForTimeout(470);
     await view.mouse.move(284,28);await state('open');await view.waitForTimeout(500);
@@ -52,7 +55,7 @@ async function run(browser,prior){
       const duration=k.endsWith('Duration');
       report[k+(duration?'Ms':'')]=Math.round((after[k]-before[k])*(duration?1000:1));
     }
-    console.log(prior?'0.4.0':'current',report);
+    console.log(prior?'0.4.0':moon?'moon':'classic',report);
     if(prior)return;
     assert.equal(await view.locator('.page.travelling').count(),0);
     assert.equal(await view.locator('.page.active').getAttribute('id'),'music');

@@ -1,0 +1,196 @@
+/* The two interface styles are independent of the six palette swatches. */
+#skinChoices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 8px}
+#skinChoices button{
+  display:flex;align-items:center;gap:6px;min-width:0;position:relative;isolation:isolate;
+  border-radius:15px;background:#ffffff06;box-shadow:inset 0 0 0 1px #ffffff11;
+  height:49px;padding:0 12px;font-size:13px;font-weight:550;color:#f1f3ff;white-space:nowrap;
+  transition:background .18s,box-shadow .18s,scale .18s var(--spring)
+}
+#skinChoices button:hover{background:#ffffff11;box-shadow:inset 0 0 0 1px #ffffff38}
+#skinChoices button:active{scale:.975}
+#skinChoices button[aria-pressed=true]{background:linear-gradient(110deg,#9098ff2b,#80e3ff0a);box-shadow:inset 0 0 0 1.25px #bbcaff}
+#skinChoices button[data-style-choice=moon][aria-pressed=true]{background:radial-gradient(ellipse at 10% 125%,#317fa75c,transparent 70%),linear-gradient(110deg,#39358199,#5256a731)}
+#skinChoices button i{width:34px;height:20px;border-radius:11px;position:relative;background:linear-gradient(145deg,#40414c,#111117);box-shadow:0 0 0 1px #fff2;flex:none;margin-right:3px}
+#skinChoices i:before{content:"";position:absolute;left:50%;top:45%;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:-9px 0 0 -1px #c1c1c7,9px 0 0 -1px #c1c1c7}
+#skinChoices [data-style-choice=moon] i{background:radial-gradient(at 40% 110%,#9686ff,#27396a 61%,#101632)}
+#skinChoices [data-style-choice=moon] i:before{top:22%;left:43%;width:6px;height:6px;box-shadow:0 0 7px #b9f4ff,-10px 4px 0 -1px #a7e5ff,10px 4px 0 -1px #e6d6ff}
+#skinChoices small{font-weight:400;color:#b6bbc9;font-size:10.5px}
+#skinChoices button[data-style-choice=moon] small{color:#bee6ff}
+#skinChoices svg{margin-left:auto;width:15px;height:15px;color:#d5edff;stroke-width:2.5;opacity:0}
+#skinChoices [aria-pressed=true] svg{opacity:1}
+#themePanel #themeChoices{gap:8px;margin:10px 0 8px}
+#themePanel #themeChoices button{height:61px;padding:8px 10px}
+#themePanel:has(#wallOptions:not([hidden])) #skinChoices button{height:35px}
+#themePanel:has(#wallOptions:not([hidden])) #themeChoices button{height:37px}
+#themePanel:has(#wallOptions:not([hidden])) .themeArt{opacity:.4}
+@media(max-width:480px){
+  #skinChoices button{padding:0 8px;gap:4px}
+  #skinChoices button i{display:none}
+}
+#moonPet,#arcRail,#arcHalo{display:none}
+
+/* Moon Arc. The background stays below user photos; controls are themed
+   without tinting album covers, QR pixels, attachments or pinned app icons. */
+body[data-skin=moon]{
+  --luna:var(--theme-ink);--nebula:var(--theme-glow);--lilac:var(--theme-mist);--night:var(--theme-base);
+  --veil:color-mix(in srgb,var(--luna) 10%,transparent);
+  --frost:color-mix(in srgb,var(--luna) 26%,transparent);
+  --haze:color-mix(in srgb,var(--nebula) 32%,transparent);
+  --dawn:color-mix(in srgb,var(--lilac) 22%,transparent);
+  --pearl:linear-gradient(122deg,#effcff,var(--luna) 49%,color-mix(in srgb,var(--lilac) 76%,#fff));
+}
+body[data-skin=moon][data-theme=default]{--luna:#9deaff;--nebula:#6269f6;--lilac:#c195ff;--night:#080c1d}
+body[data-skin=moon] #dock,body[data-skin=moon] #dock :is(#music,#search,#share,#todo,#home,#mail,#auth){
+  --tone:var(--luna);--iris:var(--luna);--accent:var(--luna)!important;--bleed:var(--nebula)!important;
+}
+body[data-skin=moon] #dock:not([data-mode=edge]) #island{
+  background:radial-gradient(ellipse 75% 105% at 103% 107%,var(--dawn),transparent),
+    radial-gradient(ellipse 60% 100% at -8% -30%,var(--frost),transparent),var(--night)
+}
+body[data-skin=moon] #dock #island:before{
+  background:radial-gradient(ellipse 61% 64% at 40% -21%,var(--haze),transparent);
+}
+body[data-skin=moon] #dock:not([data-mode=edge]) #island .rim{
+  box-shadow:inset 0 0 0 1px #e3efff22,inset 0 1px 0 #eefeff24;pointer-events:none;
+}
+body[data-skin=moon] #dock:not([data-mode=edge]) #island .tint{
+  opacity:.78;background:radial-gradient(ellipse 81% 115% at 8% 123%,var(--haze),transparent 82%);
+}
+body[data-skin=moon] #dock #reflectedLight{
+  background:radial-gradient(ellipse at center,#effbff45 0,var(--luna) 18%,var(--nebula) 44%,transparent 69%);
+}
+body[data-skin=moon] #dock .page.travelling:before{background:radial-gradient(ellipse 72% 80%,var(--night) 52%,transparent)}
+body[data-skin=moon] #dock #dockSettings,body[data-skin=moon] #dock #collapse{background:#eef4ff09;color:#e5efffcc;box-shadow:inset 0 0 0 1px #ffffff0b}
+body[data-skin=moon] #dock :is(#dockSettings,#collapse):hover{color:#fff;background:var(--veil)}
+body[data-skin=moon] #dock .page header h2{color:#f7fbff;letter-spacing:.6px}
+body[data-skin=moon] #dock .page header .minor{color:color-mix(in srgb,var(--luna) 62%,#fff9)}
+body[data-skin=moon] #dock .page :is(.icon,.plain,button.pillAction,.filters button,.homeTile){
+  transition:background-color .18s,color .18s,scale .23s var(--spring),box-shadow .2s,border-color .2s;
+}
+body[data-skin=moon] #dock .page :is(.icon,.plain,.filters button):hover{color:var(--luna);background-color:var(--veil)}
+body[data-skin=moon] #dock .page :is(.icon,.plain,.pillAction,.filters button,.controls button):active{scale:.92}
+body[data-skin=moon] #dock .page .pillAction,body[data-skin=moon] #dock #addTodo .add,body[data-skin=moon] #dock #music .controls #play{
+  color:var(--night);background:var(--pearl);box-shadow:0 4px 17px var(--haze),0 0 0 1px #ffffff21 inset
+}
+body[data-skin=moon] #dock #music #art{border-radius:23%;box-shadow:0 0 0 1px #ffffff30,0 7px 25px #01061d77,0 0 27px var(--haze)}
+body[data-skin=moon] #dock #music .meta strong{letter-spacing:.3px}
+body[data-skin=moon] #dock #music .byline{color:#d5dff5bb}
+body[data-skin=moon] #dock #music #line .words{color:#f1faff}
+body[data-skin=moon] #dock #music .controls button:not(#play):hover{color:var(--luna);scale:1.08}
+body[data-skin=moon] #dock #playedTrack{background:linear-gradient(96deg,var(--lilac),var(--luna) 79%,#fff);box-shadow:0 0 10px var(--frost)}
+body[data-skin=moon] #dock #flowLight{background:linear-gradient(100deg,transparent 11%,var(--luna) 42%,#fff 55%,var(--lilac) 70%,transparent 83%)}
+body[data-skin=moon] #dock #homeGrid .homeTile{
+  border-color:#f0f4ff17;background:radial-gradient(ellipse 102% 210% at -1% -64%,color-mix(in srgb,var(--tile-ink) 17%,transparent),transparent),#eff9ff04;
+  box-shadow:inset 0 1px 0 #ffffff09;border-radius:18px;
+}
+body[data-skin=moon] #dock #homeGrid .homeTile:hover{border-color:var(--frost);background-color:var(--veil)}
+body[data-skin=moon] #dock #homeGrid .homeTile strong{text-shadow:0 1px 10px #0003;font-weight:510}
+body[data-skin=moon] #dock :is(#addTodo,#taskTime,#providers button,#auth input,#share .dropzone,#search header){
+  background:linear-gradient(120deg,#ffffff0d,#ffffff04);box-shadow:inset 0 0 0 1px #d9eaff14;border-radius:14px;
+}
+body[data-skin=moon] #dock #providers button{border-radius:20px;box-shadow:none}
+body[data-skin=moon] #dock #providers button[aria-pressed=true],
+body[data-skin=moon] #dock :is(#results button,#tasks .task,#inbox .letterRow):hover,
+body[data-skin=moon] #dock #results button[aria-selected=true]{background:var(--veil);box-shadow:0 0 0 1px var(--veil) inset}
+body[data-skin=moon] #dock :is(#addTodo,#search header,#auth input):focus-within{box-shadow:0 0 0 1px var(--frost) inset,0 0 14px var(--veil)}
+body[data-skin=moon] #dock #taskTime,body[data-skin=moon] #dock #taskTime:hover{color:var(--luna);background:var(--veil)}
+body[data-skin=moon] #dock #share .dropzone{
+  background:radial-gradient(ellipse at 50% 130%,var(--haze),transparent 76%),#ffffff04;
+  border-radius:20px;border-color:var(--frost);transition:background-color .2s,border-color .2s;
+}
+body[data-skin=moon] #dock #share .dropzone:hover{border-color:var(--luna);background-color:var(--veil)}
+body[data-skin=moon] #dock #share .dropzone svg{color:var(--luna)}
+body[data-skin=moon] :is(#sizePanel,#calendarPanel){background:radial-gradient(ellipse at 10% -7%,var(--haze),transparent 54%),var(--night);--iris:var(--luna)}
+
+/* Compact. All decoration is clipped by the existing island mask. */
+body[data-skin=moon] #dock #mini{
+  background:radial-gradient(ellipse 36% 140% at 11% 119%,var(--haze),transparent),
+    radial-gradient(ellipse 46% 145% at 94% 130%,var(--dawn),transparent);
+}
+body[data-skin=moon] #dock #mini:before,body[data-skin=moon] #dock #mini:after{
+  content:"";position:absolute;pointer-events:none;z-index:-1;
+}
+body[data-skin=moon] #dock #mini:before{
+  inset:0;
+  background:radial-gradient(circle at 20% 25%,#e0faff 0 .7px,transparent 1.3px),
+    radial-gradient(circle at 5% 73%,var(--luna) .6px,transparent 1.3px),
+    radial-gradient(circle at 27% 86%,var(--luna) .4px,transparent 1.3px),
+    radial-gradient(circle at 79% 67%,#ffffff9c .7px,transparent 1.3px),
+    radial-gradient(circle at 85% 14%,var(--lilac) .8px,transparent 1.5px);
+}
+body[data-skin=moon] #dock[data-mode=compact] #mini:before{animation:stardust 4.8s ease-in-out infinite alternate}
+@keyframes stardust{from{opacity:.42;transform:translateY(1px)}to{opacity:1;transform:translateY(-2px)}}
+body[data-skin=moon] #dock #mini:after{
+  width:90%;height:56%;border-top:1px solid var(--frost);border-radius:50%;left:14%;top:92%;transform:rotate(-4deg);box-shadow:0 -3px 11px var(--veil);
+}
+body[data-skin=moon] #dock #mini[data-primary=music]{--pet:min(calc(var(--compact-h) - 1px),55px);padding-left:calc(var(--pet) + 8px)}
+body[data-skin=moon] #mini[data-primary=music] #miniArt{visibility:hidden}
+body[data-skin=moon] #mini[data-primary=music] #moonPet{
+  display:block;position:absolute;left:6px;bottom:0;width:var(--pet);height:var(--pet);pointer-events:none;
+}
+body[data-skin=moon] #dock #mini .words{color:#f3f8ff;text-shadow:0 1px 9px var(--frost)}
+body[data-skin=moon] #dock .compactPart svg{color:var(--luna)}
+body[data-skin=moon] #dock .miniBeat{color:var(--luna)}
+
+/* Tab centres follow a single quadratic arc. The non-moving buttons own
+   the entire pointer strip. Avoid a filter or layout animation on movement. */
+body[data-skin=moon] #dock #nav{
+  display:grid;grid-template-columns:repeat(var(--slots),minmax(0,1fr));touch-action:none;
+  isolation:isolate;--orb:clamp(28px,calc(var(--menu-h) * .755),39px);
+}
+body[data-skin=moon] #dock #nav:before,body[data-skin=moon] #dock #nav:after{display:none}
+body[data-skin=moon] #nav #arcRail,body[data-skin=moon] #nav #arcHalo:not([hidden]){
+  display:block;pointer-events:none;position:absolute;top:0;left:0;height:100%;overflow:visible;z-index:-1;
+}
+body[data-skin=moon] #nav #arcRail{width:100%;height:125%;top:-25%;color:var(--luna);stroke:none}
+body[data-skin=moon] #nav #arcHalo{width:calc(100% / var(--slots));background:radial-gradient(ellipse closest-side,var(--frost),transparent)}
+body[data-skin=moon] #arcHalo:before,body[data-skin=moon] #arcHalo:after{
+  content:"";position:absolute;top:50%;left:50%;translate:-50% -50%;border-radius:40px;
+}
+body[data-skin=moon] #arcHalo:before{
+  height:var(--orb);width:var(--orb);max-width:100%;
+  background:linear-gradient(130deg,var(--frost),var(--haze) 54%,var(--dawn)),var(--night);
+  box-shadow:inset 0 0 0 1px #e4f7ff3d,0 0 13px var(--haze),inset 0 1px 0 #ffffff40;
+  transition:width .28s var(--spring)
+}
+body[data-skin=moon] #arcHalo:after{
+  height:2px;width:15px;background:#eaffff;box-shadow:0 0 7px var(--luna);top:calc(50% - var(--orb) / 2 + 1px)
+}
+body[data-skin=moon] #dock #nav button{
+  --y:calc(var(--bend) * var(--menu-h));--shift:0px;--lift:0px;--mag:1;
+  padding:0;min-width:0;width:100%;color:#c0cbe2;transition:color .17s;cursor:pointer;
+}
+body[data-skin=moon] #dock #nav button[aria-current=true]{--mag:1.17;color:#fff}
+body[data-skin=moon] #dock #nav button:has(+button[aria-current=true]){--shift:-2px}
+body[data-skin=moon] #dock #nav button[aria-current=true]+button{--shift:2px}
+body[data-skin=moon] #dock #nav button svg,
+body[data-skin=moon] #dock.narrow #nav[data-labels] button svg,
+body[data-skin=moon] #dock.narrow #nav[data-labels] button:hover svg{
+  animation:none;
+  width:18px;height:18px;stroke-width:1.85;transform:none;opacity:1;
+  translate:var(--shift) calc(var(--y) + var(--lift));scale:var(--mag);
+  transition:translate .21s var(--spring),scale .22s var(--spring),color .19s,opacity .13s;
+}
+body[data-skin=moon] #dock #nav button b,body[data-skin=moon] #dock #nav[data-labels] button b{
+  translate:var(--shift) var(--y);transform:none;transition:translate .21s var(--spring);
+}
+body[data-skin=moon] #dock #nav button span,body[data-skin=moon] #dock #nav[data-labels] button span,
+body[data-skin=moon] #dock.narrow #nav[data-labels] button:hover span{
+  position:absolute;left:50%;translate:0 var(--y);transform:translate(7px,3px);opacity:0;filter:none;
+  font-size:11.5px;color:transparent;letter-spacing:.2px;transition:opacity .24s,color .28s,transform .25s var(--spring);
+}
+body[data-skin=moon] #dock:is(:not(.narrow),.narrow:has(.fewTabs)) #nav[data-labels] #arcHalo:before{width:min(100%,65px)}
+body[data-skin=moon] #dock:is(:not(.narrow),.narrow:has(.fewTabs)) #nav[data-labels] button[aria-current=true]{--shift:-14px;--mag:1.08}
+body[data-skin=moon] #dock:is(:not(.narrow),.narrow:has(.fewTabs)) #nav[data-labels] button[aria-current=true] span{
+  transform:translate(0,0);color:#fff;opacity:1;transition-duration:.14s,.14s,.21s
+}
+body[data-skin=moon] #dock.narrow #nav[data-labels]:not(.fewTabs) button[aria-current=true]{--mag:1.23}
+body[data-skin=moon] #dock #nav button:active svg{scale:.96}
+body[data-skin=moon] #nav #arcRail{mask-image:linear-gradient(to right,transparent,#000 10% 90%,transparent)}
+body[data-skin=moon] #dock #search header{margin-right:60px;padding:0 9px;min-height:31px}
+body[data-skin=moon] #dock #search header input{min-width:0}
+body[data-skin=moon] #dock #authMain :is(#authLookup,#authConfirm,#authSave){background:var(--pearl);color:var(--night)}
+body[data-skin=moon] #dock #auth .authModes button[aria-pressed=true]{background:var(--veil);color:var(--luna)}
+body[data-skin=moon] #dock #auth #authAdd{color:var(--luna)}
+body[data-skin=moon] #dock #music .controls #play:hover{scale:1.075;box-shadow:0 0 20px var(--frost)}
+body[data-skin=moon] #dock #music .controls #play:active{scale:.94}

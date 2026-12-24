@@ -57,14 +57,19 @@ function samplePanel(el){
   const track=panelEffects.get(el);
   return track?pose(track):null;
 }
+// Same parabola for the tab artwork, the travelling highlight and the page origin.
+function moonBend(slot,count){
+  return count<2||slot<0?-.042:-.221+.235*(2*slot/(count-1)-1)**2;
+}
 function glide(el,opening,side,prior,pace){
   const was=panelEffects.get(el),from=prior?.size??(opening ? .048:1);
   if(was)releasePanel(was);
   if(!opening&&from<.012)return;
   const w=geometry.w||area.offsetWidth,h=geometry.h||nav.offsetTop;
-  const inset=geometry.g??nav.offsetLeft,half=(geometry.menu||nav.offsetHeight)/2-1;
+  const inset=geometry.g??nav.offsetLeft,orbit=body.dataset.skin==='moon';
   const slot=visibleModules.indexOf(el.id);
-  const x=slot<0?0:inset+(w-2*inset)*(slot+.5)/visibleModules.length-w/2-(nav.hasAttribute('data-labels')&&!dock.classList.contains('narrow')?15:0);
+  const half=(geometry.menu||nav.offsetHeight)*(.5+(orbit?moonBend(slot,visibleModules.length):0))-1;
+  const x=slot<0?0:inset+(w-2*inset)*(slot+.5)/visibleModules.length-w/2-(!orbit&&nav.hasAttribute('data-labels')&&!dock.classList.contains('narrow')?15:0);
   // Reverse without resetting position or velocity. Stronger acceleration
   // pulls a retreating page back into view during the first few refreshes.
   const v=prior?.speed??(opening ? .020:-.005);
@@ -78,13 +83,14 @@ function glide(el,opening,side,prior,pace){
     const u=Math.max(0,1-t/95),carry=u*u*(3-2*u);
     p.arc=side+((prior?.arc??side)-side)*carry;
     p.origin=x+((prior?.origin??x)-x)*carry;
-    p.sx=s*(1-.44*k*k);
+    p.sx=s*(1-(orbit ? .73 : .44)*k*k);
+    p.sy=orbit?s*(1+.5*k*k):s;
     const limit=Math.max(0,1-p.sx)*(w/2-6);
-    p.tx=clamp(p.origin*(1-p.sx)+p.arc*w*.21*s*k,-limit,limit);
-    p.ty=k*(h/2+half*k**5);
+    p.tx=clamp(p.origin*(1-p.sx)+p.arc*w*(orbit ? .11 : .21)*s*k,-limit,limit);
+    p.ty=k*(h/2+half*k**(orbit?3:5));
     // The previous frame may have landed between two non-linear path samples.
-    if(!offset&&prior){p.tx=prior.tx;p.ty=prior.ty;p.sx=prior.sx}
-    frames.push({offset,transform:'translate3d('+p.tx.toFixed(2)+'px,'+p.ty.toFixed(2)+'px,0) scale('+p.sx.toFixed(4)+','+s.toFixed(4)+')',
+    if(!offset&&prior){p.tx=prior.tx;p.ty=prior.ty;p.sx=prior.sx;p.sy=prior.sy}
+    frames.push({offset,transform:'translate3d('+p.tx.toFixed(2)+'px,'+p.ty.toFixed(2)+'px,0) scale('+p.sx.toFixed(4)+','+p.sy.toFixed(4)+')',
       opacity:clamp(s*2.1,0,1)});
   }
   el.classList.add('travelling');
@@ -161,7 +167,7 @@ function foldingBounds(){
 }
 function morphShell(opening){
   const last=shellTrack,prior=last?pose(last):null;
-  const withCover=page==='music'&&visibleModules[0]==='music'&&!panelEffects.size&&(!shellTrack||!!flight);
+  const withCover=body.dataset.skin!=='moon'&&page==='music'&&visibleModules[0]==='music'&&!panelEffects.size&&(!shellTrack||!!flight);
   stopShell(!!last,withCover&&!!flight);
   const tr=shellTrack=spring(prior?.size??(opening?0:1),opening?1:0,
     prior?.speed??(opening ? .013:-.003),opening ? .035:.028,opening ? .019:.017,opening?204:205);

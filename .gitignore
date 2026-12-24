@@ -55,3 +55,4 @@ __pycache__/
 *.exe
 *.pdb
 /*.html
+/.codex-attachments/

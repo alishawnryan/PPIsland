@@ -11,7 +11,7 @@ const replace=(source,from,to)=>{
 function state(source){
   let state=replace(source,/\/\/ Use each menu slot[\s\S]*?const pausedHover=/,src('motion.js')+'\n'+src('fullscreen.js')+'\nconst pausedHover=');
   state=replace(state,/    for\(const effect of panelEffects\.values\(\)\)effect\.cancel\(\);\s+panelEffects\.clear\(\);/,"    if(effective!=='compact'||reduce.matches||drag||lastShell!=='open'&&!shellTrack)finishPanelMotion();");
-  state=replace(state,"dock.style.setProperty('--slot',slot)","nav.style.setProperty('--slot',slot)");
+  state=replace(state,"dock.style.setProperty('--slot',slot)","nav.style.setProperty('--slot',slot);syncMoonWheel(slot)");
   // Keep the visible music subview intact while it travels back to the note.
   state=replace(state,'  dock.dataset.detail=detail;',"  if(page==='music')dock.dataset.detail=detail;");
   state=replace(state,/  \$\('#line'\)\.hidden=[\s\S]*?if\(detail==='sources'\)renderSources\(\);/,

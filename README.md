@@ -1,16 +1,47 @@
-# PP 灵动岛
+# PP 灵动岛 · PP Island for Windows 11
 
-一款运行在 Windows 11 x64 桌面顶部的轻量悬浮工具。鼠标触碰小岛即可展开，沿菜单滑动切换板块，移开后恢复你选择的默认样式。
+**PP 灵动岛（PPIsland，也叫 PP 岛）** 是 Windows 11 x64 的桌面灵动岛。把鼠标移到屏幕顶部，就能控制网易云音乐、看同步歌词、查邮件、启动程序和管理待办。按 **Alt + S** 截图并标注，或拖入文件，让手机扫码下载。
 
-[下载最新版 Windows 安装包](https://github.com/alishawnryan/PPIsland/releases/latest/download/PPIsland-Setup-x64.exe) · [版本记录与校验值](https://github.com/alishawnryan/PPIsland/releases) · [互传服务部署指南](server/README.md)
+Windows 11 Dynamic Island with a desktop pet, synced lyrics, an app launcher, email notifications, reminders, screenshot annotation, QR file transfer and an offline TOTP authenticator.
 
-## 更新记录
+[下载 Windows x64 安装包](https://github.com/alishawnryan/PPIsland/releases/latest/download/PPIsland-Setup-x64.exe) · [最新版本与校验值](https://github.com/alishawnryan/PPIsland/releases/latest) · [七个板块](#使用) · [迭代记录](#迭代记录) · [自建互传服务](server/README.md)
 
-[最新版本和本次改动](https://github.com/alishawnryan/PPIsland/releases/latest) · [查看所有版本的功能、修复和安装包](https://github.com/alishawnryan/PPIsland/releases) · [按版本浏览更新说明](docs/releases)
+![PP 灵动岛月弧主题交互样稿，极简音乐模式的桌宠小猫与展开后的弧形菜单](docs/moon-arc.png)
 
-每个正式版本都会将更新说明同步到 GitHub Releases 和灵动岛的「设置 → 更新」页面。
+## 体验月弧
 
-![PP 灵动岛的音乐面板与外观设置](docs/preview.png)
+- **打开新版** · 在右上角齿轮的「设置 → 主题」里点「月弧」。首次安装和从老版本升级都默认使用「经典」。切回时保留配色、自定义背景和尺寸预设。
+- **沿弧线切换** · 鼠标悬停或按住左键沿底部轮盘滑动。原页面收回对应图标，新页面从选中位置展开。移开后菜单文字淡出，窄版优先保留图标。
+- **让小猫出现** · 把「设置 → 外观」设为「极简」，在「设置 → 板块 → 板块菜单」把音乐移到第一个开启的位置。收起后小猫随机探头、眨眼、摇尾巴和转圈。动画关闭时显示静态小猫。其他板块排第一时，极简区域仍显示对应摘要。
+- **多显示器** · 可以固定到指定屏幕，也可以跟随鼠标换屏。全屏时收为顶部细横线，并可为全屏游戏启用隐藏。
+
+## 使用
+
+| 板块 | 可以做什么 |
+| --- | --- |
+| 主页 | 查看时间、日期、当地天气和下一条事项提醒，拖动排列小组件。 |
+| 音乐 | 显示网易云音乐当前曲目、桌面歌词和进度，支持播放、暂停、切歌、拖动进度和打开客户端。桌面控制以网易云音乐为主。 |
+| 邮箱 | 连接 Gmail、QQ 邮箱、Outlook，切换账号、按文件夹查看、阅读正文和接收新邮件提醒。 |
+| 搜索 | 用 Alt + 空格唤起程序启动器，可固定常用程序，设置自定义快捷键，按 Esc 收起。 |
+| 待办 | 添加事项、选择日期和时间，在程序运行时接收提醒。 |
+| 互传 | 截图、贴图、拖出图片，或在同一局域网通过二维码收发文件和文字。跨网络互传可部署自有服务器。 |
+| 2FA | 粘贴密钥离线生成 TOTP 动态验证码，扫码导入验证器，管理本机密钥，或查询已连接邮箱的验证邮件。 |
+
+## 迭代记录
+
+| 版本 | 主要变化 |
+| --- | --- |
+| [0.6.0](docs/releases/v0.6.0.md) | 新增月弧主题、曲线轮盘、七个板块的交互改版和 Blender 桌宠小猫。 |
+| [0.5.4](docs/releases/v0.5.4.md) | 2FA 支持离线生成、扫码导入、保存与管理密钥。 |
+| [0.5.3](docs/releases/v0.5.3.md) | 首次询问开机自启，可在通用设置里更改。 |
+| [0.5.2](docs/releases/v0.5.2.md) | 修复收起后透明区域挡住桌面右键菜单的问题。 |
+| [0.5.1](docs/releases/v0.5.1.md) | 收缩与展开遵循同一板块顺序，可分别定制主页布局。 |
+| [0.5.0](docs/releases/v0.5.0.md) | 加入主页、板块排序、自定义背景、游戏隐藏和截图编辑。 |
+| [0.4.9](docs/releases/v0.4.9.md) | 加入框选截图、剪贴板、预览和图片拖出。 |
+| [0.4.8](docs/releases/v0.4.8.md) | 增加三种默认展示、尺寸预设和右上角设置入口，改进全屏检测。 |
+| [0.4.7](docs/releases/v0.4.7.md) · [0.4.6](docs/releases/v0.4.6.md) | 接入 GitHub 应用内更新，修复安装包来源标记问题。 |
+
+[浏览全部发布记录和安装包](https://github.com/alishawnryan/PPIsland/releases) · [按版本查看更新说明](docs/releases) · [查看经典界面](docs/preview.png)
 
 ## 安装与更新
 
@@ -25,17 +56,7 @@
 
 在「设置 → 通用 → 开机自启」中随时打开或关闭，无需再点击「应用」。开启时会在当前账户的 Windows 启动文件夹中创建快捷方式。更换安装目录时会同步更新路径，关闭或卸载只移除本程序创建的启动快捷方式。如果已在 Windows 的「设置 → 应用 → 启动」中禁用，请同时检查系统开关。
 
-## 使用
-
-| 板块 | 可以做什么 |
-| --- | --- |
-| 主页 | 查看时间、日期、当地天气和下一条事项提醒，支持拖动排列区块。 |
-| 音乐 | 显示网易云音乐当前曲目、歌词和进度，支持播放、暂停、切歌、拖动进度和打开客户端。桌面控制以网易云音乐为主。 |
-| 邮箱 | 连接 Gmail、QQ、Outlook，切换账号、按文件夹查看、阅读正文和接收新邮件提醒。 |
-| 搜索 | 用 Alt + 空格唤起程序搜索，可固定常用程序，设置自定义快捷键，按 Esc 收起。 |
-| 待办 | 添加事项、选择日期和时间，在程序运行时接收提醒。 |
-| 互传 | 拖入文件或文字，在同一局域网扫码收发。跨网络互传可部署自有服务器。 |
-| 2FA | 粘贴密钥离线生成动态码，扫码导入验证器，管理本机密钥，或查询已连接邮箱的验证邮件。 |
+## 功能详解
 
 ### 主页、板块和图片背景
 
@@ -81,7 +102,7 @@ Gmail 使用应用专用密码，QQ 邮箱使用 IMAP 授权码。Outlook 使用
 - **新建密钥**　输入邮箱作为账号标识，点「生成密钥」。每次在本机随机生成独立的 160 位密钥。仅适用于支持录入自定义密钥的服务。仅输入邮箱不会开通该邮箱或第三方网站的两步验证。为现有账号开启验证，请先到该平台的安全设置中获取密钥，再用「快速生成」。
 - **已保存**　点击「保存」为密钥命名，之后按名称或邮箱搜索。旧版记录可直接打开。点「查看密钥」后可以点击复制。删除前请先备份恢复方式，删除本机记录不会关闭网站的两步验证。
 - 动态码使用 Otp.NET 和 [RFC 6238](https://www.rfc-editor.org/rfc/rfc6238.html)。生成和二维码绘制均在本机完成，只有主动保存时才使用 [Windows 当前用户数据保护](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.dataprotectionscope?view=netframework-4.8.1) 加密写入。密钥明文显示最多 15 秒，二维码最多 20 秒。离开板块、收起、窗口失焦或本次查看满 60 秒时清除临时内容。复制后的内容由系统剪贴板管理。离线样稿只用 `demo` 体验，请勿输入真实密钥。
-- 右键打开「设置 → 板块」，可隐藏或恢复音乐、邮箱、搜索、待办、互传、2FA 的菜单入口。最少保留一项，触碰时打开第一个可见板块。隐藏不会删除数据或注销账号，后台提醒和快捷键仍可使用。
+- 右键打开「设置 → 板块」，可隐藏或恢复主页、音乐、邮箱、搜索、待办、互传、2FA 的菜单入口。最少保留一项，触碰时打开第一个可见板块。隐藏不会删除数据或注销账号，后台提醒和快捷键仍可使用。
 - **PP灵动岛-UI精修样稿.html** 使用示例邮箱。输入 `demo@example.com` 可分别查看两种演示码。
 
 ### 数据与隐私
@@ -100,5 +121,14 @@ node --test --test-reporter=spec music/test/*.test.cjs desktop/test/*.test.cjs s
 ```
 
 安装包生成于项目根目录。桌面程序位于 `desktop/out`。执行 `node prototype/build.cjs` 与 `node prototype/study/build.cjs` 可生成两个离线样稿。样稿会使用本机 Windows 壁纸，样稿文件不随源代码分发。
+
+### 重新生成小猫动画
+
+普通构建直接使用 [打包好的透明图集](artwork/mooncat.webp)。只有重做动画时才需要 Blender 4.5 LTS 和安装了 Pillow 的 Python。以下命令生成可编辑的 Mooncat.blend、120 帧透明图像及预览，并更新图集。
+
+```powershell
+blender -b -t 8 --factory-startup --python-exit-code 1 -P artwork/mooncat.py -- desktop/obj/moon
+python artwork/pack_cat.py desktop/obj/moon
+```
 
 [维护者发布流程](docs/publishing.md) · [第三方组件说明](docs/dependencies.md)

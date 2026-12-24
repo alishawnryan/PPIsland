@@ -24,7 +24,7 @@ $('#localOptions p').textContent='在同一个局域网内扫码收发。预览�
 $('#pickStage .dropzone small').textContent='也可以粘贴图片或文字';
 $('#files').addEventListener('change',()=>nativeDialog=false);
 $('#files').addEventListener('cancel',()=>nativeDialog=false);
-$('#share [data-do="make"]').insertAdjacentHTML('afterend','<button class="plain try" data-do="demoFile">'+icon('file')+'示例文件</button>');
+$('#pickStage [data-do="make"]').insertAdjacentHTML('afterend','<button class="plain try" data-do="demoFile">'+icon('file')+'示例文件</button>');
 const bottomActions=document.createElement('div');bottomActions.className='shareBar';
 bottomActions.append($('#pickStage [data-do=make]'),$('#pickStage .try'));$('#pickStage').append(bottomActions);
 const launchArt=[
