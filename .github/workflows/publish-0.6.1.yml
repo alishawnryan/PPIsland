@@ -1,0 +1,42 @@
+name: Publish signed PP Island 0.6.1
+on:
+  push:
+    branches: ['release/v0.6.1']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'alishawnryan/PPIsland'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify and publish v0.6.1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: alishawnryan/PPIsland
+        shell: bash
+        run: |
+          set -euo pipefail
+          target=47d8501e782d9c744d2e160ad781d9cb948bc77d
+          tag=v0.6.1
+          test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')" = "$target"
+          test "$(gh release view --repo "$GH_REPO" --json tagName --jq '.tagName')" = v0.6.0
+          # Read the sealed local build by object ID. Never run the uploaded executable.
+          fetch() {
+            gh api "repos/$GH_REPO/git/blobs/$2" --jq '.content' | base64 --decode > "$1"
+            printf '%s  %s\n' "$3" "$1" | sha256sum --check -
+          }
+          fetch notes.md 7d18726016611a2d4160dd9527e02a76b2eb8919 4a675b053c08e7d883948b739b405c8a29ef70edc1f675fb14d390fe9bfaecfb
+          fetch PPIsland-Setup-x64.exe a90f9f8d0e2746643c2a7560630ff12625bfbd76 2b95f99968dd345e8638e6966e428f3cb79495f2470e89848f894d8ede9fe84e
+          fetch PPIsland-update.json 1ac291ec6fd4f8118891abc9297e2ffde6a4808a 051a9029ac3d5556fe3942042a597648fa0b9cdfbe14c08d067056f3ce7dee33
+          fetch SHA256SUMS.txt d20f58c1f3d67f77bb0fa01ddc785c836d581d33 c675c4cb30fa3b1e0571106cb40c5d8b692b614a110aa05f20b1881070cb7ffa
+          gh release create "$tag" PPIsland-Setup-x64.exe PPIsland-update.json SHA256SUMS.txt \
+            --repo "$GH_REPO" --target "$target" --draft --title "PP 灵动岛 0.6.1" --notes-file notes.md
+          gh release view "$tag" --repo "$GH_REPO" --json assets > uploaded.json
+          for file in PPIsland-Setup-x64.exe PPIsland-update.json SHA256SUMS.txt; do
+            digest=$(sha256sum "$file" | cut -d' ' -f1)
+            jq -e --arg file "$file" --arg digest "sha256:$digest" \
+              '.assets | any(.name == $file and .digest == $digest)' uploaded.json
+          done
+          gh release edit "$tag" --repo "$GH_REPO" --target "$target" --draft=false --latest
+          gh release view "$tag" --repo "$GH_REPO" --json url,tagName,isDraft
