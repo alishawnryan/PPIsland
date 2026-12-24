@@ -1,0 +1,105 @@
+/* A clock is still one sortable home button. Grow it sideways when the
+   layout permits, otherwise break the same cities into two compact rows. */
+#home [hidden]{display:none!important}
+#homeGrid .homeTile[data-widget=clockTile]:not(.lifting){cursor:pointer}
+.manageZones{
+  position:absolute;top:6px;right:7px;border-radius:50%;width:21px;height:21px;display:grid;place-items:center;
+  background:#ffffff0b;color:var(--tile-ink);transition:background-color .16s,scale .2s var(--spring)
+}
+.manageZones svg{width:14px;height:14px}
+.homeTile:hover .manageZones{background:color-mix(in srgb,var(--tile-ink) 18%,transparent);scale:1.09}
+#homeGrid.wideClock[data-count="4"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+#homeGrid.wideClock[data-count="3"]>.homeTile:first-child{grid-row:auto;display:grid;padding:4px 12px;gap:3px 6px;justify-content:initial;align-items:initial}
+#homeGrid.wideClock .withZones{grid-column:1/-1}
+#dock #homeGrid .homeTile.withZones{
+  display:block;padding:0;container-type:size;overflow:hidden;text-align:center;isolation:isolate
+}
+#homeGrid .clockStrip{
+  display:grid;width:100%;height:100%;align-content:center;grid-template-columns:repeat(var(--places),minmax(0,1fr));
+  padding:0 29px 0 6px;font-variant-numeric:tabular-nums;line-height:1.08
+}
+#homeGrid .withZones .manageZones{top:50%;translate:0 -50%;right:7px}
+.clockStrip .cityNow{
+  position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  gap:5px;min-width:0;min-height:0;white-space:nowrap;isolation:isolate
+}
+.clockStrip .cityNow+.cityNow:before{content:"";position:absolute;top:8%;bottom:8%;left:0;width:1px;background:#ffffff14}
+.cityNow b{display:block;max-width:calc(100% - 5px);font-weight:450;font-size:clamp(11px,2.6cqw,13px);color:#ffffffba;text-overflow:ellipsis;overflow:hidden}
+.cityNow b svg{display:inline-block;width:13px;height:13px;margin-right:4px;vertical-align:-2px}
+.cityNow time{color:#f7f5ff;font-size:clamp(15px,min(4.2cqw,29cqh),29px);letter-spacing:-.35px;font-weight:550}
+.cityNow.mainClock :is(time,b){color:var(--tile-ink)}
+.cityNow sup{position:absolute;top:calc(100% + 2px);left:0;width:100%;font-size:9px;line-height:1;font-weight:450;letter-spacing:0;color:var(--tile-ink)}
+@container (min-width:311px) and (min-height:52px){
+  .clockStrip:has(sup){translate:0 -5px}
+}
+@container (max-width:310px) or (max-height:51px){
+  .cityNow sup{position:static;font-size:0}
+  .cityNow sup:after{content:"";display:block;width:4px;height:4px;background:var(--tile-ink);border-radius:50%;position:absolute;top:calc(100% + 2px);left:calc(50% - 2px)}
+}
+@container (max-width:379px) or (max-height:61px){
+  .cityNow b svg{display:none}
+  #homeGrid .clockStrip{padding:0 20px 0 3px}
+  #homeGrid .withZones .manageZones{width:17px;height:17px;right:3px}
+}
+@container (max-width:310px){
+  #homeGrid .clockStrip{padding:0 19px 0 2px;grid-template-columns:repeat(min(3,var(--places)),minmax(0,1fr));row-gap:6px}
+  .cityNow b{font-size:11px}
+  .cityNow time{font-size:clamp(14px,8cqw,20px)}
+  .cityNow:nth-child(4):before{display:none}
+}
+@container (max-width:310px) and (max-height:100px){
+  #homeGrid .clockStrip:has(:nth-child(4)){row-gap:3px}
+  .clockStrip:has(:nth-child(4)) .cityNow{gap:1px}
+  .clockStrip:has(:nth-child(4)) .cityNow b{font-size:clamp(9px,16cqh,11px)}
+  .clockStrip:has(:nth-child(4)) .cityNow time{font-size:clamp(12px,20cqh,16px);letter-spacing:0}
+  .clockStrip:has(:nth-child(4)) .cityNow sup:after{top:0;left:auto;right:1px;width:3px;height:3px}
+}
+#homeGrid.wideClock[data-count="4"] .homeTile:not(.withZones){min-width:0;padding:4px 10px;grid-template-columns:minmax(0,1fr) auto;gap:3px}
+#homeGrid.wideClock[data-count="4"] .homeTile:not(.withZones) small{max-width:45px}
+#homeGrid.wideClock[data-count="4"] .homeTile[data-widget=dateTile] strong{font-size:clamp(16px,calc(var(--tall)*.068),22px)}
+#homeGrid.wideClock[data-count="4"] .homeTile[data-widget=weatherTile] strong{font-size:clamp(15px,calc(var(--tall)*.067),22px)}
+#homeGrid.wideClock[data-count="4"] .homeTile[data-widget=weatherTile]:not(.hasWeather) small,
+#homeGrid.wideClock[data-count="4"] .homeTile[data-widget=agendaTile] small,
+#dock.narrow #homeGrid.wideClock[data-count="4"] .homeTile small{display:none}
+#dock.narrow #homeGrid.wideClock[data-count="4"] .homeTile:not(.withZones){padding:4px 7px}
+#dock.narrow #homeGrid.wideClock[data-count="4"] .homeTile[data-widget=dateTile] strong{font-size:14px}
+
+/* Two columns in the picker, one on narrow islands. */
+#worldClock{display:flex;flex-direction:column;min-height:0;flex:1;margin-bottom:7px;--zone-glass:color-mix(in srgb,var(--tone) 12%,transparent)}
+#dock #worldClock header{margin-bottom:7px;gap:8px;flex:none}
+#worldClock header h2{white-space:nowrap}
+#zoneCount{font-variant-numeric:tabular-nums;white-space:nowrap}
+#zoneNote{color:var(--tone);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dock #worldClock #zoneDone{color:var(--tone);font-weight:550;margin-left:auto;padding:0 10px;height:26px;flex:none;border-radius:14px;background:var(--zone-glass)}
+#worldClock .zoneBar{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.zoneBar label{flex:1;min-width:0;display:flex;align-items:center;gap:7px;height:31px;padding:0 10px;background:#ffffff09;border-radius:12px;border:1px solid #ffffff12}
+.zoneBar label:focus-within{border-color:color-mix(in srgb,var(--tone) 46%,transparent)}
+.zoneBar svg{color:var(--tone);width:15px;height:15px;flex:none}
+#zoneQuery{height:28px;min-width:0;flex:1;color:#fff;border:none;outline:none;background:none;padding:0;font-size:12px}
+#zoneQuery::placeholder{color:#ffffff85}
+#baseZone{max-width:30%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tone);font-size:12px;font-variant-numeric:tabular-nums}
+#zoneList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;flex:1;min-height:0;overflow-y:auto;gap:4px 6px;overscroll-behavior:contain}
+#zoneList p{font-size:12px;text-align:center;color:#ffffffac;grid-column:1/-1;margin:16px auto}
+#zoneList .zoneChoice{position:relative;display:flex;min-width:0;justify-content:start;align-items:center;padding:0 9px;height:34px;gap:6px;white-space:nowrap;
+  border-radius:12px;text-align:left;background:#ffffff05;transition:background-color .15s,scale .17s var(--spring)}
+#zoneList .zoneChoice[aria-pressed=true]{color:var(--tone);background:var(--zone-glass)}
+#zoneList .zoneChoice:hover:not(:disabled){background:color-mix(in srgb,var(--tone) 19%,transparent)}
+#zoneList .zoneChoice:active:not(:disabled){scale:.98}
+#zoneList .zoneChoice:disabled{opacity:.46}
+.zoneChoice b,.zoneChoice small{min-width:0;text-overflow:ellipsis;overflow:hidden}
+.zoneChoice b{font-size:13px;font-weight:500;flex:0 1 auto}
+.zoneChoice small{font-size:10.5px;color:#fff8;flex:1}
+.zoneChoice time{font-size:15px;font-weight:550;letter-spacing:.1px;font-variant-numeric:tabular-nums}
+.zoneChoice em{font-size:10px;color:var(--tone);font-style:normal}
+.zoneChoice i{width:18px;height:18px;flex:none;color:var(--tone);display:grid;place-items:center;border-radius:10px;background:#ffffff0b}
+.zoneChoice i svg{width:13px;height:13px;stroke-width:2.1}
+.zoneChoice[aria-pressed=true] i{color:#110e1c;background:var(--tone)}
+.zoneChoice[aria-pressed=true]:hover i svg{display:none}
+.zoneChoice[aria-pressed=true]:hover i:after{content:"";width:9px;height:1.5px;background:currentColor}
+#dock.narrow #zoneList{grid-template-columns:minmax(0,1fr)}
+#dock.narrow #zoneList .zoneChoice{height:32px}
+#dock.narrow #worldClock header{gap:5px}
+#dock.narrow #worldClock #zoneDone{padding:0 6px}
+#dock.narrow #zoneNote{font-size:10px}
+#dock.narrow #worldClock header h2{font-size:15px}
+#dock.narrow .zoneBar label{gap:4px;padding:0 6px}

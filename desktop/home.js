@@ -56,9 +56,9 @@ bridge.addEventListener('message',e=>{
   renderHome(true);
 });
 let dateFormat,formatZone;
-function localParts(){
-  const now=new Date();
-  const options={hour:'2-digit',minute:'2-digit',hourCycle:'h23',month:'long',day:'numeric',weekday:'long'};
+const worldClock=createWorldClock();
+function localParts(now){
+  const options={hour:'2-digit',minute:'2-digit',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',weekday:'long'};
   if(forecast?.zone)options.timeZone=forecast.zone;
   if(!dateFormat||formatZone!==options.timeZone){
     formatZone=options.timeZone;
@@ -67,7 +67,7 @@ function localParts(){
   }
   const parts=dateFormat.formatToParts(now);
   const fields=Object.fromEntries(parts.map(x=>[x.type,x.value]));
-  return {time:fields.hour+':'+fields.minute,day:fields.month+'月'+fields.day+'日',week:fields.weekday};
+  return {ordinal:WorldTime.ordinal(fields),time:fields.hour+':'+fields.minute,day:fields.month+'月'+fields.day+'日',week:fields.weekday};
 }
 let homeLast='',homeValues,homeMinute=-1;
 function homeActive(){return mode==='open'&&page==='home'||mode==='compact'&&visibleModules[0]==='home'}
@@ -75,10 +75,11 @@ function renderHome(force=false){
   if(!force&&!homeActive())return;
   const {enabled}=layoutData.home;
   if(!force&&layoutData[mode==='compact'?'summary':'home'].enabled.includes('weatherTile')&&visibleModules.includes('home'))requestWeather(place,false);
-  const minute=Math.floor(Date.now()/60000);
+  const instant=new Date();
+  const minute=Math.floor(instant.getTime()/60000);
   if(!force&&homeMinute===minute)return;
   homeMinute=minute;
-  const {time,day,week}=localParts();
+  const base=localParts(instant),{time,day,week}=base;
   let next,count=0;
   for(const task of tasks)if(!task.done){count++;if(!next||task.at<next.at)next=task}
   const old=forecast&&Date.now()-forecast.stamp>1800000;
@@ -91,18 +92,23 @@ function renderHome(force=false){
   };
   homeValues=data;
   if(force&&typeof refreshSummary==='function')refreshSummary();
-  const key=JSON.stringify([enabled,data]);
-  if(key===homeLast||homeGrid.classList.contains('sorting'))return;
+  if(homeGrid.classList.contains('sorting')){homeMinute=-1;return}
+  const clocks=worldClock.render(instant,base,enabled);
+  const key=JSON.stringify([enabled,data,clocks]);
+  if(key===homeLast)return;
   homeLast=key;homeGrid.dataset.count=enabled.length;
   homeGrid.innerHTML=enabled.map(id=>{
+    if(id==='clockTile'&&clocks)return clocks;
     const [label,value,detail]=data[id];
-    return '<button class="homeTile" data-widget="'+id+'" title="'+escapeHtml(value+' · '+detail)+'">'+
-      '<span>'+icon(id)+escapeHtml(label)+'</span><strong>'+escapeHtml(value)+'</strong><small>'+escapeHtml(detail)+'</small></button>';
+    const add=id==='clockTile'?'<i class="manageZones" aria-label="添加时区">'+icon('plus')+'</i>':'';
+    return '<button class="homeTile'+(id==='weatherTile'&&forecast?' hasWeather':'')+'" data-widget="'+id+'" title="'+escapeHtml(id==='clockTile'?'点击添加时区，最多 5 个城市':value+' · '+detail)+'">'+
+      '<span>'+icon(id)+escapeHtml(label)+'</span><strong>'+escapeHtml(value)+'</strong><small>'+escapeHtml(detail)+'</small>'+add+'</button>';
   }).join('');
 }
 sortable(homeGrid,'widget',()=>'home');
 homeGrid.onclick=e=>{
   const id=e.target.closest('[data-widget]')?.dataset.widget;
+  if(id==='clockTile'){worldClock.open();return}
   if(id==='agendaTile'){if(!sizePanel.hidden)closeSizes();openPage('todo');return}
   if(id==='weatherTile'&&place&&weatherError){requestWeather(place,true);return}
   if(id)homeSettings();

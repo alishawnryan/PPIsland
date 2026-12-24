@@ -2,7 +2,7 @@
 
 **PP 灵动岛（PPIsland，也叫 PP 岛）** 是 Windows 11 x64 的桌面灵动岛。把鼠标移到屏幕顶部，就能控制网易云音乐、看同步歌词、查邮件、启动程序和管理待办。按 **Alt + S** 截图并标注，或拖入文件，让手机扫码下载。
 
-Windows 11 Dynamic Island with a cursor-following orb, synced lyrics, an app launcher, email notifications, reminders, screenshot annotation, QR file transfer and an offline TOTP authenticator.
+Windows 11 Dynamic Island with a cursor-following orb, synced lyrics, world clocks, an app launcher, email notifications, reminders, screenshot annotation, QR file transfer and an offline TOTP authenticator.
 
 [下载 Windows x64 安装包](https://github.com/alishawnryan/PPIsland/releases/latest/download/PPIsland-Setup-x64.exe) · [最新版本与校验值](https://github.com/alishawnryan/PPIsland/releases/latest) · [七个板块](#使用) · [迭代记录](#迭代记录) · [自建互传服务](server/README.md)
 
@@ -20,7 +20,7 @@ Windows 11 Dynamic Island with a cursor-following orb, synced lyrics, an app lau
 
 | 板块 | 可以做什么 |
 | --- | --- |
-| 主页 | 查看时间、日期、当地天气和下一条事项提醒，拖动排列小组件。 |
+| 主页 | 查看主时钟、最多 5 个城市的世界时钟、日期、当地天气和下一条事项提醒，拖动排列小组件。 |
 | 音乐 | 显示网易云音乐当前曲目、桌面歌词和进度，支持播放、暂停、切歌、拖动进度和打开客户端。桌面控制以网易云音乐为主。 |
 | 邮箱 | 连接 Gmail、QQ 邮箱、Outlook，切换账号、按文件夹查看、阅读正文和接收新邮件提醒。 |
 | 搜索 | 用 Alt + 空格唤起程序启动器，可固定常用程序，设置自定义快捷键，按 Esc 收起。 |
@@ -32,6 +32,7 @@ Windows 11 Dynamic Island with a cursor-following orb, synced lyrics, an app lau
 
 | 版本 | 主要变化 |
 | --- | --- |
+| [0.6.2](docs/releases/v0.6.2.md) | 主页时间支持添加 5 个城市，自动换算夏令时、显示跨日提示，修复拖动主页区块后可能跳回其他板块的问题。 |
 | [0.6.1](docs/releases/v0.6.1.md) | 月弧改用夜紫配色和跟随光标的黑球，修复轮盘悬停放大不明显的问题。 |
 | [0.6.0](docs/releases/v0.6.0.md) | 新增月弧主题、曲线轮盘、七个板块的交互改版和 Blender 桌宠小猫。 |
 | [0.5.4](docs/releases/v0.5.4.md) | 2FA 支持离线生成、扫码导入、保存与管理密钥。 |
@@ -59,6 +60,14 @@ Windows 11 Dynamic Island with a cursor-following orb, synced lyrics, an app lau
 在「设置 → 通用 → 开机自启」中随时打开或关闭，无需再点击「应用」。开启时会在当前账户的 Windows 启动文件夹中创建快捷方式。更换安装目录时会同步更新路径，关闭或卸载只移除本程序创建的启动快捷方式。如果已在 Windows 的「设置 → 应用 → 启动」中禁用，请同时检查系统开关。
 
 ## 功能详解
+
+### 世界时钟
+
+展开「主页」，点「时间」区块或右上角的 **＋**。搜索国家、城市或时区，例如「美国」「纽约」、London 或 Asia/Tokyo。点选城市后按「完成」，主页会在原有主时钟旁按添加顺序显示最多 5 个城市。再次点击时间区块，点已勾选的城市即可移除。每次选择都会自动保存在本机。
+
+![月弧主题下主时钟与纽约、伦敦、迪拜、东京和悉尼的时间对照](docs/world-clock.png)
+
+各地时间按 24 小时制显示，每分钟一起刷新，自动处理夏令时。日期相对主时钟标注，空间不足时以小圆点提示跨日，在世界时钟里可查看日期差。添加城市无需联网或授权定位，也不会更改天气地区和主页收缩布局。
 
 ### 主页、板块和图片背景
 

@@ -30,7 +30,7 @@ function drawModuleList(){
   $('#moduleNote').textContent=layoutMode==='summary'?'主页排首位时横排显示，窄尺寸逐项轮换。':
     home?'拖动调整展开布局，开关控制显示。':'收缩和展开都显示排在最前的已开启板块。';
 }
-function applyModules(next,write=false){
+function applyModules(next,write=false,changedGroup=layoutMode){
   if(write){
     try{localStorage.setItem(moduleKey,JSON.stringify(next))}
     catch{drawModuleList();$('#moduleNote').textContent='保存失败，已保留原设置';return}
@@ -48,7 +48,7 @@ function applyModules(next,write=false){
   }
   drawModuleList();
   if(write){
-    if(layoutMode==='menu'&&mode==='open'&&page!==visibleModules[0])openPage(visibleModules[0],{hover:true});
+    if(changedGroup==='menu'&&mode==='open'&&page!==visibleModules[0])openPage(visibleModules[0],{hover:true});
     else if(mode==='compact'||mode==='edge'){page=visibleModules[0];detail='';draw()}
     else draw();
     renderHome(true);
@@ -60,7 +60,7 @@ function rearrange(group,key,target){
   const i=order.indexOf(key),j=order.indexOf(target);
   if(i<0||j<0)return;
   order.splice(i,1);order.splice(j,0,key);
-  applyModules({...layoutData,[group]:{order,enabled:order.filter(k=>model.enabled.includes(k))}},true);
+  applyModules({...layoutData,[group]:{order,enabled:order.filter(k=>model.enabled.includes(k))}},true,group);
 }
 function sortable(box,attr,group){
   let down,block=false;

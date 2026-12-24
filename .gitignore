@@ -27,6 +27,7 @@
 /desktop/out/
 /desktop/diagnostics/
 /desktop/vendor/*
+!/desktop/vendor/clock-cities.js
 !/desktop/vendor/qr/
 !/desktop/vendor/mail/
 /desktop/vendor/mail/*
