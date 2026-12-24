@@ -14,7 +14,7 @@ const study=path.resolve(__dirname,'../../PP灵动岛-UI精修样稿.html');
       if(app)await v.addInitScript(small=>{
         window.chrome=window.chrome||{};
         const bus=window.chrome.webview=new EventTarget();
-        bus.postMessage=()=>{};window.emit=m=>bus.dispatchEvent(new MessageEvent('message',{data:m}));
+        bus.postMessage=m=>{if(m.type==='hitAreas')window.mask=m};window.emit=m=>bus.dispatchEvent(new MessageEvent('message',{data:m}));
         if(small)localStorage.setItem('pp-island.sizes.v1',JSON.stringify({current:{width:360,height:222,radius:24,top:10,compact:{width:180,height:35,radius:16,top:9}},custom:[]}));
       },small);
       const go=async()=>{await v.goto(pathToFileURL(app?desktop:study).href);await v.waitForTimeout(480)};
@@ -33,18 +33,29 @@ const study=path.resolve(__dirname,'../../PP灵动岛-UI精修样稿.html');
       await shot('settings','#sizePanel');
       await v.click('[data-theme-id=default]');await v.mouse.move(5,490);await go();
       assert.equal(await v.getAttribute('body','data-skin'),'moon');
-      if(app){
-        assert.equal(await v.getAttribute('#dock','data-mode'),'compact');
-        await v.waitForFunction(()=>document.querySelector('#moonPet')?.dataset.frame==='1');
-        await shot('compact');
-        await v.mouse.move(284,26);await idle(340);
-      }
+      assert.equal(await v.locator('#moonPet').count(),0);
+      assert.equal(await v.locator('#themeChoices [data-theme-id=default] .themeName').textContent(),'夜紫默认');
+      if(!app){await v.evaluate(()=>rest(true));await idle(300)}
+      assert.equal(await v.getAttribute('#dock','data-mode'),'compact');
+      assert.ok(await v.isVisible('#moonOrb'));
+      const eyes=()=>v.locator('#moonOrb .gaze').boundingBox();
+      if(app)assert.ok(await v.evaluate(()=>mask.gaze&&mask.glow));
+      const look=async left=>{
+        if(app)await v.evaluate(x=>emit({type:'gaze',x,y:5}),left?-23:23);
+        else await v.mouse.move(left?10:1120,138);
+        await idle(170);return eyes();
+      };
+      const left=await look(true),right=await look(false);
+      assert.ok(right.x-left.x>3,'pupils follow the pointer outside the island');
+      await shot('compact');
+      await v.mouse.move(app?284:576,26);await idle(340);
       const enabled=()=>v.evaluate(()=>Array.from(document.querySelectorAll('#nav button:not([hidden])'),b=>b.dataset.value));
       const order=await enabled();assert.equal(order.length,7);
-      if(app){
-        const frozen=await v.getAttribute('#moonPet','data-frame');await idle(75);
-        assert.equal(await v.getAttribute('#moonPet','data-frame'),frozen);
-      }
+      if(app)assert.ok(await v.evaluate(()=>!mask.gaze&&mask.glow));
+      const navIcons=()=>v.evaluate(()=>Array.from(document.querySelectorAll('#nav button:not([hidden]) svg'),el=>{
+        const r=el.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,r.width];
+      }));
+      const positions=await navIcons();
       const bounds=await v.locator('#nav').boundingBox();
       assert.ok(bounds&&bounds.height>30);
       const x=i=>bounds.x+(i+.5)*bounds.width/order.length,y=bounds.y+bounds.height*.5;
@@ -53,12 +64,16 @@ const study=path.resolve(__dirname,'../../PP灵动岛-UI精修样稿.html');
         assert.equal(await current(),id);
         assert.equal(await v.locator('#nav [aria-current=true]').getAttribute('data-value'),id);
         if(!app&&id==='share')assert.equal(await v.locator('#pickStage .try').textContent(),'示例文件');
+        assert.equal(await v.locator('#nav button[aria-current=true] svg').evaluate(el=>getComputedStyle(el).animationName),'none','legacy press cannot delay zoom');
+        const icons=await navIcons();
+        assert.ok(icons[i][2]>positions[i][2]*1.29,'hover clearly magnifies '+id+' '+icons[i][2]+' from '+positions[i][2]);
+        assert.ok(icons[i][1]<positions[i][1]-2,'hover lifts '+id);
+        assert.ok(icons.every((item,index)=>index===0||item[0]-icons[index-1][0]>(item[2]+icons[index-1][2])/2),'no overlapping tabs');
         await shot(id);
       }
       await v.mouse.move(5,450);await idle(340);
       await v.mouse.move(app?284:576,26);
       await idle(310);await v.mouse.move(x(0),y);await idle(260);
-      const positions=await v.evaluate(()=>Array.from(document.querySelectorAll('#nav button:not([hidden]) svg'),el=>{const box=el.getBoundingClientRect();return [box.x+box.width/2,box.y+box.height/2]}));
       assert.ok(positions[0][1]-positions[3][1]>6&&positions[6][1]-positions[3][1]>6,'icons follow a wheel '+JSON.stringify(positions));
       assert.ok(positions[1][1]>positions[2][1]&&positions[5][1]>positions[4][1],'adjacent slots stay curved');
       await v.mouse.down();
@@ -72,9 +87,9 @@ const study=path.resolve(__dirname,'../../PP灵动岛-UI精修样稿.html');
       assert.ok(await v.evaluate(()=>Array.from(document.querySelectorAll('#nav button span')).every(s=>Number(getComputedStyle(s).opacity)<.01)));
       if(app){
         await v.evaluate(()=>{emit({type:'motion',enabled:false});emit({type:'collapse'})});await idle(100);
-        assert.equal(await v.getAttribute('#moonPet','data-frame'),'1');
+        assert.ok(await v.evaluate(()=>!mask.gaze&&document.getElementById('moonOrb').getAnimations({subtree:true}).length===0));
         await v.evaluate(()=>{const order=['home','todo','music'];applyModules(normalize(order),true);function normalize(order){return {...layoutData,menu:{order:[...order,'auth','share','search','mail'],enabled:order}}}});
-        await idle(130);assert.ok(!await v.isVisible('#moonPet'));
+        await idle(130);assert.ok(!await v.isVisible('#moonOrb'));
         await v.mouse.move(284,26);await idle(200);
         assert.equal(await current(),'home');
         assert.deepEqual(await enabled(),['home','todo','music']);
@@ -89,9 +104,9 @@ const study=path.resolve(__dirname,'../../PP灵动岛-UI精修样稿.html');
       await theme();await v.click('[data-theme-id=jade]');await v.click('[data-style-choice=classic]');
       await go();assert.equal(await v.getAttribute('body','data-skin'),'classic');
       assert.equal(await v.getAttribute('body','data-theme'),'jade');
-      assert.ok(!await v.isVisible('#moonPet'));
+      assert.ok(!await v.isVisible('#moonOrb'));
       assert.deepEqual(errors,[]);
-      console.log('PASS',form,'style persistence, cat, arc, drag, rapid reversal, fade, restore');
+      console.log('PASS',form,'style persistence, orb gaze, hover zoom, arc, drag, rapid reversal, fade, restore');
       await v.close();
     }
   }finally{await b.close()}

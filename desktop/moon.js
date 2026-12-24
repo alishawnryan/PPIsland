@@ -47,6 +47,11 @@ const moonWheel=(()=>{
       });
     }
     halo.hidden=slot<0;
+    for(const adjacent of nav.querySelectorAll('[data-neighbor]'))delete adjacent.dataset.neighbor;
+    if(slot>=0)for(const offset of [-1,1]){
+      const name=visibleModules[slot+offset];
+      if(name)nav.querySelector('[data-value="'+name+'"]').dataset.neighbor=offset<0?'before':'after';
+    }
     const move=i=>'translate3d('+(i*100).toFixed(3)+'%,'+(100*moonBend(i,count)).toFixed(3)+'%,0)';
     const prior=track?pose(track):null;
     cancel();
@@ -88,77 +93,65 @@ const moonWheel=(()=>{
     swiped=false;
   },true);
 
-  // One locally rendered WebP atlas. No decoding, intervals or animation
-  // frames on the default style. Pause the cat when another surface is shown.
-  const canvas=document.createElement('canvas');
-  canvas.id='moonPet';canvas.width=canvas.height=112;canvas.setAttribute('aria-hidden','true');
-  mini.append(canvas);
-  const clips=[[26,38],[39,72],[73,120],[2,25]];
-  let sheet=null,timer=0,request=0,active=false,resting=false,previous=-1,previousPeek=false;
-  function paint(frame){
-    if(!sheet?.naturalWidth||canvas.dataset.frame===String(frame))return;
-    const ctx=canvas.getContext('2d'),i=frame-1;
-    ctx.clearRect(0,0,112,112);
-    ctx.drawImage(sheet,(i%12)*112,Math.floor(i/12)*112,112,112,0,0,112,112);
-    canvas.dataset.frame=String(frame);
+  // The native host shares a bounded direction only. In the standalone
+  // preview the available pointer area is the page, including outside the pill.
+  const orb=document.createElement('span');
+  orb.id='moonOrb';orb.setAttribute('aria-hidden','true');
+  orb.innerHTML='<i class="gaze"><i></i><i></i></i>';
+  mini.append(orb);
+  const eyes=orb.firstElementChild;
+  let active=false,lastX=0,lastY=0,frame=0,mouseX=0,mouseY=0,centre=null;
+  function look(x,y){
+    if(!active||!Number.isFinite(x)||!Number.isFinite(y))return;
+    x=clamp(Math.round(x),-24,24);y=clamp(Math.round(y),-24,24);
+    if(x===lastX&&y===lastY)return;
+    lastX=x;lastY=y;
+    eyes.style.transform='translate3d('+(x*.63)+'%,'+(y*.5)+'%,0)';
   }
-  function play(clip){
-    previous=clip;
-    const [first,end]=clips[clip],start=performance.now();
-    // A second peek starts by ducking back into the island.
-    const duck=clip===3&&previousPeek?9:0;
-    if(clip===3)previousPeek=true;
-    function step(now){
-      if(!active||resting)return;
-      const elapsed=Math.floor(Math.max(0,now-start)*.03);
-      const frame=elapsed<duck?first+duck-elapsed:first+elapsed-duck;
-      if(frame<=end){
-        paint(frame);
-        request=requestAnimationFrame(step);
-      }else{
-        paint(1);
-        timer=setTimeout(()=>play((previous+1+Math.floor(Math.random()*3))%4),2700+Math.random()*4700);
-      }
+  function follow(){
+    frame=0;
+    if(!active)return;
+    if(!centre){
+      const r=orb.getBoundingClientRect();
+      centre={x:r.left+r.width/2,y:r.top+r.height/2};
     }
-    request=requestAnimationFrame(step);
+    const dx=mouseX-centre.x,dy=mouseY-centre.y;
+    const scale=24/Math.hypot(74,dx,dy);
+    look(dx*scale,dy*scale);
   }
-  function updatePet(){
-    const enabled=body.dataset.skin==='moon'&&mini.dataset.primary==='music';
-    const show=enabled&&dock.dataset.mode==='compact'&&!document.hidden;
-    if(!enabled&&sheet){
-      sheet.onload=null;sheet=null;delete canvas.dataset.frame;
-      canvas.width=112;
-    }
-    if(active===show&&resting===reduce.matches)return;
-    clearTimeout(timer);cancelAnimationFrame(request);
-    active=show;resting=reduce.matches;
-    if(!show)return;
-    if(!sheet){
-      sheet=new Image();
-      sheet.onload=()=>{
-        if(!active)return;
-        paint(1);
-        if(!resting)play(3);
-      };
-      sheet.src='data:image/webp;base64,%%MOONCAT%%';
-    }else if(sheet.naturalWidth){
-      paint(1);
-      if(!resting)timer=setTimeout(()=>play(Math.floor(Math.random()*3)),1200+Math.random()*2800);
-    }
+  if(!desktop){
+    window.addEventListener('pointermove',e=>{
+      mouseX=e.clientX;mouseY=e.clientY;
+      if(active&&!frame)frame=requestAnimationFrame(follow);
+    },{passive:true});
+    window.addEventListener('resize',()=>{centre=null});
+    document.addEventListener('pointerleave',()=>{if(active)look(0,0)});
   }
   function sync(){
-    updatePet();
+    const moon=body.dataset.skin==='moon';
+    const show=moon&&mini.dataset.primary==='music'&&dock.dataset.mode==='compact'&&
+      sizePanel.hidden&&!document.hidden&&!reduce.matches&&!body.classList.contains('gameHidden');
+    if(show!==active){
+      active=show;centre=null;
+      orb.classList.toggle('watching',show);
+      if(!show){
+        cancelAnimationFrame(frame);frame=lastX=lastY=0;
+        eyes.style.removeProperty('transform');
+      }else if(!desktop&&mouseX)frame=requestAnimationFrame(follow);
+    }
+    if(desktop)refreshMask();
     syncMoonWheel(visibleModules.indexOf(page));
   }
   function setStyle(id,save){
     const moon=id==='moon';
     body.dataset.skin=moon?'moon':'classic';
+    $('#themeChoices [data-theme-id=default] .themeName').firstChild.nodeValue=moon?'夜紫':themes[0].name;
     for(const button of choices.children)button.setAttribute('aria-pressed',String(button.dataset.styleChoice===body.dataset.skin));
     if(!moon){cancel();last=-1;order='';gesture=null;swiped=false}
     if(save){
       try{
         localStorage.setItem(styleKey,body.dataset.skin);
-        $('#themeNote').textContent=moon?'已切换至月弧 · 将音乐排在首位即可看到小猫':'已恢复经典界面 · 配色和背景已保留';
+        $('#themeNote').textContent=moon?'已切换至月弧 · 极简音乐模式下的黑球会看向光标':'已恢复经典界面 · 配色和背景已保留';
       }catch{$('#themeNote').textContent='界面已切换，当前环境无法保存'}
       sync();
     }
@@ -171,9 +164,9 @@ const moonWheel=(()=>{
   try{style=localStorage.getItem(styleKey)}catch{}
   setStyle(style,false);
   const observer=new MutationObserver(sync);
-  for(const [node,attr] of [[dock,'data-mode'],[mini,'data-primary'],[body,'class']])
+  for(const [node,attr] of [[dock,'data-mode'],[mini,'data-primary'],[body,'class'],[sizePanel,'hidden']])
     observer.observe(node,{attributes:true,attributeFilter:[attr]});
-  document.addEventListener('visibilitychange',updatePet);
+  document.addEventListener('visibilitychange',sync);
   queueMicrotask(sync);
-  return {select};
+  return {select,look,watching:()=>active};
 })();

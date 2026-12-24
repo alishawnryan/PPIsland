@@ -61,6 +61,7 @@ function startDesktop(){
   channel.addEventListener('message',e=>{
     const msg=e.data;
     switch(msg?.type){
+      case 'gaze':moonWheel.look(msg.x,msg.y);break;
       case 'dragEnter':
         clearTimeout(dragTimer);pausedHover();
         if(!sizePanel.hidden)closeSizes();
@@ -170,8 +171,10 @@ function startDesktop(){
     if(side.classList.contains('visible'))add(side,10);
     if(!zoom.hidden)add(zoom);
     if(feedback.classList.contains('visible'))add(feedback,5);
-    const key=(fold?'fold':'')+JSON.stringify(rects);
-    if(key!==sentAreas&&rects.length){sentAreas=key;send({type:'hitAreas',rects,folding:!!fold})}
+    const glow=body.dataset.skin==='moon'&&!fold&&(mode==='open'||mode==='compact');
+    const gaze=glow&&moonWheel.watching();
+    const key=(fold?'fold':gaze?'eyes':glow?'glow':'')+JSON.stringify(rects);
+    if(key!==sentAreas&&rects.length){sentAreas=key;send({type:'hitAreas',rects,folding:!!fold,glow,gaze})}
   }
   function syncAreas(){if(!frame)frame=requestAnimationFrame(hitAreas)}
   refreshMask=syncAreas;

@@ -247,6 +247,9 @@ internal sealed partial class Island:Window {
                     regions.Add(new Rect(x,y,w,h));
                 }
                 hitRects=regions.ToArray();
+                glowRim=surface!=null&&regions.Count>0&&msg.ContainsKey("glow")&&true.Equals(msg["glow"]);
+                watchOrb=regions.Count>0&&msg.ContainsKey("gaze")&&true.Equals(msg["gaze"]);
+                if(!watchOrb)gazeX=gazeY=99;
                 if(surface!=null)surface.SetAreas(hitRects);
                 // During folding DirectComposition still draws the return path.
                 // Keep its enclosing region until the final compact mask arrives.
@@ -481,7 +484,11 @@ internal sealed partial class Island:Window {
         var region=CreateRectRgn(0,0,0,0);
         if(region==IntPtr.Zero)return;
         try{
-            foreach(var r in hitRects){
+            for(int i=0;i<hitRects.Length;i++){
+                var r=hitRects[i];
+                // DirectComposition has a separate hit mask. Permit the luminous
+                // fringe in the visual clip only. Keep WPF fallback clips exact.
+                if(i==0&&glowRim)r.Inflate(15,15);
                 var piece=CreateRectRgn((int)Math.Floor(r.X*dpi.DpiScaleX),(int)Math.Floor(r.Y*dpi.DpiScaleY),
                     (int)Math.Ceiling(r.Right*dpi.DpiScaleX),(int)Math.Ceiling(r.Bottom*dpi.DpiScaleY));
                 if(piece==IntPtr.Zero)return;

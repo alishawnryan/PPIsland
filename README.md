@@ -2,17 +2,18 @@
 
 **PP 灵动岛（PPIsland，也叫 PP 岛）** 是 Windows 11 x64 的桌面灵动岛。把鼠标移到屏幕顶部，就能控制网易云音乐、看同步歌词、查邮件、启动程序和管理待办。按 **Alt + S** 截图并标注，或拖入文件，让手机扫码下载。
 
-Windows 11 Dynamic Island with a desktop pet, synced lyrics, an app launcher, email notifications, reminders, screenshot annotation, QR file transfer and an offline TOTP authenticator.
+Windows 11 Dynamic Island with a cursor-following orb, synced lyrics, an app launcher, email notifications, reminders, screenshot annotation, QR file transfer and an offline TOTP authenticator.
 
 [下载 Windows x64 安装包](https://github.com/alishawnryan/PPIsland/releases/latest/download/PPIsland-Setup-x64.exe) · [最新版本与校验值](https://github.com/alishawnryan/PPIsland/releases/latest) · [七个板块](#使用) · [迭代记录](#迭代记录) · [自建互传服务](server/README.md)
 
-![PP 灵动岛月弧主题交互样稿，极简音乐模式的桌宠小猫与展开后的弧形菜单](docs/moon-arc.png)
+![PP 灵动岛月弧主题交互样稿，极简音乐模式的黑球与展开后的弧形菜单](docs/moon-arc.png)
 
 ## 体验月弧
 
 - **打开新版** · 在右上角齿轮的「设置 → 主题」里点「月弧」。首次安装和从老版本升级都默认使用「经典」。切回时保留配色、自定义背景和尺寸预设。
-- **沿弧线切换** · 鼠标悬停或按住左键沿底部轮盘滑动。原页面收回对应图标，新页面从选中位置展开。移开后菜单文字淡出，窄版优先保留图标。
-- **让小猫出现** · 把「设置 → 外观」设为「极简」，在「设置 → 板块 → 板块菜单」把音乐移到第一个开启的位置。收起后小猫随机探头、眨眼、摇尾巴和转圈。动画关闭时显示静态小猫。其他板块排第一时，极简区域仍显示对应摘要。
+- **沿弧线切换** · 鼠标悬停或按住左键沿底部轮盘滑动。图标放大上浮，旁边的图标向两侧让开。原页面收回对应图标，新页面从选中位置展开。移开后菜单文字淡出，窄版优先保留图标。
+- **夜紫配色** · 「月弧」默认采用近黑底色和紫色边缘光。切换界面时会保留已选配色，想得到预览图的效果可以点「夜紫」。
+- **让黑球看向光标** · 把「设置 → 外观」设为「极简」，在「设置 → 板块 → 板块菜单」把音乐移到第一个开启的位置。收起后，黑球会眨眼并看向岛外的光标。关闭交互动效时眼睛保持静止。其他板块排第一时，极简区域仍显示对应摘要。
 - **多显示器** · 可以固定到指定屏幕，也可以跟随鼠标换屏。全屏时收为顶部细横线，并可为全屏游戏启用隐藏。
 
 ## 使用
@@ -31,6 +32,7 @@ Windows 11 Dynamic Island with a desktop pet, synced lyrics, an app launcher, em
 
 | 版本 | 主要变化 |
 | --- | --- |
+| [0.6.1](docs/releases/v0.6.1.md) | 月弧改用夜紫配色和跟随光标的黑球，修复轮盘悬停放大不明显的问题。 |
 | [0.6.0](docs/releases/v0.6.0.md) | 新增月弧主题、曲线轮盘、七个板块的交互改版和 Blender 桌宠小猫。 |
 | [0.5.4](docs/releases/v0.5.4.md) | 2FA 支持离线生成、扫码导入、保存与管理密钥。 |
 | [0.5.3](docs/releases/v0.5.3.md) | 首次询问开机自启，可在通用设置里更改。 |
@@ -122,13 +124,15 @@ node --test --test-reporter=spec music/test/*.test.cjs desktop/test/*.test.cjs s
 
 安装包生成于项目根目录。桌面程序位于 `desktop/out`。执行 `node prototype/build.cjs` 与 `node prototype/study/build.cjs` 可生成两个离线样稿。样稿会使用本机 Windows 壁纸，样稿文件不随源代码分发。
 
-### 重新生成小猫动画
+### 月弧界面测试
 
-普通构建直接使用 [打包好的透明图集](artwork/mooncat.webp)。只有重做动画时才需要 Blender 4.5 LTS 和安装了 Pillow 的 Python。以下命令生成可编辑的 Mooncat.blend、120 帧透明图像及预览，并更新图集。
+构建桌面程序和离线样稿后，在安装了 Playwright 与 Chromium 的开发环境中运行以下测试。第一项覆盖极简黑球、轮盘悬停放大、快速滑动、窄窗口和主题切换。第二项连续切换 96 次，分别记录事件耗时与帧间隔。
 
 ```powershell
-blender -b -t 8 --factory-startup --python-exit-code 1 -P artwork/mooncat.py -- desktop/obj/moon
-python artwork/pack_cat.py desktop/obj/moon
+node desktop/test/moon.cjs
+node desktop/test/interaction.cjs --moon
 ```
+
+黑球复用多屏检测的光标采样，只在极简音乐页需要动效时把方向传给本地界面。原始桌面坐标不会上传或保存。
 
 [维护者发布流程](docs/publishing.md) · [第三方组件说明](docs/dependencies.md)

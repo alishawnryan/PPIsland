@@ -30,13 +30,33 @@ internal sealed partial class Island {
     IntPtr CursorDisplay(){
         Pixel p;return GetCursorPos(out p)?MonitorFromPoint(p,2):MonitorFromWindow(new WindowInteropHelper(this).Handle,1);
     }
+    // Reuse the existing display check. Only transmit a quantized gaze to the
+    // local view, never desktop coordinates. Idle/hidden views receive nothing.
+    bool watchOrb,glowRim;
+    int gazeX=99,gazeY=99;
+    void UpdateGaze(Pixel cursor){
+        if(!watchOrb||!motionEnabled||!ready||gameHidden||!IsVisible||hitRects.Length==0)return;
+        var r=hitRects[0];
+        var p=PointFromScreen(new System.Windows.Point(cursor.x,cursor.y));
+        double dx=p.X-r.Left-8-Math.Min(43,Math.Max(24,r.Height-10))*.5;
+        double dy=p.Y-r.Top-r.Height*.5;
+        double scale=24/Math.Sqrt(74*74+dx*dx+dy*dy);
+        int x=(int)Math.Round(dx*scale),y=(int)Math.Round(dy*scale);
+        if(x==gazeX&&y==gazeY)return;
+        gazeX=x;gazeY=y;
+        Send(new {type="gaze",x,y});
+    }
     void StartScreens(){
         SourceInitialized+=(s,e)=>Place();
         screens.Interval=TimeSpan.FromMilliseconds(33);
         screens.Tick+=(s,e)=>{
             if(closed||hidden||checking||preview||pictureBusy)return;
-            if(fixedDisplay==IntPtr.Zero&&(surface==null||!surface.Captured)&&CursorDisplay()!=monitor){Place();SendScreens();CheckFullscreen(true);}
+            bool follow=fixedDisplay==IntPtr.Zero&&(surface==null||!surface.Captured);
+            Pixel cursor=new Pixel();
+            bool hasCursor=(follow||watchOrb)&&GetCursorPos(out cursor);
+            if(follow&&hasCursor&&MonitorFromPoint(cursor,2)!=monitor){Place();SendScreens();CheckFullscreen(true);}
             else if(since.ElapsedMilliseconds>=scanAt)CheckFullscreen(false);
+            if(watchOrb&&hasCursor)UpdateGaze(cursor);
         };
         if(!preview&&!checking)screens.Start();
     }

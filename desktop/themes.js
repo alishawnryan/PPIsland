@@ -26,7 +26,7 @@ function applyPalette(id,save=false){
   if(save){
     try{
       localStorage.setItem(themeKey,theme.id);
-      $('#themeNote').textContent='已保存「'+theme.name+'」，下次启动时自动使用';
+      $('#themeNote').textContent='已保存「'+(theme===themes[0]&&body.dataset.skin==='moon'?'夜紫':theme.name)+'」，下次启动时自动使用';
     }catch{$('#themeNote').textContent='本次已应用，当前环境无法保存主题'}
   }
 }
@@ -60,6 +60,7 @@ function setTransparency(value,persist){
   opacitySlider.setAttribute('aria-valuetext',value+'%');
   opacitySlider.style.setProperty('--level',value/90*100+'%');
   $('#transparencyPercent').textContent=value+'%';
+  dock.style.setProperty('--island-opacity',String((100-value)/100));
   area.style.setProperty('--island-opacity',String((100-value)/100));
   if(persist){
     try{localStorage.setItem(transparencyKey,String(value));opacityNote.textContent='已保存'}
