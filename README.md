@@ -8,6 +8,20 @@ Windows 11 Dynamic Island with a cursor-following orb, synced lyrics, world cloc
 
 ![PP 灵动岛月弧主题交互样稿，极简音乐模式的黑球与展开后的弧形菜单](docs/moon-arc.png)
 
+## 底部导航动效
+
+在 **设置 → 主题 → 底部导航** 中点击样式，滑过上方的预览栏即可试用。选择会自动保存。经典、月弧、配色、图片背景和板块顺序分开保留。选「跟随界面」即可恢复原来的滑块或弧形轮盘。
+
+![五种底部导航在同一位置选中待办时的效果](docs/navigation.png)
+
+- **浮岛** 和 **冰镜** 适合喜欢放大反馈的用户。浮岛会从下凹的底座里抬起，冰镜会带着高光沿底栏滑行。
+- **书签** 为每个板块分配固定颜色，调整顺序后图标仍保留原来的颜色。
+- **追光** 用一束光标记当前入口。**墨滴** 在浅色底栏上随切换速度拉长再收圆。
+
+五款都能悬停切换、按住横拖。离开菜单后名称淡出。设计参考[夏夏的 AI 灵感第 37 期《10 种底部导航 UI》](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/main/notes/note-37.md)，针对桌面悬停、可变宽度和 1 至 7 个板块独立实现。
+
+[下载独立预览页](https://github.com/alishawnryan/PPIsland/releases/download/v0.6.3/PPIsland-Navigation.html)，双击打开即可离线联动对照或自动演示，不会更改已安装的灵动岛。开发者也可以在源码目录运行 `node prototype/study/navigation.cjs` 生成同一份预览。
+
 ## 体验月弧
 
 - **打开新版** · 在右上角齿轮的「设置 → 主题」里点「月弧」。首次安装和从老版本升级都默认使用「经典」。切回时保留配色、自定义背景和尺寸预设。
@@ -32,6 +46,7 @@ Windows 11 Dynamic Island with a cursor-following orb, synced lyrics, world cloc
 
 | 版本 | 主要变化 |
 | --- | --- |
+| [0.6.3](docs/releases/v0.6.3.md) | 新增五款底部导航动效、设置内试玩及独立的联动预览页。 |
 | [0.6.2](docs/releases/v0.6.2.md) | 主页时间支持添加 5 个城市，自动换算夏令时、显示跨日提示，修复拖动主页区块后可能跳回其他板块的问题。 |
 | [0.6.1](docs/releases/v0.6.1.md) | 月弧改用夜紫配色和跟随光标的黑球，修复轮盘悬停放大不明显的问题。 |
 | [0.6.0](docs/releases/v0.6.0.md) | 新增月弧主题、曲线轮盘、七个板块的交互改版和 Blender 桌宠小猫。 |

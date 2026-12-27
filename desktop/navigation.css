@@ -1,0 +1,257 @@
+/* Navigation picker inside the existing Theme tab. */
+#themePanel[data-gallery]>:not(#navGallery),#navGallery[hidden]{display:none!important}
+#openNavThemes{
+  display:flex;align-items:center;gap:7px;font-size:12px;width:100%;height:34px;padding:0 11px;
+  background:linear-gradient(110deg,#908aff18,#ffffff07);border-radius:12px;box-shadow:inset 0 0 0 1px #ffffff10;color:#fff
+}
+#openNavThemes:hover,#navBack:hover{background-color:#ffffff0c}
+#openNavThemes strong{font-weight:550}
+#openNavThemes small{font-size:10.5px;color:#c9c6df}
+#openNavThemes svg,#navBack svg{width:14px;height:14px;color:#cfc6ff}
+#openNavThemes span{margin-left:auto;color:#e1dbff}
+#themePanel #skinChoices{margin:10px 0 7px}
+#themePanel #skinChoices button{height:42px}
+#themePanel #themeChoices{margin:8px 0}
+#themePanel #themeChoices button{height:54px}
+#themePanel:has(#wallOptions:not([hidden])) #themeChoices button{height:33px;padding:5px 9px}
+#themePanel:has(#wallOptions:not([hidden])) #openNavThemes{height:29px}
+#themePanel:has(#wallOptions:not([hidden])) #wallEditor{margin-top:6px;padding-top:7px}
+#themePanel:has(#wallOptions:not([hidden])) #wallSample{height:69px}
+body:is([data-desktop],[data-study]) #sizePanel[data-section=themes]{
+  top:clamp(5px,var(--settings-top,270px),100dvh - 427px)
+}
+.navTitle{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:9px 0 10px}
+.navTitle strong{font-size:14px;font-weight:550;letter-spacing:.5px}
+#navBack{justify-self:start;padding:4px 8px 4px 3px;gap:1px;color:#dbd4ff;font-size:12px;border-radius:10px}
+#navBack svg{rotate:180deg}
+#navStatus{font-size:11px;color:#b4d8cd;justify-self:end}
+.navStage{overflow:hidden;padding:16px 12px 9px;background:radial-gradient(ellipse 75% 95% at 51% 0%,#28253977,transparent),#080810;
+  border-radius:18px;box-shadow:inset 0 0 0 1px #ffffff12}
+#navCaption,.navHelp{text-align:center;color:#bfbed0;font-size:11.5px;margin:9px auto 0;line-height:17px}
+.navHelp{color:#aaa8ba;margin-top:10px;font-size:11px}
+#navCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:11px 0 4px}
+#navCards button{
+  min-width:0;position:relative;height:72px;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  border-radius:15px;background:#ffffff06;box-shadow:inset 0 0 0 1px #ffffff12;font-size:12px;
+  line-height:1.15;color:#e8e5f4;transition:scale .16s var(--spring),box-shadow .17s,background-color .17s
+}
+#navCards button:hover{background:#ffffff10;box-shadow:inset 0 0 0 1px #ffffff33}
+#navCards button:active{scale:.97}
+#navCards button[aria-pressed=true]{background:linear-gradient(130deg,#ab92ff28,#ab92ff0d);box-shadow:inset 0 0 0 1.25px #ccbbfe}
+#navCards button>svg{position:absolute;top:6px;right:7px;width:13px;height:13px;stroke-width:2.6;color:#deceff;opacity:0}
+#navCards button[aria-pressed=true]>svg{opacity:1}
+/* Each thumbnail shows the silhouette of the control it represents. */
+#navCards button>i{
+  position:relative;display:flex;justify-content:space-around;align-items:center;
+  width:min(66%,76px);height:23px;border-radius:14px;isolation:isolate;background:#252636;
+}
+#navCards i i{display:block;width:6px;height:6px;border-radius:50%;background:#bfbed1;transition:translate .2s var(--spring)}
+#navCards i i:nth-child(2){background:#fdfaff}
+#navCards i i:nth-child(2):after{
+  content:"";position:absolute;inset:3px auto auto 50%;translate:-50% 0;
+  width:17px;height:17px;border-radius:50%;z-index:-1;background:#56516d
+}
+#navCards [data-nav-style=lagoon]>i{background:#254340}
+#navCards [data-nav-style=lagoon]>i i:nth-child(2){margin-top:-13px;background:#29645d}
+#navCards [data-nav-style=lagoon]>i i:nth-child(2):after{background:#91f4d6;top:-4px;box-shadow:0 0 0 3px #181827}
+#navCards [data-nav-style=lens]>i{background:linear-gradient(151deg,#334660,#577297,#2e3949)}
+#navCards [data-nav-style=lens]>i i:nth-child(2):after{background:linear-gradient(142deg,#d4f5ff6e,#608fdf33);box-shadow:0 -1px 1px #fff,0 1px 2px #c6eeff,inset 2px 0 3px #fff5}
+#navCards [data-nav-style=index]>i{border-radius:6px;align-items:end;gap:3px;justify-content:center;background:transparent}
+#navCards [data-nav-style=index]>i i{height:16px;width:27%;border-radius:5px 5px 2px 2px;background:#ffb69f}
+#navCards [data-nav-style=index]>i i:nth-child(2){height:23px;background:#bdaaff}
+#navCards [data-nav-style=index]>i i:last-child{background:#90ddd9}
+#navCards [data-nav-style=index]>i i:after{display:none}
+#navCards [data-nav-style=beam]>i{background:#100f15;box-shadow:inset 0 1px #ffffff24}
+#navCards [data-nav-style=beam]>i i:nth-child(2):after{
+  width:39px;height:23px;top:0;border-radius:0;background:linear-gradient(#ffd490a3,#ffb86700);
+  clip-path:polygon(32% 0,68% 0,100% 100%,0 100%)
+}
+#navCards [data-nav-style=beam]>i:after{content:"";position:absolute;top:0;width:16px;height:2px;border-radius:3px;background:#ffecca;box-shadow:0 1px 6px #ffcf86}
+#navCards [data-nav-style=ink]>i{background:#dcd9ed}
+#navCards [data-nav-style=ink]>i i:not(:nth-child(2)){background:#6c657e}
+#navCards [data-nav-style=ink]>i i:nth-child(2):after{background:#1e182d;box-shadow:-10px 0 0 -5px #1e182d}
+
+/* Keep hit boxes stationary. Both the main nav and the five-place demo
+   have a thin painted rail behind the buttons and an independent selector. */
+.navPaint{display:none;pointer-events:none}
+#navSample{height:46px;--menu-h:46px;position:relative;--tone:#c4baff;--luna:#dfc0ff}
+#nav[data-motion]:before,#nav[data-motion]:after{display:none}
+:where(#dock #nav,#navSample,.navDemo)[data-motion]{
+  --nav-color:#dde4fa;--nav-ink:#111722;--nav-off:#afb5c8;--nav-bg:#1d2231;
+  --gem:clamp(26px,calc(var(--menu-h) * .75),37px);
+  --nav-lift:0px;--nav-z:1.1;--nav-push:0px;
+}
+:is(#dock #nav,#navSample,.navDemo)[data-motion]{
+  display:grid;grid-template-columns:repeat(var(--slots),minmax(0,1fr));
+  padding:0;gap:0;touch-action:none;isolation:isolate;align-items:center
+}
+[data-motion]>.navPaint{display:block;position:absolute;inset:0;isolation:isolate;z-index:-1}
+.navRunner,.navNotch{position:absolute;left:0;top:0;width:calc(100% / var(--slots));height:100%}
+.navBase{position:absolute;inset:6% 0 10%;border-radius:40px;overflow:hidden}
+.navNotch{display:none}
+.navJewel{
+  position:absolute;display:block;top:50%;left:50%;translate:-50% -50%;border-radius:40px;
+  width:var(--gem);height:var(--gem);transition:width .19s var(--spring),scale .2s var(--spring),translate .19s var(--spring)
+}
+.navPaint.noSelection .navRunner{visibility:hidden}
+body :is(#dock #nav,#navSample,.navDemo)[data-motion] button{
+  min-width:0;width:100%;position:relative;height:100%;display:flex;align-items:center;
+  isolation:isolate;justify-content:center;color:var(--nav-off);padding:0;background:none;
+  transition:color .135s;cursor:pointer;outline-offset:-3px;border-radius:18px;
+  --lift:0px;--mag:1;--push:0px
+}
+body :is(#dock #nav,#navSample,.navDemo)[data-motion] button[hidden]{display:none}
+body :is(#dock #nav,#navSample,.navDemo)[data-motion] button[aria-current=true]{
+  color:var(--nav-color);--lift:var(--nav-lift);--mag:var(--nav-z);--push:var(--nav-push)
+}
+body :is(#dock #nav,#navSample,.navDemo)[data-motion][data-labels] button[aria-current=true]{--mag:1.25}
+body :is(#dock #nav,#navSample,.navDemo)[data-motion] button svg{
+  animation:none;width:18px;height:18px;flex:none;stroke-width:1.85;transform:none;
+  translate:var(--push) var(--lift);scale:var(--mag);opacity:1;
+  transition:translate .18s var(--spring),scale .18s var(--spring),color .115s;pointer-events:none
+}
+body :is(#dock #nav,#navSample,.navDemo)[data-motion] button b{
+  transform:none;translate:var(--push) var(--lift);transition:translate .19s var(--spring)
+}
+body :is(#dock #nav,#navSample,.navDemo)[data-motion] button span{
+  position:absolute;top:50%;left:50%;font-size:11px;line-height:1.1;letter-spacing:0;opacity:0;
+  white-space:nowrap;pointer-events:none;transform:translate(-50%,6px);filter:none;color:inherit;
+  transition:transform .2s var(--spring),opacity .24s
+}
+body :is(#dock #nav,#navSample,.navDemo)[data-motion][data-labels] button[aria-current=true] span{
+  transform:translate(-50%,5px);opacity:1;transition-duration:.2s,.14s
+}
+/* Simulate the built-in styles without issuing page commands. */
+#navSample:is([data-motion=classic],[data-motion=moon]){--nav-color:var(--tone)}
+#navSample[data-motion=classic] .navBase{border-radius:0;border-top:1px solid #ffffff14}
+#navSample[data-motion=classic] .navJewel{width:60%;background:#c4baff20}
+#navSample[data-motion=moon]{--nav-color:#fff}
+#navSample[data-motion=moon] .navBase{border-top:1px solid #fde8ff57;width:135%;left:-17.5%;top:-12%;border-radius:50% 50% 0 0/80% 80% 0 0;background:linear-gradient(#decaff15,transparent)}
+#navSample[data-motion=moon] .navJewel{translate:-50% calc(-50% + var(--curve)*var(--menu-h));background:#74539470;box-shadow:inset 0 0 0 1px #f3dcff66,0 0 12px #ac72ff50}
+body #navGallery #navSample[data-motion=moon] button:is([aria-current=true],[aria-current=false]){--lift:calc(var(--bend)*var(--menu-h))}
+body #navGallery #navSample:is([data-motion=classic],[data-motion=moon])[data-labels] button[aria-current=true]{--push:-14px}
+body #navGallery #navSample:is([data-motion=classic],[data-motion=moon])[data-labels] button[aria-current=true] span{transform:translate(2px,calc(-50% + var(--lift)))}
+#navSample:is([data-motion=classic],[data-motion=moon])[data-labels] .navJewel{width:min(100%,66px)}
+
+/* Floating island. The negative space and button ride the exact same path. */
+[data-motion=lagoon]{
+  --lagoon:#96f2d9;--nav-color:#082d2c;--nav-off:#bcd6d7;--nav-lift:calc(-.17 * var(--menu-h));--nav-z:1.06;
+}
+body.themed [data-motion=lagoon]{--lagoon:color-mix(in srgb,var(--theme-ink) 67%,#a2ffe1)}
+[data-motion=lagoon] .navBase{inset:14% 0 10%;background:none}
+[data-motion=lagoon] .navNotch{display:block}
+[data-motion=lagoon] .navNotch svg{
+  position:absolute;overflow:visible;height:100%;top:0;left:50%;translate:-50% 0;
+  width:min(110%,calc(var(--menu-h) * 1.64));stroke:none;fill:color-mix(in srgb,var(--lagoon) 15%,#0d141d)
+}
+[data-motion=lagoon] .noSelection .navBase{background:color-mix(in srgb,var(--lagoon) 15%,#0d141d)}
+[data-motion=lagoon] .noSelection .navNotch{display:none}
+[data-motion=lagoon] .navJewel{
+  translate:-50% calc(-50% + var(--nav-lift));background:linear-gradient(144deg,#effffa,var(--lagoon) 44%,color-mix(in srgb,var(--lagoon) 79%,#287c73));
+  box-shadow:inset 0 1px 1px #ffffffe0,0 2px 10px #0004,0 -3px 14px color-mix(in srgb,var(--lagoon) 19%,transparent)
+}
+[data-motion=lagoon][data-labels]{--nav-lift:calc(-.275 * var(--menu-h))}
+[data-motion=lagoon][data-labels] .navJewel{scale:1.055}
+body :is(#dock #nav,#navSample,.navDemo)[data-motion=lagoon][data-labels] button[aria-current=true] span{
+  color:var(--lagoon);transform:translate(-50%,calc(var(--menu-h) * .145));font-size:10px
+}
+
+/* Icy lens with a fixed highlight on the rim. No live backdrop filter. */
+[data-motion=lens]{--ice:#9fddff;--nav-off:#b2c5dd;--nav-color:#fff;--nav-z:1.14;--nav-lift:-1px}
+body.themed [data-motion=lens]{--ice:var(--theme-ink)}
+[data-motion=lens] .navBase{
+  background:linear-gradient(110deg,#09142d44,transparent 33%,#101a3288),linear-gradient(170deg,#fff1,transparent 60%),color-mix(in srgb,var(--ice) 14%,#0a1323);
+  box-shadow:0 1px 0 #fff2 inset,0 -1px #fff1 inset
+}
+[data-motion=lens] .navBase:before{
+  content:"";position:absolute;inset:-110% -5% -80%;rotate:-6deg;border-radius:50%;
+  background:linear-gradient(0deg,transparent 32%,color-mix(in srgb,var(--ice) 18%,transparent) 50%,transparent 53%)
+}
+[data-motion=lens] .navJewel{
+  width:min(98%,calc(var(--gem) * 1.41));height:calc(var(--gem) + 2px);translate:-50% calc(-50% - 1px);
+  background:radial-gradient(ellipse 95% 110% at 65% 125%,var(--ice),transparent 58%),
+    linear-gradient(156deg,#e9fdff61,transparent 43%,#93abf42c),color-mix(in srgb,var(--ice) 22%,#304480);
+  box-shadow:inset 0 0 0 1px #e6f8ff74,inset 0 1.5px 1px #fff9,inset 0 -2px 2px #bdedff59,
+    inset 5px 0 8px #fff2,0 3px 9px #05081966,0 0 16px color-mix(in srgb,var(--ice) 20%,transparent)
+}
+[data-motion=lens] .navJewel:before{
+  content:"";position:absolute;top:3px;left:17%;width:43%;height:2px;background:linear-gradient(100deg,transparent,#fff9,transparent);border-radius:100%
+}
+[data-motion=lens][data-labels] .navJewel{width:min(104%,66px);scale:1.03 1.12}
+body :is(#dock #nav,#navSample,.navDemo)[data-motion=lens][data-labels] button[aria-current=true]{--push:-14px;--mag:1.36}
+body :is(#dock #nav,#navSample,.navDemo)[data-motion=lens][data-labels] button[aria-current=true] span{transform:translate(2px,-58%)}
+
+/* A fan of individual paper tabs. Colors stay attached to module IDs. */
+[data-motion=index]{--nav-off:#18182b;--nav-color:#171727;--nav-z:1.05;--nav-lift:-2px}
+[data-motion=index] .navRunner{display:none}
+[data-motion=index] .navBase{inset:auto 0 2px;height:3px;background:#d3cce829}
+[data-motion=index] [data-value=home]{--paper:#b2b2ff}
+[data-motion=index] [data-value=music]{--paper:#ffad98}
+[data-motion=index] [data-value=mail]{--paper:#f6d383}
+[data-motion=index] [data-value=search]{--paper:#80dfc5}
+[data-motion=index] [data-value=todo]{--paper:#a4c9fa}
+[data-motion=index] [data-value=share]{--paper:#caa7ff}
+[data-motion=index] [data-value=auth]{--paper:#efa6c7}
+body :is(#dock #nav,#navSample,.navDemo)[data-motion=index] button{
+  --lift:calc(.073 * var(--menu-h));--mag:.93;--rise:31%;--paper-light:.69
+}
+body :is(#dock #nav,#navSample,.navDemo)[data-motion=index] button:after{
+  content:"";position:absolute;bottom:3px;width:min(calc(100% - 4px),98px);height:95%;z-index:-1;pointer-events:none;
+  border-radius:12px 12px 3px 3px;background:linear-gradient(160deg,#fff6,transparent 53%),var(--paper);
+  clip-path:inset(0 0 var(--rise) 0 round 12px 12px 3px 3px);translate:0 var(--rise);
+  box-shadow:inset 0 1px 0 #ffffff7a;opacity:var(--paper-light);
+  transition:translate .235s var(--spring),clip-path .235s var(--spring),opacity .18s
+}
+body :is(#dock #nav,#navSample,.navDemo)[data-motion=index] button:has(+button[aria-current=true]),
+body :is(#dock #nav,#navSample,.navDemo)[data-motion=index] button[aria-current=true]+button{--rise:26%;--lift:2px;--paper-light:.84}
+body :is(#dock #nav,#navSample,.navDemo)[data-motion=index] button[aria-current=true]{
+  --rise:10%;--paper-light:1;--lift:-1px;--mag:1.08
+}
+body :is(#dock #nav,#navSample,.navDemo)[data-motion=index][data-labels] button[aria-current=true]{
+  --rise:0%;--paper-light:1;--lift:calc(-.25 * var(--menu-h));--mag:1.08
+}
+body :is(#dock #nav,#navSample,.navDemo)[data-motion=index][data-labels] button[aria-current=true] span{
+  transform:translate(-50%,calc(.026 * var(--menu-h)));font-weight:650;font-size:10.5px
+}
+
+/* A moving light source, a soft cone and a pool of reflected light. */
+[data-motion=beam]{--beam:#ffd698;--nav-color:#fff3dc;--nav-off:#aaa7b6;--nav-z:1.15}
+body.themed [data-motion=beam]{--beam:var(--theme-ink);--nav-color:color-mix(in srgb,var(--beam) 45%,white)}
+[data-motion=beam] .navBase{inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#ffffff30 8% 92%,transparent)}
+[data-motion=beam] .navJewel{
+  top:0;translate:-50% 0;width:min(123%,106px);height:100%;border-radius:0;
+  background:radial-gradient(ellipse 70% 94% at 50% 0%,color-mix(in srgb,var(--beam) 55%,transparent),transparent),
+    linear-gradient(180deg,color-mix(in srgb,var(--beam) 28%,transparent),transparent);
+  mask-image:linear-gradient(#000 50%,transparent 100%);
+  clip-path:polygon(31% 0%,69% 0%,100% 100%,0% 100%)
+}
+[data-motion=beam] .navRunner:before,[data-motion=beam] .navRunner:after{content:"";position:absolute;left:50%;translate:-50% 0;border-radius:50px}
+[data-motion=beam] .navRunner:before{
+  z-index:1;top:-1px;height:3px;width:min(45%,37px);background:color-mix(in srgb,var(--beam) 53%,#fff);
+  box-shadow:0 0 5px var(--beam),0 3px 15px var(--beam)
+}
+[data-motion=beam] .navRunner:after{inset:0 auto 0 50%;width:150%;background:radial-gradient(ellipse 66% 50% at 50% 0%,color-mix(in srgb,var(--beam) 23%,transparent),transparent)}
+[data-motion=beam][data-labels]{--nav-lift:calc(-.15 * var(--menu-h))}
+body :is(#dock #nav,#navSample,.navDemo)[data-motion=beam][data-labels] button[aria-current=true]{--mag:1.17}
+body :is(#dock #nav,#navSample,.navDemo)[data-motion=beam][data-labels] button[aria-current=true] span{
+  color:var(--beam);transform:translate(-50%,calc(.15 * var(--menu-h)));font-size:10px
+}
+
+/* Ink. The carrier stretches along its direction of travel and rounds
+   off on landing. Bright paper gives the moving silhouette contrast. */
+[data-motion=ink]{--paper:#e9e6f6;--nav-off:#575567;--nav-color:white;--nav-lift:-1px;--nav-z:1.05}
+body.themed [data-motion=ink]{--paper:color-mix(in srgb,var(--theme-ink) 27%,#f7f4fd)}
+[data-motion=ink] .navBase{background:var(--paper);box-shadow:inset 0 1px 0 #fff9}
+[data-motion=ink] .navJewel{
+  width:min(94%,calc(var(--gem) - 2px));height:calc(var(--gem) - 2px);
+  translate:-50% calc(-50% - 1px);background:#191723;
+}
+[data-motion=ink][data-labels] .navJewel{width:min(92%,64px)}
+body :is(#dock #nav,#navSample,.navDemo)[data-motion=ink][data-labels] button[aria-current=true]{--push:-14px;--mag:1.06}
+body :is(#dock #nav,#navSample,.navDemo)[data-motion=ink][data-labels] button[aria-current=true] span{transform:translate(1px,-56%);font-weight:550}
+body #dock.narrow #nav:is([data-motion=lens],[data-motion=ink])[data-labels] button[aria-current=true]{--push:-11px;--mag:1}
+body #dock.narrow #nav:is([data-motion=lens],[data-motion=ink])[data-labels] button[aria-current=true] span{font-size:10px;transform:translate(0,-58%)}
+#dock.narrow #nav[data-motion=ink][data-labels] .navJewel{width:min(99%,60px)}
+@media(prefers-reduced-motion:reduce){
+  [data-motion] *,[data-motion] button:after,#navCards button{transition:none!important;animation:none!important}
+}

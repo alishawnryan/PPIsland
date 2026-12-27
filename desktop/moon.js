@@ -2,7 +2,8 @@
 // Shared by the native WebView and the offline study. Keep palette and style
 // independent, including on upgrades from profiles without a style key.
 function syncMoonWheel(slot){
-  if(body.dataset.skin==='moon')moonWheel.select(slot);
+  if(nav.dataset.motion)navThemes.sync(slot);
+  else if(body.dataset.skin==='moon')moonWheel.select(slot);
 }
 const moonWheel=(()=>{
   const styleKey=themeKey+'.skin';
@@ -29,6 +30,7 @@ const moonWheel=(()=>{
   function cancel(){
     if(track){track.effect.cancel();track=null}
   }
+  function reset(){cancel();last=-1;order='';gesture=null;swiped=false}
   function select(slot){
     const count=visibleModules.length,ids=visibleModules.join(','),changed=order!==ids;
     if(!changed&&slot===last&&(!track||mode==='open'&&!reduce.matches))return;
@@ -67,7 +69,7 @@ const moonWheel=(()=>{
     }
     last=slot;
   }
-  const canSlide=()=>body.dataset.skin==='moon'&&mode==='open'&&!drag&&!scrubbing&&!floating&&sizePanel.hidden&&calendarPanel.hidden;
+  const canSlide=()=>(body.dataset.skin==='moon'||nav.dataset.motion)&&mode==='open'&&!drag&&!scrubbing&&!floating&&sizePanel.hidden&&calendarPanel.hidden;
   nav.addEventListener('pointerdown',e=>{
     swiped=false;
     const tab=e.target.closest('button[data-value]');
@@ -147,7 +149,7 @@ const moonWheel=(()=>{
     body.dataset.skin=moon?'moon':'classic';
     $('#themeChoices [data-theme-id=default] .themeName').firstChild.nodeValue=moon?'夜紫':themes[0].name;
     for(const button of choices.children)button.setAttribute('aria-pressed',String(button.dataset.styleChoice===body.dataset.skin));
-    if(!moon){cancel();last=-1;order='';gesture=null;swiped=false}
+    if(!moon)reset();
     if(save){
       try{
         localStorage.setItem(styleKey,body.dataset.skin);
@@ -168,5 +170,5 @@ const moonWheel=(()=>{
     observer.observe(node,{attributes:true,attributeFilter:[attr]});
   document.addEventListener('visibilitychange',sync);
   queueMicrotask(sync);
-  return {select,look,watching:()=>active};
+  return {select,reset,look,watching:()=>active};
 })();

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>PP 灵动岛 · 底部导航动效</title>
+<style>
+%%NAVCSS%%
+:root{color-scheme:dark;--spring:cubic-bezier(.22,.94,.24,1.04);--line:#c8c7ff16}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:28px 20px;
+  color:#f9f7ff;background:radial-gradient(ellipse at 20% -32%,#322452,transparent 62%),#0b0b13;
+  font:14px/1.5 'Segoe UI','Microsoft YaHei UI',sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;position:relative;
+  border:none;color:inherit;background:none;padding:0;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid #e6cdff;outline-offset:2px}
+button svg{pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
+main{width:min(820px,100%);min-width:0}
+.brand{display:flex;align-items:center;color:#cec2eb;font-size:13px;line-height:20px;font-weight:600;letter-spacing:.55px;gap:9px}
+.brand svg{width:22px;height:22px;fill:#d4bfff}
+header{display:flex;align-items:end;justify-content:space-between;margin:11px 0 23px;gap:14px;flex-wrap:wrap}
+h1{font-size:32px;font-weight:650;line-height:1.25;margin:0 0 8px;letter-spacing:1px}
+p{margin:0;color:#afadbf;font-size:13px}
+.controls{display:flex;align-items:center;gap:21px;margin-bottom:2px}
+.controls button{font-size:13px;font-weight:500}
+#link{color:#d2ccde}
+#link i{width:31px;height:18px;border-radius:15px;background:#484654}
+#link i:after{content:"";display:block;background:#f8f6ff;width:14px;height:14px;border-radius:50%;margin:2px;transition:translate .18s var(--spring)}
+#link[aria-pressed=true] i{background:#bca3ff}
+#link[aria-pressed=true] i:after{translate:13px 0;background:#20152f}
+#play{height:38px;min-width:108px;padding:0 14px;background:#e2d5ff;color:#211437;border-radius:28px;font-weight:600;transition:background-color .18s}
+#play:hover{background:white}
+#play svg{fill:currentColor;width:14px;height:14px}
+#collection{border-radius:24px;box-shadow:inset 0 0 0 1px #ffffff17;background:linear-gradient(132deg,#191726,#101018 69%);padding:0 26px}
+article{display:grid;grid-template-columns:180px minmax(0,1fr);align-items:center;gap:24px;min-height:101px}
+article+article{border-top:1px solid var(--line)}
+h2{display:flex;gap:10px;align-items:baseline;font-size:17px;line-height:1.3;font-weight:550;margin:0 0 6px}
+h2 small{font:500 11px/1 Consolas,monospace;color:#ada4c2;letter-spacing:.7px}
+article p{font-size:12px;color:#a4a0b8}
+.navDemo{position:relative;--slots:7;--menu-h:46px;height:var(--menu-h);user-select:none}
+footer{display:flex;justify-content:space-between;margin:17px 4px 0;font-size:12px;color:#88859e;gap:10px;flex-wrap:wrap}
+footer span{color:#c5bdd6}
+@media(max-width:760px){
+  article{grid-template-columns:140px minmax(0,1fr);gap:13px}
+  #collection{padding:0 18px}
+  article p{font-size:11px}
+  .navDemo{--menu-h:43px}
+}
+@media(max-width:670px){
+  body{padding:21px 10px}
+  main{max-width:530px}
+  header{align-items:center;margin:10px 7px 17px}
+  .brand{padding-left:7px}
+  h1{font-size:25px}
+  header p{font-size:12px}
+  .controls{margin-left:auto}
+  article{grid-template-columns:minmax(0,1fr);padding:16px 0 12px;gap:13px}
+  article>div:first-child{display:flex;align-items:center;gap:13px}
+  h2{margin:0;font-size:15px}
+  #collection{padding:0 13px}
+  .navDemo{--menu-h:40px}
+}
+@media(max-width:465px){
+  body .navDemo:is([data-motion=lens],[data-motion=ink])[data-labels] button[aria-current=true]{--push:0px}
+  body .navDemo:is([data-motion=lens],[data-motion=ink])[data-labels] button[aria-current=true] span{display:none}
+}
+</style>
+<main>
+  <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.8 17a10 10 0 0 1-15-11A10 10 0 1 0 18.8 17Z"/><path d="M15 1c.9 5.2 1.5 5.9 6.7 6.8-5.2.8-5.8 1.5-6.7 6.7-.9-5.2-1.5-5.9-6.7-6.7C13.5 6.9 14 6.2 15 1"/></svg>PP 灵动岛</div>
+  <header>
+    <div><h1>底部导航</h1><p>滑过图标或按住横拖，对比五种切换动效。</p></div>
+    <div class="controls"><button id="link" aria-pressed="true"><i></i>联动预览</button><button id="play" aria-pressed="false"></button></div>
+  </header>
+  <div id="collection"></div>
+  <footer><span>在灵动岛的「设置 → 主题 → 底部导航」中应用</span>离线预览 · 不会更改当前设置</footer>
+</main>
+<script>
+'use strict';
+%%NAVJS%%
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const rows=[],names=Object.keys(toolsList),play=$('#play'),link=$('#link');
+const intros=['圆钮浮起，底座下沉','透镜掠过，图标放大','抽出彩签，邻项轻抬','暖光沿顶边追随','轻拉成线，落点收圆'];
+let sync=true,timer=0,current=3;
+function choose(row,i,anim=true){
+  row.tabs.forEach((tab,n)=>tab.setAttribute('aria-current',String(i===n)));
+  row.track.select(i,row.id,row.tabs.length,'show',anim);
+}
+function show(row,i){
+  current=i;
+  for(const other of rows)if(sync||row===other)choose(other,i);
+}
+function autoplay(on){
+  clearInterval(timer);timer=0;
+  play.setAttribute('aria-pressed',String(on));
+  play.innerHTML=icon(on?'pause':'play')+(on?'暂停演示':'自动演示');
+  if(on){
+    const tick=()=>{
+      current=(current+1)%names.length;
+      for(const row of rows)choose(row,current);
+    };
+    tick();timer=setInterval(tick,1100);
+  }
+}
+navigationStyles.slice(1).forEach(([id,name],n)=>{
+  const art=document.createElement('article');
+  art.innerHTML='<div><h2><small>0'+(n+1)+'</small>'+name+'</h2><p>'+intros[n]+'</p></div>'+
+    '<div role="group" aria-label="'+name+'" class="navDemo" data-motion="'+id+'">'+
+    names.map(key=>'<button data-value="'+key+'" aria-label="'+toolsList[key]+'">'+icon(key)+'<span>'+toolsList[key]+'</span></button>').join('')+'</div>';
+  $('#collection').append(art);
+  const bar=art.lastElementChild;
+  const row={id,bar,tabs:[...bar.children],track:createNavTrack(bar)};
+  rows.push(row);choose(row,current,false);
+  function hover(i){
+    if(timer)autoplay(false);
+    bar.setAttribute('data-labels','pointer');
+    show(row,i);
+  }
+  row.tabs.forEach((btn,i)=>{
+    btn.onpointerenter=btn.onclick=btn.onfocus=()=>hover(i);
+    btn.onkeydown=e=>{
+      if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+      e.preventDefault();
+      row.tabs[(i+names.length+(e.key==='ArrowRight'?1:-1))%names.length].focus();
+    };
+  });
+  bar.onpointermove=e=>{
+    if(e.pointerType!=='touch'&&!(e.buttons&1))return;
+    const rect=bar.getBoundingClientRect();
+    hover(clamp(Math.floor((e.clientX-rect.left)*names.length/rect.width),0,names.length-1));
+  };
+  bar.onpointerleave=bar.onpointercancel=bar.onfocusout=()=>bar.removeAttribute('data-labels');
+});
+link.onclick=()=>{
+  sync=!sync;link.setAttribute('aria-pressed',String(sync));
+  if(sync)show(null,current);
+};
+play.onclick=()=>autoplay(!timer);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)autoplay(false)});
+autoplay(false);
+</script>
+</html>

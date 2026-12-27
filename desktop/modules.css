@@ -3,8 +3,8 @@
 #dock #nav.noSlot:after{opacity:0}
 #dock #nav button[hidden]{display:none}
 #dock #nav button{min-width:0}
-#dock.narrow #nav[data-labels] button svg{translate:-12px}
-#dock.narrow #nav[data-labels] button span{transform:translate(0,0);letter-spacing:0}
+#dock.narrow #nav:where(:not([data-motion]))[data-labels] button svg{translate:-12px}
+#dock.narrow #nav:where(:not([data-motion]))[data-labels] button span{transform:translate(0,0);letter-spacing:0}
 #sizePanel #sizeTitle{gap:1px}
 #sizePanel #sizeTitle button{padding:0 5px;gap:3px}
 #sizePanel #sizeTitle svg{width:13px;height:13px}

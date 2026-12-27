@@ -66,10 +66,11 @@ function glide(el,opening,side,prior,pace){
   if(was)releasePanel(was);
   if(!opening&&from<.012)return;
   const w=geometry.w||area.offsetWidth,h=geometry.h||nav.offsetTop;
-  const inset=geometry.g??nav.offsetLeft,orbit=body.dataset.skin==='moon';
+  const style=nav.dataset.motion,inset=geometry.g??nav.offsetLeft,orbit=!style&&body.dataset.skin==='moon';
   const slot=visibleModules.indexOf(el.id);
-  const half=(geometry.menu||nav.offsetHeight)*(.5+(orbit?moonBend(slot,visibleModules.length):0))-1;
-  const x=slot<0?0:inset+(w-2*inset)*(slot+.5)/visibleModules.length-w/2-(!orbit&&nav.hasAttribute('data-labels')&&!dock.classList.contains('narrow')?15:0);
+  const bend=orbit?moonBend(slot,visibleModules.length):style==='lagoon'?-.2:style==='index'?-.1:0;
+  const half=(geometry.menu||nav.offsetHeight)*(.5+bend)-1;
+  const x=slot<0?0:inset+(w-2*inset)*(slot+.5)/visibleModules.length-w/2-(!orbit&&!style&&nav.hasAttribute('data-labels')&&!dock.classList.contains('narrow')?15:0);
   // Reverse without resetting position or velocity. Stronger acceleration
   // pulls a retreating page back into view during the first few refreshes.
   const v=prior?.speed??(opening ? .020:-.005);
