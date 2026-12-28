@@ -2,13 +2,20 @@
 // Each style paints the same fixed button grid. The gallery owns a duplicate
 // set of icons with no app actions, so trying a tab can't change the page.
 const navThemes=(()=>{
-  const storageKey=themeKey+'.navigation.v1';
   const choices=navigationStyles;
-  let current='native';
-  try{
-    const saved=localStorage.getItem(storageKey);
-    if(choices.some(([id])=>id===saved))current=saved;
-  }catch{}
+  let current='native',storageKey;
+  function useSkin(){
+    // Classic and Moon keep the original preference. The two full themes
+    // have independent overrides, so changing a skin never clears a layout.
+    const tag=body.dataset.duo;
+    storageKey=themeKey+'.navigation.v1'+(tag?'.'+tag:'');
+    current='native';
+    try{
+      const saved=localStorage.getItem(storageKey);
+      if(choices.some(([id])=>id===saved))current=saved;
+    }catch{}
+    paint(false);
+  }
   const entry=document.createElement('button');
   entry.id='openNavThemes';entry.type='button';
   entry.setAttribute('aria-controls','navGallery');entry.setAttribute('aria-expanded','false');
@@ -34,7 +41,7 @@ const navThemes=(()=>{
   const live=createNavTrack(nav),demo=createNavTrack(sample);
   let index=2;
   function sync(slot){
-    live.select(slot,current,visibleModules.length,visibleModules.join(','),mode==='open');
+    live.select(slot,nav.dataset.motion||current,visibleModules.length,visibleModules.join(','),mode==='open');
   }
   function showSample(next,animate=true){
     index=clamp(next,0,sampleCount-1);
@@ -46,12 +53,13 @@ const navThemes=(()=>{
   }
   function paint(save){
     const [id,name,tip]=choices.find(([key])=>key===current);
-    entry.querySelector('span').textContent=name;
+    const effective=id==='native'&&body.dataset.duo?body.dataset.duo:id;
+    entry.querySelector('span').textContent=effective===id?name:'随主题 · '+choices.find(([key])=>key===effective)[1];
     $('#navCaption').textContent=tip;
     for(const card of cards.children)card.setAttribute('aria-pressed',String(card.dataset.navStyle===id));
     live.reset();demo.reset();
-    if(id==='native')delete nav.dataset.motion;
-    else nav.dataset.motion=id;
+    if(effective==='native')delete nav.dataset.motion;
+    else nav.dataset.motion=effective;
     if(save){
       moonWheel.reset();
       syncMoonWheel(visibleModules.indexOf(page));
@@ -111,6 +119,6 @@ const navThemes=(()=>{
     if(themePanel.hidden||sizePanel.hidden)toggle(false,false);
   });
   for(const el of [sizePanel,themePanel])watch.observe(el,{attributes:true,attributeFilter:['hidden']});
-  paint(false);
-  return {sync};
+  useSkin();
+  return {sync,useSkin};
 })();

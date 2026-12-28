@@ -1,4 +1,4 @@
-// Playback state and the three transport controls for CloudMusic only.
+// Playback state, transport and current-track heart for CloudMusic only.
 using System.Collections.Concurrent;
 using System;
 using System.Collections.Generic;
@@ -66,10 +66,85 @@ internal static class PlayerReader {
         try{return root.FindFirst(TreeScope.TreeScope_Descendants,cond);}
         finally{Marshal.ReleaseComObject(cond);}
     }
+    // Only a named heart in the same row as the NetEase minibar can be
+    // acted on. The nearby 'collect' command opens a playlist picker.
+    static IUIAutomationElement heart;
+    static bool? liked;
+    static string heartToken;
+    static long readHeartAt;
+    static void ForgetHeart(){
+        heart=null;liked=null;readHeartAt=0;heartToken=null;
+    }
+    internal static bool? HeartLabel(string description){
+        if(String.IsNullOrWhiteSpace(description))return null;
+        string action=description.Split('(','（')[0].Trim();
+        if(action=="喜欢"||action=="添加喜欢"||action=="添加到我喜欢的音乐")return false;
+        if(action=="取消喜欢"||action=="已喜欢"||action=="取消我喜欢"||action=="从我喜欢的音乐中移除")return true;
+        return null;
+    }
+    static bool InBar(tagRECT b,tagRECT anchor){
+        int w=b.right-b.left,h=b.bottom-b.top;
+        return w>=10&&w<80&&h>=10&&h<80&&b.right<anchor.left&&
+            Math.Abs(b.top+b.bottom-anchor.top-anchor.bottom)<=44;
+    }
+    static IUIAutomationInvokePattern ReadHeart(bool fresh,out bool? state){
+        state=null;
+        try{
+            if(root==null||play==null||play.CurrentAutomationId!="btn_pc_minibar_play")return null;
+            var anchor=play.CurrentBoundingRectangle;
+            if(fresh)heart=null;
+            if(heart==null){
+                var condition=ui.CreatePropertyCondition(30003,50006); // Image
+                var icons=root.FindAllBuildCache(TreeScope.TreeScope_Descendants,condition,cache);
+                try{
+                    for(int i=0;i<icons.Length;i++){
+                        var item=icons.GetElement(i);
+                        string label=item.CachedName??"";
+                        if((label.IndexOf("like",StringComparison.OrdinalIgnoreCase)>=0||label.Contains("喜欢"))&&
+                           InBar(item.CachedBoundingRectangle,anchor)){
+                            if(heart!=null){heart=null;return null;}
+                            heart=item;
+                        }else Marshal.ReleaseComObject(item);
+                    }
+                }finally{Marshal.ReleaseComObject(icons);Marshal.ReleaseComObject(condition);}
+            }
+            if(heart==null||!InBar(heart.CurrentBoundingRectangle,anchor)){heart=null;return null;}
+            var child=heart.GetCurrentPattern(10018) as IUIAutomationLegacyIAccessiblePattern;
+            var status=HeartLabel(child==null?null:child.CurrentDescription);
+            if(!status.HasValue){heart=null;return null;}
+            var button=ui.ControlViewWalker.GetParentElement(heart);
+            if(button==null||button.CurrentControlType!=50000||button.CurrentIsEnabled!=1||
+                !InBar(button.CurrentBoundingRectangle,anchor)||
+                !(button.CurrentName??"").StartsWith(heart.CurrentName,StringComparison.OrdinalIgnoreCase)){
+                heart=null;return null;
+            }
+            var invoke=button.GetCurrentPattern(10000) as IUIAutomationInvokePattern;
+            if(invoke!=null)state=status;
+            return invoke;
+        }catch{heart=null;return null;}
+    }
+    static bool ChangeHeart(bool want,string token){
+        if(token==null||token!=heartToken||!liked.HasValue||liked.Value==want)return false;
+        bool? before;
+        var invoke=ReadHeart(true,out before);
+        if(invoke==null||before!=liked||before==want||Title(active)!=lastTitle)return false;
+        if(validateOnly)return true;
+        // Never retry a toggle. Only report success after observing the new
+        // accessible state, including when the client replaces the icon.
+        invoke.Invoke();
+        heart=null;readHeartAt=0;
+        for(int i=0;i<9;i++){
+            Thread.Sleep(125);
+            if(Title(active)!=lastTitle)return false;
+            ReadHeart(false,out liked);
+            if(liked==want)return Title(active)==lastTitle;
+        }
+        return false;
+    }
     static object Read(){
         var owned=new HashSet<int>();
         foreach(var p in Process.GetProcessesByName("cloudmusic"))using(p){owned.Add(p.Id);}
-        if(owned.Count==0)return null;
+        if(owned.Count==0){ForgetHeart();return null;}
         IntPtr win=IntPtr.Zero;int best=-1;
         EnumWindows((h,unused)=>{
             int pid;GetWindowThreadProcessId(h,out pid);
@@ -83,15 +158,16 @@ internal static class PlayerReader {
             if(rank>best){best=rank;win=h;}
             return true;
         },IntPtr.Zero);
-        if(win==IntPtr.Zero)return null;
+        if(win==IntPtr.Zero){ForgetHeart();return null;}
         string title=Title(win);
         if(active!=win||root==null){
-            active=win; root=ui.ElementFromHandle(win);
+            ForgetHeart();active=win; root=ui.ElementFromHandle(win);
             refreshAt=readAt=0; play=list=null; lastLine=null;
         }
         if(lastTitle!=title){
-            lastTitle=title;lastLine=null;refreshAt=readAt=0;
+            ForgetHeart();lastTitle=title;lastLine=null;refreshAt=readAt=0;
         }
+        if(heartToken==null)heartToken=Guid.NewGuid().ToString("N");
         bool hidden=!IsWindowVisible(win);
         bool minimized=IsIconic(win)||hidden;
         PlaybackBar.Prepare(win,diagnostic);
@@ -114,6 +190,11 @@ internal static class PlayerReader {
             catch(COMException){list=null;lastLine=null;refreshAt=0;}
             readAt=clock.ElapsedMilliseconds+420;
         }
+        if(diagnostic||clock.ElapsedMilliseconds>=readHeartAt){
+            ReadHeart(false,out liked);
+            readHeartAt=clock.ElapsedMilliseconds+(liked.HasValue?1150:4000);
+            if(diagnostic)Console.WriteLine("NetEase heart: "+(!liked.HasValue?"unavailable":liked.Value?"liked":"not liked"));
+        }
         var ratio=PlaybackBar.Read(win,root.CurrentBoundingRectangle,minimized,diagnostic);
         if(diagnostic){
             PlaybackBar.Inspect(win);
@@ -121,8 +202,9 @@ internal static class PlayerReader {
                 try{var target=Transport(cmd);Console.WriteLine(cmd+": "+(target==null?"missing":target.CurrentName+" enabled="+target.CurrentIsEnabled));}catch(Exception ex){Console.WriteLine(cmd+" "+ex.GetType().Name);}
             }
         }
+        if(Title(win)!=title){ForgetHeart();return null;}
         bool seekable=ratio.HasValue&&PlaybackBar.Ready(win);
-        return new {title,ratio,playing,audible,line=diagnostic?null:lastLine,hasLine=lastLine!=null,minimized,hidden,seekable,validateOnly};
+        return new {title,ratio,playing,audible,liked,heartToken=liked.HasValue?heartToken:null,line=diagnostic?null:lastLine,hasLine=lastLine!=null,minimized,hidden,seekable,validateOnly};
     }
 
     // The web page cannot choose a process, element or keyboard shortcut.
@@ -183,6 +265,8 @@ internal static class PlayerReader {
                 if(!String.Equals(p.ProcessName,"cloudmusic",StringComparison.OrdinalIgnoreCase))return false;
             }
             if(Title(active)!=lastTitle)return false;
+            if(cmd.StartsWith("like:",StringComparison.Ordinal)||cmd.StartsWith("unlike:",StringComparison.Ordinal))
+                return ChangeHeart(cmd[0]=='l',cmd.Substring(cmd.IndexOf(':')+1));
             if(cmd.StartsWith("seek:",StringComparison.Ordinal)){
                 int units;
                 return Int32.TryParse(cmd.Substring(5),out units)&&units>=0&&units<=1000000&&

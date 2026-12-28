@@ -1,0 +1,41 @@
+/* Preview surround. No Wallpaper module or display settings from the installed app. */
+body[data-duo]{background:var(--night);color:var(--fg);letter-spacing:.15px}
+body[data-duo] :is(.wallpaper,#stars,.twilight,#windowBar,#demo,#showDemo,#guide){display:none!important}
+.duoStage,.duoStage>div{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.duoStage>div{opacity:0;transition:opacity .47s ease-in-out}
+.duoStage canvas{width:100%;height:100%;object-fit:cover;object-position:center}
+[data-duo=lens] #iceBend,[data-duo=beam] #lightBend{opacity:1}
+#duoTop,#duoBottom{position:fixed;z-index:12;display:flex;align-items:center;letter-spacing:.25px}
+#duoTop{top:clamp(20px,4.7vh,56px);left:clamp(24px,4vw,96px);right:clamp(24px,4vw,96px);justify-content:space-between}
+#duoTop .duoBrand,.duoAudio,.duoSwitch,#duoShapes,#duoBottom button,#duoTop button{display:flex;align-items:center}
+.duoBrand{font-weight:600;font-size:16px;gap:10px}
+.duoBrand svg{width:25px;height:25px;color:var(--spark)}
+.duoBrand span{border-left:1px solid #ffffff40;padding-left:14px;margin-left:3px;color:var(--pale);font-size:12px;font-weight:400;line-height:14px}
+.duoAudio{gap:16px;font-size:12.5px;color:var(--pale)}
+#duoStatus{display:flex;align-items:center;gap:8px}
+#duoStatus:before{content:'';width:6px;height:6px;background:var(--spark);box-shadow:0 0 9px var(--spark);border-radius:9px}
+#duoTop #duoConnect{padding:9px 15px;border:1px solid var(--stroke);background:var(--wash);border-radius:24px;color:var(--spark);font-weight:550}
+#duoTop .duoSwitch{position:absolute;left:50%;transform:translateX(-50%)}
+.duoSwitch,#duoShapes{border-radius:32px;background:#07101e61;padding:5px;gap:4px;box-shadow:0 6px 25px -4px #0106141a,inset 0 1px #ffffff18,inset 0 0 0 1px #ffffff24;backdrop-filter:blur(14px)}
+.duoSwitch button,#duoShapes button{border-radius:25px;height:38px;gap:9px;width:111px;font-size:14px;font-weight:500;letter-spacing:1px;justify-content:center;color:#fffc;transition:color .22s,background .25s,scale .15s}
+.duoSwitch button svg,#duoShapes button svg{stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;width:18px;height:18px;fill:none}
+.duoSwitch button[aria-pressed=true]{color:var(--deep);background:linear-gradient(165deg,var(--fg),var(--spark));box-shadow:0 2px 14px var(--aura);font-weight:650}
+.duoSwitch button:not([aria-pressed=true]):hover,#duoShapes button:hover,#duoTop #duoConnect:hover{color:white;background:#ffffff20}
+.duoSwitch button:active,#duoShapes button:active{scale:.955}
+#duoBottom{bottom:clamp(24px,7.2vh,105px);flex-direction:column;left:50%;transform:translateX(-50%);gap:16px}
+#duoHint{font-size:12.5px;letter-spacing:.8px;color:#ffffffbb;margin:0;text-shadow:0 2px 6px #03061680;white-space:nowrap}
+#duoShapes button{width:93px;height:34px;font-size:13px;gap:7px}
+#duoShapes button[aria-pressed=true]{color:var(--spark);background:var(--wash);box-shadow:inset 0 0 0 1px var(--stroke)}
+body[data-duo] #dock{top:calc(47.7dvh - var(--ui-h)/2)!important;transition:translate .225s cubic-bezier(.18,.78,.22,1)}
+body[data-duo] #dock:is([data-mode=compact],[data-mode=edge],[data-mode=idle]){translate:0 calc((var(--ui-h) - var(--compact-h)) / 2)}
+body[data-duo] #dock[data-mode=edge]{translate:0 calc(var(--ui-h) / 2 - 4px)}
+body[data-duo]:has(#sizePanel:not([hidden])) #dock{top:9px!important;translate:none!important}
+body[data-duo]:has(#sizePanel:not([hidden])) :is(#duoTop,#duoBottom){display:none}
+body[data-duo] #sizePanel #themePanel>:is(#skinChoices,#themeChoices,#openNavThemes){display:none}
+body[data-duo] #themePanel .duoSwitch{margin:18px auto 12px;width:fit-content}
+body[data-duo] #feedback{bottom:clamp(124px,21vh,220px);background:var(--scene);color:var(--fg)}
+body[data-duo] #sizePanel[data-section=themes]{top:clamp(6px,calc(var(--ui-h) + 26px),100dvh - 282px)!important}
+@media(max-width:790px){.duoBrand span,#duoStatus{display:none}#duoTop .duoSwitch{position:static;transform:none}.duoSwitch button{width:90px}.duoBrand{font-size:13px}}
+@media(max-width:620px){#duoTop{justify-content:center}.duoBrand,#duoTop .duoBrand,.duoAudio{display:none}}
+@media(max-height:590px){#duoTop{top:8px}#duoBottom{bottom:10px}#duoHint{display:none}}
+@media(prefers-reduced-motion:reduce){body[data-duo] *{transition:none!important;animation:none!important}}

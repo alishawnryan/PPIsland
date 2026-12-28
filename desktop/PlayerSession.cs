@@ -119,7 +119,8 @@ internal sealed class PlayerSession:IDisposable {
     readonly object gate=new object();
     Process worker;
     volatile bool closed;
-    string title,trackId;
+    string title,trackId,heartToken;
+    bool? liked;
     long last,command;
     int commandId;
     public PlayerSession(Action<object> callback,bool check=false){
@@ -160,11 +161,15 @@ internal sealed class PlayerSession:IDisposable {
                             }
                             var name=raw==null?null:raw["title"] as string;
                             var track=name==null?null:list.Match(name);
-                            lock(gate){title=name;trackId=track==null?null:track.id;last=watch.ElapsedMilliseconds;}
+                            lock(gate){
+                                title=name;trackId=track==null?null:track.id;last=watch.ElapsedMilliseconds;
+                                heartToken=raw!=null&&raw.ContainsKey("heartToken")?raw["heartToken"] as string:null;
+                                liked=raw!=null&&raw.ContainsKey("liked")?raw["liked"] as bool?:null;
+                            }
                             send(new {type="sample",raw,track});
                         }
                     } finally{
-                        lock(gate){worker=null;title=trackId=null;commandId=0;}
+                        lock(gate){worker=null;title=trackId=heartToken=null;liked=null;commandId=0;}
                         try{if(!p.HasExited)p.Kill();}catch{}
                     }
                 }
@@ -181,7 +186,7 @@ internal sealed class PlayerSession:IDisposable {
             try{if(!worker.HasExited)worker.Kill();}catch{}
         }
     }
-    public async void Control(int id,string action,string expected,double ratio){
+    public async void Control(int id,string action,string expected,double ratio,string token=null){
         bool resume=action=="play"&&String.IsNullOrEmpty(expected);
         if(action=="play"||action=="pause"){
             lock(gate){
@@ -193,12 +198,15 @@ internal sealed class PlayerSession:IDisposable {
             }
         }
         lock(gate){
+            bool changeHeart=(action=="like"||action=="unlike")&&token!=null&&token==heartToken&&
+                liked.HasValue&&liked.Value!=(action=="like");
             if(!closed&&worker!=null&&(resume||title!=null&&title==expected)&&watch.ElapsedMilliseconds-last<3100&&
-               (action=="play"||action=="pause"||action=="prev"||action=="next"||action=="seek"&&ratio>=0&&ratio<=1)&&
+               (changeHeart||action=="play"||action=="pause"||action=="prev"||action=="next"||action=="seek"&&ratio>=0&&ratio<=1)&&
                (commandId==0||watch.ElapsedMilliseconds-command>4400)){
                 try{
                     commandId=id;command=watch.ElapsedMilliseconds;
                     if(resume)action="resume";
+                    if(changeHeart)action+=":"+heartToken;
                     if(action=="seek")action="seek:"+((int)Math.Round(ratio*1000000)).ToString(System.Globalization.CultureInfo.InvariantCulture);
                     worker.StandardInput.WriteLine(id.ToString()+"|"+action);
                     worker.StandardInput.Flush();

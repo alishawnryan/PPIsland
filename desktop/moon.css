@@ -1,4 +1,4 @@
-/* The two interface styles are independent of the six palette swatches. */
+/* Classic and Moon retain their palette. Ice and Beam use coordinated materials. */
 #skinChoices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 8px}
 #skinChoices button{
   display:flex;align-items:center;gap:6px;min-width:0;position:relative;isolation:isolate;
@@ -138,12 +138,12 @@ body[data-skin=moon] :is(#sizePanel,#calendarPanel){background:radial-gradient(e
 body[data-skin=moon] #dock #mini{
   background:radial-gradient(ellipse 85% 100% at 52% 27%,#5a2f6e16,transparent 94%);
 }
-body[data-skin=moon] #dock #mini[data-primary=music]{
+body[data-eyes] #dock #mini[data-primary]{
   --eye-size:clamp(24px,calc(var(--compact-h) - 10px),43px);
   padding-left:calc(var(--eye-size) + 15px);
 }
-body[data-skin=moon] #mini[data-primary=music] #miniArt{visibility:hidden}
-body[data-skin=moon] #mini[data-primary=music] #moonOrb{
+body[data-eyes] #mini[data-primary=music] #miniArt{visibility:hidden}
+body[data-eyes] #mini[data-primary] #moonOrb{
   position:absolute;left:8px;top:50%;translate:0 -50%;width:var(--eye-size);aspect-ratio:1;
   display:block;border-radius:50%;pointer-events:none;
   background:radial-gradient(ellipse 62% 47% at 37% 1%,#ffffff20,transparent 85%),
@@ -153,7 +153,8 @@ body[data-skin=moon] #mini[data-primary=music] #moonOrb{
 #moonOrb .gaze{display:flex;align-items:center;justify-content:center;gap:14%;width:100%;height:100%;transition:transform 82ms ease-out}
 #moonOrb .gaze i{
   display:block;width:9%;height:25%;border-radius:50% / 21%;
-  background:linear-gradient(#fff,#f9eaff 60%,#dbafff);box-shadow:0 0 4px #df9bffb8,0 0 7px #ae45ff7a;
+  background:linear-gradient(#fff,#fff 40%,var(--orb-glint,#dbafff));box-shadow:0 0 5px var(--orb-glint,#df9bffb8);
+
 }
 #moonOrb.watching .gaze i{animation:lunaBlink 6.7s infinite}
 @keyframes lunaBlink{0%,69%,72.5%,100%{scale:1}70.5%{scale:1.1 .11}}
@@ -237,3 +238,9 @@ body[data-skin=moon] #dock #auth .authModes button[aria-pressed=true]{background
 body[data-skin=moon] #dock #auth #authAdd{color:var(--luna)}
 body[data-skin=moon] #dock #music .controls #play:hover{scale:1.075;box-shadow:0 0 20px var(--frost)}
 body[data-skin=moon] #dock #music .controls #play:active{scale:.94}
+/* The compact companion is an independent choice, including when another
+   module leads the menu. Leave room for its summary and never hide its text. */
+body[data-eyes] #mini:not([data-primary=music]) #compactSummary{justify-content:flex-start}
+body[data-eyes] #mini:not([data-primary=music]) .compactPart:first-of-type svg{display:none}
+body[data-eyes] #mini:not([data-primary=music]) #compactSummary img{max-width:24%}
+body[data-eyes][data-duo] #mini[data-primary] #moonOrb{box-shadow:0 0 0 1px var(--stroke),0 0 10px var(--aura),inset 0 1px 2px #fff4,inset 0 -1px 2px var(--aura)}

@@ -347,7 +347,7 @@ internal sealed partial class Island:Window {
                 double ratio=-1;
                 if(action=="seek"&&msg.ContainsKey("ratio")&&(msg["ratio"] is int||msg["ratio"] is decimal||msg["ratio"] is double))
                     ratio=Convert.ToDouble(msg["ratio"]);
-                player.Control(id,action,msg["title"] as string,ratio);
+                player.Control(id,action,msg["title"] as string,ratio,msg.ContainsKey("heartToken")?msg["heartToken"] as string:null);
             }
             if(type=="lyrics")player.Lyrics(id,msg["trackId"] as string);
         }catch(Exception ex){Log("message",ex);}

@@ -68,6 +68,7 @@ function glide(el,opening,side,prior,pace){
   const w=geometry.w||area.offsetWidth,h=geometry.h||nav.offsetTop;
   const style=nav.dataset.motion,inset=geometry.g??nav.offsetLeft,orbit=!style&&body.dataset.skin==='moon';
   const slot=visibleModules.indexOf(el.id);
+  const ice=body.dataset.duo==='lens',spot=body.dataset.duo==='beam';
   const bend=orbit?moonBend(slot,visibleModules.length):style==='lagoon'?-.2:style==='index'?-.1:0;
   const half=(geometry.menu||nav.offsetHeight)*(.5+bend)-1;
   const x=slot<0?0:inset+(w-2*inset)*(slot+.5)/visibleModules.length-w/2-(!orbit&&!style&&nav.hasAttribute('data-labels')&&!dock.classList.contains('narrow')?15:0);
@@ -89,10 +90,23 @@ function glide(el,opening,side,prior,pace){
     const limit=Math.max(0,1-p.sx)*(w/2-6);
     p.tx=clamp(p.origin*(1-p.sx)+p.arc*w*(orbit ? .11 : .21)*s*k,-limit,limit);
     p.ty=k*(h/2+half*k**(orbit?3:5));
+    if(ice){
+      // A thin refraction rises from the glass lens and settles horizontally.
+      p.sx=s*(1-.70*k*k)+.068*Math.sin(Math.PI*s);
+      p.sy=s*(1-.49*k);
+      p.tx=p.origin*(1-p.sx)+p.arc*w*.15*s*k;
+      p.ty=(1-p.sy)*(h/2+half*k*k);
+    }else if(spot){
+      // A narrow column of light unfolds vertically first, then fans outward.
+      p.sx=s*(1-.86*k);
+      p.sy=s*(1+.79*k);
+      p.tx=p.origin*(1-p.sx);
+      p.ty=(1-p.sy)*(h/2+half*k);
+    }
     // The previous frame may have landed between two non-linear path samples.
     if(!offset&&prior){p.tx=prior.tx;p.ty=prior.ty;p.sx=prior.sx;p.sy=prior.sy}
     frames.push({offset,transform:'translate3d('+p.tx.toFixed(2)+'px,'+p.ty.toFixed(2)+'px,0) scale('+p.sx.toFixed(4)+','+p.sy.toFixed(4)+')',
-      opacity:clamp(s*2.1,0,1)});
+      opacity:clamp(spot?(s-.08)*1.6:ice?s*1.65:s*2.1,0,1)});
   }
   el.classList.add('travelling');
   tr.effect=animatePath(el,frames,tr);
@@ -168,7 +182,7 @@ function foldingBounds(){
 }
 function morphShell(opening){
   const last=shellTrack,prior=last?pose(last):null;
-  const withCover=body.dataset.skin!=='moon'&&page==='music'&&visibleModules[0]==='music'&&!panelEffects.size&&(!shellTrack||!!flight);
+  const withCover=!body.hasAttribute('data-eyes')&&page==='music'&&visibleModules[0]==='music'&&!panelEffects.size&&(!shellTrack||!!flight);
   stopShell(!!last,withCover&&!!flight);
   const tr=shellTrack=spring(prior?.size??(opening?0:1),opening?1:0,
     prior?.speed??(opening ? .013:-.003),opening ? .035:.028,opening ? .019:.017,opening?204:205);

@@ -25,6 +25,33 @@ test('桌面版用真实进度定位歌词，同一首只请求一次，暂停�
   at(5000);link.check();assert.equal(rendered.at(-1).state,null);
   link.close();
 });
+test('红心只操作状态已知、匹配当前播放栏的歌曲，不接受过期命令',async()=>{
+  const {link,out,at}=connect();
+  link.receive({type:'sample',track,raw});
+  const key=link.current.key;
+  await assert.rejects(link.heart(key,'old',true),/409/);
+  link.receive({type:'sample',track,raw:{...raw,liked:false,heartToken:'one'}});
+  assert.equal(link.current.liked,false);
+  await assert.rejects(link.heart(key,'one',false),/409/);
+  await assert.rejects(link.heart('wrong','one',true),/409/);
+  await assert.rejects(link.heart(key,'old',true),/409/);
+  assert.equal(out.filter(m=>m.type==='control').length,0);
+  const first=link.heart(key,'one',true);
+  const like=out.at(-1);
+  assert.deepEqual(like,{type:'control',action:'like',heartToken:'one',title:raw.title,id:like.id});
+  link.receive({type:'reply',ok:false,id:like.id});
+  await assert.rejects(first,/503/);
+  assert.equal(link.current.liked,false);
+  link.receive({type:'sample',track,raw:{...raw,liked:true,heartToken:'two'}});
+  await assert.rejects(link.heart(key,'one',false),/409/);
+  const second=link.heart(key,'two',false);
+  const unlike=out.at(-1);
+  assert.equal(unlike.action,'unlike');
+  link.receive({type:'reply',ok:true,id:unlike.id});
+  await second;
+  at(3300);await assert.rejects(link.heart(key,'two',false),/409/);
+  link.close();
+});
 test('过期歌曲不能控制，下一首等播放器回应后才确认，断线时清空',async()=>{
   const {link,out,rendered,at}=connect();
   link.receive({type:'sample',track,raw});

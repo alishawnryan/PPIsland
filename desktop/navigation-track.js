@@ -1,7 +1,7 @@
 'use strict';
 // Shared by the WebView, in-place picker and standalone motion comparison.
 const navigationStyles=[
-  ['native','跟随界面','经典使用滑块，月弧使用弧形轮盘'],
+  ['native','跟随界面','自动搭配经典、月弧、冰镜或追光的导航'],
   ['lagoon','浮岛','底座向下让开，薄荷色圆钮轻轻浮起'],
   ['lens','冰镜','一片透镜沿着光带滑动，放大选中的图标'],
   ['index','书签','彩色纸签依次抽出，带出板块名称'],

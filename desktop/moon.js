@@ -10,8 +10,19 @@ const moonWheel=(()=>{
   const choices=document.createElement('div');
   choices.id='skinChoices';choices.setAttribute('role','group');choices.setAttribute('aria-label','界面样式');
   choices.innerHTML='<button type="button" data-style-choice="classic"><i aria-hidden="true"></i>经典<small>默认</small>'+icon('check')+'</button>'+
-    '<button type="button" data-style-choice="moon"><i aria-hidden="true"></i>月弧<small>新版体验</small>'+icon('check')+'</button>';
-  themePanel.prepend(choices);
+    '<button type="button" data-style-choice="moon"><i aria-hidden="true"></i>月弧'+icon('check')+'</button>'+
+    '<button type="button" data-style-choice="lens"><i aria-hidden="true"></i>冰镜'+icon('check')+'</button>'+
+    '<button type="button" data-style-choice="beam"><i aria-hidden="true"></i>追光'+icon('check')+'</button>';
+  const eyesKey=themeKey+'.eyes';
+  let preference=null;
+  try{
+    const saved=localStorage.getItem(eyesKey);
+    if(saved==='on'||saved==='off')preference=saved==='on';
+  }catch{}
+  const eyeChoice=document.createElement('button');
+  eyeChoice.type='button';eyeChoice.id='followEyes';eyeChoice.setAttribute('role','switch');
+  eyeChoice.innerHTML='<i aria-hidden="true"></i><strong>跟随鼠标的眼睛</strong><small>极简模式</small><b aria-hidden="true"></b>';
+  themePanel.prepend(choices,eyeChoice);
 
   // Keep the hit areas fixed. Only the painted buttons and this single
   // highlight move, so lifting a tab never triggers a second pointerenter.
@@ -130,8 +141,11 @@ const moonWheel=(()=>{
     document.addEventListener('pointerleave',()=>{if(active)look(0,0)});
   }
   function sync(){
-    const moon=body.dataset.skin==='moon';
-    const show=moon&&mini.dataset.primary==='music'&&dock.dataset.mode==='compact'&&
+    // Never migrate or overwrite a profile that predates this preference.
+    const enabled=preference??(!!body.dataset.duo||body.dataset.skin==='moon'&&mini.dataset.primary==='music');
+    body.toggleAttribute('data-eyes',enabled);
+    eyeChoice.setAttribute('aria-checked',String(enabled));
+    const show=enabled&&dock.dataset.mode==='compact'&&
       sizePanel.hidden&&!document.hidden&&!reduce.matches&&!body.classList.contains('gameHidden');
     if(show!==active){
       active=show;centre=null;
@@ -144,16 +158,33 @@ const moonWheel=(()=>{
     if(desktop)refreshMask();
     syncMoonWheel(visibleModules.indexOf(page));
   }
+  eyeChoice.addEventListener('click',()=>{
+    preference=!body.hasAttribute('data-eyes');
+    sync();
+    try{
+      localStorage.setItem(eyesKey,preference?'on':'off');
+      $('#themeNote').textContent=preference?'极简模式显示黑球，切换主题后也会保留':'极简模式恢复封面和板块图标';
+    }catch{$('#themeNote').textContent='已在本次使用中切换，未能保存设置'}
+  });
   function setStyle(id,save){
     const moon=id==='moon';
-    body.dataset.skin=moon?'moon':'classic';
+    if(!['classic','moon','lens','beam'].includes(id))id='classic';
+    const changed=body.dataset.skin!==id;
+    body.dataset.skin=id;
+    if(id==='lens'||id==='beam')body.dataset.duo=id;
+    else delete body.dataset.duo;
+    if(changed){
+      navThemes.useSkin();
+      if(islandLooks)islandLooks.apply();
+    }
     $('#themeChoices [data-theme-id=default] .themeName').firstChild.nodeValue=moon?'夜紫':themes[0].name;
     for(const button of choices.children)button.setAttribute('aria-pressed',String(button.dataset.styleChoice===body.dataset.skin));
     if(!moon)reset();
     if(save){
       try{
         localStorage.setItem(styleKey,body.dataset.skin);
-        $('#themeNote').textContent=moon?'已切换至月弧 · 极简音乐模式下的黑球会看向光标':'已恢复经典界面 · 配色和背景已保留';
+        $('#themeNote').textContent={classic:'经典 · 配色和背景已保留',moon:'月弧 · 夜紫弧形轮盘',
+          lens:'冰镜 · 冰蓝玻璃与折射动效',beam:'追光 · 琥珀光束与聚光动效'}[id];
       }catch{$('#themeNote').textContent='界面已切换，当前环境无法保存'}
       sync();
     }
@@ -170,5 +201,5 @@ const moonWheel=(()=>{
     observer.observe(node,{attributes:true,attributeFilter:[attr]});
   document.addEventListener('visibilitychange',sync);
   queueMicrotask(sync);
-  return {select,reset,look,watching:()=>active};
+  return {select,reset,look,setStyle,watching:()=>active};
 })();

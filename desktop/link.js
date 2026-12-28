@@ -27,6 +27,12 @@ const DesktopLink=(()=>{
       if(action==='seek'&&(!this.current.seekable||!Number.isFinite(ratio)||ratio<0||ratio>1))throw Error('409');
       return this.request({type:'control',action,title:this.title,ratio},4400);
     }
+    async heart(key,token,want){
+      const s=this.current;
+      if(!s||s.key!==key||!token||token!==s.heartToken||this.now()-this.seen>3100||
+        typeof want!=='boolean'||s.liked!==!want||!this.title)throw Error('409');
+      return this.request({type:'control',action:want?'like':'unlike',title:this.title,heartToken:token},4200);
+    }
     receive(data){
       if(data?.type==='reply'){
         const p=this.pending.get(data.id);
@@ -42,6 +48,9 @@ const DesktopLink=(()=>{
       this.title=raw?.title||'';
       const state=this.feed.accept(track,raw,now);
       if(!state&&!this.current)return;
+      if(state&&typeof raw?.liked==='boolean'&&raw.heartToken){
+        state.liked=raw.liked;state.heartToken=raw.heartToken;
+      }
       this.current=state;
       this.render(state,this.feed.cues);
     }

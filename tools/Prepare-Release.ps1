@@ -43,7 +43,17 @@ try{
         $envelope=[ordered]@{payload=[Convert]::ToBase64String($payload);signature=[Convert]::ToBase64String($signature)} | ConvertTo-Json -Compress
         [IO.File]::WriteAllText($manifest,$envelope)
     }finally{$key.Dispose()}
-    [IO.File]::WriteAllText((Join-Path $out 'SHA256SUMS.txt'),$hash.ToLowerInvariant()+'  PPIsland-Setup-x64.exe'+[Environment]::NewLine)
+    # Both offline previews are generated solely from versioned sources.
+    & node prototype/study/navigation.cjs
+    if($LASTEXITCODE){throw 'Navigation preview build failed'}
+    & node prototype/study/build.cjs --duo
+    if($LASTEXITCODE){throw 'Full theme preview build failed'}
+    Copy-Item -LiteralPath 'PP灵动岛-导航动效预览.html' -Destination (Join-Path $out 'PPIsland-Navigation.html') -Force
+    Copy-Item -LiteralPath 'PP灵动岛-冰镜与追光-交互样稿.html' -Destination (Join-Path $out 'PPIsland-Themes.html') -Force
+    $sums=foreach($name in @('PPIsland-Setup-x64.exe','PPIsland-Navigation.html','PPIsland-Themes.html','PPIsland-update.json')){
+        (Get-FileHash -LiteralPath (Join-Path $out $name) -Algorithm SHA256).Hash.ToLowerInvariant()+'  '+$name
+    }
+    [IO.File]::WriteAllLines((Join-Path $out 'SHA256SUMS.txt'),[string[]]$sums)
     & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /platform:x64 /codepage:65001 /r:System.Net.Http.dll /r:System.Web.Extensions.dll /resource:desktop\update-public.xml,update-public.xml /out:desktop\obj\UpdateCheck.exe desktop\test\UpdateCheck.cs desktop\ReleaseUpdater.cs desktop\ReleaseVersion.cs
     if($LASTEXITCODE){throw 'Update validator did not compile'}
     & .\desktop\obj\UpdateCheck.exe

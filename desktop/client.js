@@ -19,6 +19,7 @@ function startDesktop(){
     if(lastState===signature&&cues===previousCues)return;
     lastState=signature;
     displayLive(state,cues===previousCues?null:cues);
+    songHeart.sync(state);
     previousCues=cues;
   });
   const watch=setInterval(()=>desktopLink.check(),1000);
@@ -172,8 +173,8 @@ function startDesktop(){
     if(!zoom.hidden)add(zoom);
     if(feedback.classList.contains('visible'))add(feedback,5);
     const glow=body.dataset.skin==='moon'&&!fold&&(mode==='open'||mode==='compact');
-    const gaze=glow&&moonWheel.watching();
-    const key=(fold?'fold':gaze?'eyes':glow?'glow':'')+JSON.stringify(rects);
+    const gaze=!fold&&mode==='compact'&&moonWheel.watching();
+    const key=(fold?'fold':'')+(gaze?'eyes':'')+(glow?'glow':'')+JSON.stringify(rects);
     if(key!==sentAreas&&rects.length){sentAreas=key;send({type:'hitAreas',rects,folding:!!fold,glow,gaze})}
   }
   function syncAreas(){if(!frame)frame=requestAnimationFrame(hitAreas)}
