@@ -1,0 +1,44 @@
+name: Publish signed PP Island 0.6.4
+on:
+  push:
+    branches: ['release/v0.6.4']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'alishawnryan/PPIsland'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify and publish v0.6.4
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: alishawnryan/PPIsland
+        shell: bash
+        run: |
+          set -euo pipefail
+          target=f8193753519b0e048690087c9cb4aa7b0ef8a224
+          tag=v0.6.4
+          test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')" = "$target"
+          test "$(gh release view --repo "$GH_REPO" --json tagName --jq '.tagName')" = v0.6.3
+          # Read the sealed local build by object ID. Never run the uploaded executable.
+          fetch() {
+            gh api "repos/$GH_REPO/git/blobs/$2" --jq '.content' | base64 --decode > "$1"
+            printf '%s  %s\n' "$3" "$1" | sha256sum --check -
+          }
+          fetch notes.md 94cd7e3aaf6c12a31dc54876f2c6f85ea58eb93e 2e1382a236a047d68a6b4309a6f67ddb2e8997262d2005e60c2f7b21d5813850
+          fetch PPIsland-Setup-x64.exe dd13ccd27028501330f6a94dd6eb1ce5c2d18cbe e83f81df4e0a0c318194f064641304ee6349c8466194f4ee6d4bc63bbbb5e983
+          fetch PPIsland-update.json 2e17612588ed0dd211654d6a696bc35eb19bd03c 0c2dfd712319f22569e7a8fcd56bf304ccfaf7a4b063d623dd11575e6dc93cb4
+          fetch SHA256SUMS.txt 5b74fd651ee6fec7f35e6e2905f49d10de329000 e8403b26549ec6df8f4c91fb89ba3d774c3bb76b6a604933f2230bf9c071381b
+          fetch PPIsland-Navigation.html 2943bf830e3c4f1453ddcd4fc07c164e97af41a3 f3dd21a954b04ec66f9042c0b62ae47f515ba269e0e14b32bf526d13da258d4f
+          fetch PPIsland-Themes.html d5500c0e0a336905a625ee21d78aa2b69b97080e fb668f98ed87993da89991410c737a4bf3f95e24f879837e0b39d8b1f03eab02
+          gh release create "$tag" PPIsland-Setup-x64.exe PPIsland-update.json SHA256SUMS.txt PPIsland-Navigation.html PPIsland-Themes.html \
+            --repo "$GH_REPO" --target "$target" --draft --title "PP 灵动岛 0.6.4" --notes-file notes.md
+          gh release view "$tag" --repo "$GH_REPO" --json assets > uploaded.json
+          for file in PPIsland-Setup-x64.exe PPIsland-update.json SHA256SUMS.txt PPIsland-Navigation.html PPIsland-Themes.html; do
+            digest=$(sha256sum "$file" | cut -d' ' -f1)
+            jq -e --arg file "$file" --arg digest "sha256:$digest" \
+              '.assets | any(.name == $file and .digest == $digest)' uploaded.json
+          done
+          gh release edit "$tag" --repo "$GH_REPO" --target "$target" --draft=false --latest
+          gh release view "$tag" --repo "$GH_REPO" --json url,tagName,isDraft
