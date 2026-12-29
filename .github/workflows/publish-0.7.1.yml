@@ -1,0 +1,55 @@
+name: Publish signed PP Island 0.7.1
+on:
+  push:
+    branches: ['release/v0.7.1']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'alishawnryan/PPIsland'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify and publish v0.7.1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: alishawnryan/PPIsland
+        shell: bash
+        run: |
+          set -euo pipefail
+          target=60cdd5a42167b241ebd0c40c6f9f8aea304281d8
+          tag=v0.7.1
+          test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')" = "$target"
+          test "$(gh release view --repo "$GH_REPO" --json tagName --jq '.tagName')" = v0.7.0
+          # Read the sealed local build by object ID. Never run the uploaded executable.
+          fetch() {
+            gh api "repos/$GH_REPO/git/blobs/$2" --jq '.content' | base64 --decode > "$1"
+            printf '%s  %s\n' "$3" "$1" | sha256sum --check -
+          }
+          fetch notes.md 3598a932089a48c7aba6183bdc13723398c6d64a 33fdbca1a6c58bdea292c573be1e0c670aae11b988edabe9427bf3f2a909c4bb
+          fetch PPIsland-Navigation.html 89e4a31f3e71fe89e86059de3029b2dd9ef4a511 283962357aeb089181f1eee5887676bf8777611394fe561e86c66c67f181f734
+          fetch PPIsland-plugin-auth.zip 756f9ce6495dcd10993c91a055a8bde2359dba75 952dacb14141e7c47e699adaa59a54f2c099e00eca4db6607ce17d46073f828b
+          fetch PPIsland-plugin-home.zip fd77147c500625354e16c1d1b6357123aa77a1c2 a839d84962e5089f9348b5e697bfefbea7b828b7faaa3ea2311ec8b2c53c6ca1
+          fetch PPIsland-plugin-mail.zip 8557a674fb93d29dba6451fb74532b8c98b25aff 527a19c86ad565378c431b1f65fb1bc4f1de95c58cc29a4d4b254defb24f5859
+          fetch PPIsland-plugin-memory.zip 6db3972536a6b98407a384c990b2123f73863c33 fdb1b005c19b4bcf5d3f39584d49f8561d04c1da8d6d1bb39c1d41c18fcd8fce
+          fetch PPIsland-plugin-music.zip 8d56fa2483ad44f426d7e00aa2e21a8a33ecb95e 9c1e381944b24923487fd26621414036d21c6cf07afba3f38b92c31bc56d3e15
+          fetch PPIsland-plugin-search.zip 5c578501f7f3b7a1404a0810a6f045da3e038425 f76f3a4f0d1533b46d20b59a20bf440b4000f4a492fe9219c32c854253c11c8b
+          fetch PPIsland-plugin-share.zip a9d5c83f8ab9073c36cf8fea856e38d3c08ec706 808b57cb6e82d7d02329053a7dc13f7ccdc2762dda1f4c5b4e7c7c8f62cede22
+          fetch PPIsland-plugin-todo.zip 03caa3a2b8111b4fefb33b6350f3dcb8304d9035 13c6d1dcbf7b3fa0e45548d3c45252bde93b9cb4f966cc86fcefded35b198404
+          fetch PPIsland-plugin-translate.zip 1ea454a3ed9ffa493f4ff6a684179c58b96915c4 c5da68f7f64e427e0ea019885d371e5b321e0e82f6789e81213930d8fd7445e5
+          fetch PPIsland-plugins.json 6cbee70b8b032192c6ddd9512776c1aae000e47c 0a1a78eb84153ca13b07dc8e149a1593be20cf2b100a964df3f29b83e6f8e1d8
+          fetch PPIsland-Setup-x64.exe ea9acae8ef1fee51290dffc6953660538a5d130a 33b070d8f625631d4353a3275c14688117110b535a39d508bc8b1c89476c4fc4
+          fetch PPIsland-Themes.html ddbdbb1f3e8391d7489d2659bb662c78cd316fbf 7bdfdfcf9fc08b29e98c777afb5802e74a4abf78229980a4fe92e67f72614d5f
+          fetch PPIsland-Trio.html 51b1aeff75201178bda543b2d10e85c40690d5d5 0a9af1d940d29f124d04265ad0e53181f501dd3520f8c7cff27a8f43d8aa8076
+          fetch PPIsland-update.json 4379aef89f728e6f0f7580ee03d733611c96300b ff09d13952f0f7391ef9995d088f12a21a29e7974e3f653130dded34db216ebc
+          fetch SHA256SUMS.txt 3ad5df44e2a9454290bd02360c0d26d711681590 0b37705203ae2afcd961b84558f116c3a7e7de335f81ca062eaac6bb48f2be1a
+          gh release create "$tag" PPIsland-Navigation.html PPIsland-plugin-auth.zip PPIsland-plugin-home.zip PPIsland-plugin-mail.zip PPIsland-plugin-memory.zip PPIsland-plugin-music.zip PPIsland-plugin-search.zip PPIsland-plugin-share.zip PPIsland-plugin-todo.zip PPIsland-plugin-translate.zip PPIsland-plugins.json PPIsland-Setup-x64.exe PPIsland-Themes.html PPIsland-Trio.html PPIsland-update.json SHA256SUMS.txt \
+            --repo "$GH_REPO" --target "$target" --draft --title "PP 灵动岛 0.7.1" --notes-file notes.md
+          gh release view "$tag" --repo "$GH_REPO" --json assets > uploaded.json
+          for file in PPIsland-Navigation.html PPIsland-plugin-auth.zip PPIsland-plugin-home.zip PPIsland-plugin-mail.zip PPIsland-plugin-memory.zip PPIsland-plugin-music.zip PPIsland-plugin-search.zip PPIsland-plugin-share.zip PPIsland-plugin-todo.zip PPIsland-plugin-translate.zip PPIsland-plugins.json PPIsland-Setup-x64.exe PPIsland-Themes.html PPIsland-Trio.html PPIsland-update.json SHA256SUMS.txt; do
+            digest=$(sha256sum "$file" | cut -d' ' -f1)
+            jq -e --arg file "$file" --arg digest "sha256:$digest" \
+              '.assets | any(.name == $file and .digest == $digest)' uploaded.json
+          done
+          gh release edit "$tag" --repo "$GH_REPO" --target "$target" --draft=false --latest
+          gh release view "$tag" --repo "$GH_REPO" --json url,tagName,isDraft
