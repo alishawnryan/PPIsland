@@ -23,22 +23,19 @@ jobs:
           gh api "repos/$GH_REPO/releases/tags/$tag" > before.json
           jq -e --arg hash "sha256:$hash" '(.draft == false) and (.tag_name == "v0.7.1") and (.assets | any(.name == "PPIsland-Setup-x64.exe" and .digest == $hash))' before.json
           jq -r '.assets[] | select(.name == "PPIsland-Setup-x64.exe") | .id' before.json > installer-id
-      - name: Put the installer above the changelog and label the original download
+      - name: Add the same verified installer at the top of Assets without replacing existing files
         shell: bash
         run: |
           set -euo pipefail
-          cat > header.md <<'NOTES'
-          ## [⬇ 下载 PP灵动岛主程序 · Windows 11 x64（EXE）](https://github.com/alishawnryan/PPIsland/releases/download/v0.7.1/PPIsland-Setup-x64.exe)
-
-          **首次安装只需点击上方链接**，运行 `PPIsland-Setup-x64.exe`。打开「设置 → 插件 → 插件广场」，选择需要的功能，或一键选择主页、音乐、互传和搜索。
-
-          已安装的用户可在「设置 → 更新」中检查更新。下方的插件 ZIP、预览 HTML 和更新清单无需手动下载。
-
-          ## 本次更新
-          NOTES
-          jq -r '.body' before.json > body.md
-          if ! grep -qF '## [⬇ 下载 PP灵动岛主程序' body.md; then
-            { cat header.md; echo; cat body.md; } > updated.md
-            gh api "repos/$GH_REPO/releases/$(jq -r .id before.json)" --method PATCH -f name='PP灵动岛（PPIsland）v0.7.1 · Windows 11 x64 安装包' -F body=@updated.md --jq .html_url
+          alias_name=00-PPIsland-Setup-x64.exe
+          if ! jq -e --arg file "$alias_name" '.assets | any(.name == $file)' before.json >/dev/null; then
+            gh release download "$tag" --repo "$GH_REPO" --pattern 'PPIsland-Setup-x64.exe'
+            printf '%s  %s\n' "$hash" PPIsland-Setup-x64.exe | sha256sum -c -
+            cp PPIsland-Setup-x64.exe "$alias_name"
+            gh release upload "$tag" --repo "$GH_REPO" "$alias_name#⬇ 下载 PP灵动岛主程序 · Windows 11 x64 安装包（.exe）"
           fi
-          gh api "repos/$GH_REPO/releases/assets/$(cat installer-id)" --method PATCH -f label='01 · 下载 PP灵动岛主程序（Windows 11 x64 安装包 .exe）' --jq '[.name,.label,.digest]'
+          gh api "repos/$GH_REPO/releases/tags/$tag" > after.json
+          jq -e --arg file "$alias_name" --arg hash "sha256:$hash" '.assets | any(.name == $file and .digest == $hash and .label == "⬇ 下载 PP灵动岛主程序 · Windows 11 x64 安装包（.exe）")' after.json
+          gh api "repos/$GH_REPO/releases/assets/$(cat installer-id)" --method PATCH -f label='自动更新用 · 与首项安装包相同，无需重复下载（PPIsland-Setup-x64.exe）' --jq '[.name,.label,.digest]'
+          gh api "repos/$GH_REPO/releases/tags/$tag" > final.json
+          jq -e --slurpfile prev before.json '([ $prev[0].assets[] | [.id,.name,.size,.digest] ] - [ .assets[] | [.id,.name,.size,.digest] ]) == []' final.json
