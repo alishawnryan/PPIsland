@@ -42,6 +42,7 @@ try{
         $signature=$key.SignData($payload,[Security.Cryptography.HashAlgorithmName]::SHA256,[Security.Cryptography.RSASignaturePadding]::Pkcs1)
         $envelope=[ordered]@{payload=[Convert]::ToBase64String($payload);signature=[Convert]::ToBase64String($signature)} | ConvertTo-Json -Compress
         [IO.File]::WriteAllText($manifest,$envelope)
+        . .\tools\Prepare-Plugins.ps1
     }finally{$key.Dispose()}
     # The three offline previews are generated solely from versioned sources.
     & node prototype/study/navigation.cjs
@@ -53,7 +54,7 @@ try{
     Copy-Item -LiteralPath 'PP灵动岛-浮岛书签墨滴-交互样稿.html' -Destination (Join-Path $out 'PPIsland-Trio.html') -Force
     Copy-Item -LiteralPath 'PP灵动岛-导航动效预览.html' -Destination (Join-Path $out 'PPIsland-Navigation.html') -Force
     Copy-Item -LiteralPath 'PP灵动岛-冰镜与追光-交互样稿.html' -Destination (Join-Path $out 'PPIsland-Themes.html') -Force
-    $sums=foreach($name in @('PPIsland-Setup-x64.exe','PPIsland-Navigation.html','PPIsland-Themes.html','PPIsland-Trio.html','PPIsland-update.json')){
+    $sums=foreach($name in @('PPIsland-Setup-x64.exe','PPIsland-Navigation.html','PPIsland-Themes.html','PPIsland-Trio.html','PPIsland-update.json')+$pluginAssets){
         (Get-FileHash -LiteralPath (Join-Path $out $name) -Algorithm SHA256).Hash.ToLowerInvariant()+'  '+$name
     }
     [IO.File]::WriteAllLines((Join-Path $out 'SHA256SUMS.txt'),[string[]]$sums)

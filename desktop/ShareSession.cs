@@ -14,6 +14,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text.RegularExpressions;
 
+#if !SHARE_PLUGIN
 internal sealed class ShareItem {
     public string Name,FilePath,Id=RandomId();
     public byte[] Bytes;
@@ -49,6 +50,8 @@ internal sealed class ShareItem {
     }
     public object Meta(){return new{id=Id,name=Name,size=Size,kind=IsText?"text":"file"};}
 }
+#endif
+#if !PP_CORE
 internal sealed class LanAddress {
     internal IPAddress IP,Mask;
     internal string Name;
@@ -213,3 +216,4 @@ internal sealed partial class ShareSession:IDisposable {
         if(http!=null)Revoked=Revoke();
     }
 }
+#endif

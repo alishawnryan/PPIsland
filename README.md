@@ -1,10 +1,25 @@
 # PP 灵动岛 · PP Island for Windows 11
 
-**PP 灵动岛（PPIsland，也叫 PP 岛）** 是 Windows 11 x64 的桌面灵动岛。把鼠标移到屏幕顶部，就能控制网易云音乐、看同步歌词、查邮件、启动程序和管理待办。按 **Alt + S** 截图并标注，或拖入文件，让手机扫码下载。可用**记忆**收藏文字、网址和截图，按 **Alt + T** 做双栏翻译，也能框选屏幕直接翻译。
+**PP 灵动岛（PPIsland，也叫 PP 岛）** 是 Windows 11 x64 的模块化桌面灵动岛。首次启动只运行核心，按需从插件广场安装功能。把鼠标移到屏幕顶部，就能控制网易云音乐、看同步歌词、查邮件、启动程序和管理待办。按 **Alt + S** 截图并标注，或拖入文件，让手机扫码下载。可用**记忆**收藏文字、网址和截图，按 **Alt + T** 做双栏翻译，也能框选屏幕直接翻译。
 
-Windows 11 Dynamic Island with a cursor-following orb, synced lyrics, world clocks, an app launcher, email notifications, reminders, screenshot annotation, QR file transfer, a local encrypted archive, screen OCR, side-by-side translation with MyMemory or DeepSeek, and an offline TOTP authenticator.
+Windows 11 Dynamic Island with a signed plugin marketplace, a cursor-following orb, synced lyrics, world clocks, an app launcher, email notifications, reminders, screenshot annotation, QR file transfer, a local encrypted archive, screen OCR, side-by-side translation with MyMemory or DeepSeek, and an offline TOTP authenticator.
 
-[下载 Windows x64 安装包](https://github.com/alishawnryan/PPIsland/releases/latest/download/PPIsland-Setup-x64.exe) · [最新版本与校验值](https://github.com/alishawnryan/PPIsland/releases/latest) · [九个板块](#使用) · [迭代记录](#迭代记录) · [自建互传服务](server/README.md)
+[下载 Windows x64 安装包](https://github.com/alishawnryan/PPIsland/releases/latest/download/PPIsland-Setup-x64.exe) · [最新版本与校验值](https://github.com/alishawnryan/PPIsland/releases/latest) · [插件广场](#插件广场) · [九个插件](#使用) · [迭代记录](#迭代记录) · [自建互传服务](server/README.md)
+
+## 插件广场
+
+打开 **设置 → 插件 → 插件广场**。也可以点空白灵动岛中的「打开插件广场」，或右键托盘图标。图中已点「选择默认组合」，首次安装时所有选框都为空。
+
+![插件广场，已选主页、音乐、互传和搜索，其他五个插件未安装](docs/plugin-market.png)
+
+- **第一次用**　按名称或关键词搜索，勾选后点「安装并重启」。默认组合会勾选主页、音乐、互传和搜索。只想看歌词时也可以只装音乐。
+- **从旧版升级**　点「沿用旧版组合」，核对勾选再安装。之前保存的顺序、主题、快捷键和个人记录会保留。完成安装前，对应的提醒和快捷键暂时不可用。
+- **获取和更新**　点「从 GitHub 获取目录」查看新插件和可用更新。「获取全部」会下载并校验全部官方插件，仍可调整勾选。首次下载需要连通 GitHub，已安装的插件可离线启用。联网功能仍需访问各自的服务。
+- **控制后台运行**　取消勾选并应用后停止加载该插件，保留本地安装包。卸载会移除插件包，个人数据继续保留。在「板块菜单」中隐藏入口时，插件仍能运行。应用变更会重启灵动岛，请先保存编辑内容、结束互传。
+- **插件设置**　启用后，在「设置 → 插件」中点对应名称。截图由互传、记忆和翻译共享，至少启用其中一个才会注册截图快捷键。邮件验证码需要同时启用邮箱和 2FA。
+- **许愿**　输入功能名称和详细描述，打开默认邮件应用，核对收件人和草稿后自行发送。没有配置邮件应用时可复制内容。采纳后预计 1～2 天内开发并上传到 GitHub，复杂需求可能需要更久。
+
+插件只来自本仓库的官方发行版。客户端验证目录签名，再核对插件版本、长度和 SHA-256。详见[官方插件接入与发布](plugins/README.md)。
 
 ![PP 灵动岛月弧主题交互样稿，极简音乐模式的黑球与展开后的弧形菜单](docs/moon-arc.png)
 
@@ -14,7 +29,7 @@ Windows 11 Dynamic Island with a cursor-following orb, synced lyrics, world cloc
 | --- | --- |
 | ![带时间、类型、收藏星标和展开入口的记忆列表](docs/island-memory.png) | ![原文自动识别，右侧可切换译文语言](docs/island-translation.png) |
 
-以上为桌面版界面，使用示例内容。已有用户可在「设置 → 更新」中检查新版本。两个新板块会排在原有菜单末尾，可在「设置 → 板块」里调整顺序或隐藏。
+以上为桌面版界面，使用示例内容。已有用户可在「设置 → 更新」中检查新版本。在插件广场启用记忆、翻译后，可在「设置 → 插件」里调整顺序或隐藏。
 
 ## 浮岛、书签和墨滴
 
@@ -26,7 +41,7 @@ Windows 11 Dynamic Island with a cursor-following orb, synced lyrics, world cloc
 - **书签**　暖白纸面、彩色页签和纸飞机。选中页签向上抽出，控件跟随板块变色。
 - **墨滴**　黑白山水、朱红进度点和墨色图标。切换时从当前图标向外洇开。
 
-[下载浮岛、书签和墨滴离线样稿](https://github.com/alishawnryan/PPIsland/releases/download/v0.6.6/PPIsland-Trio.html)。顶部切换主题，底部选择横线、极简或展开。可以悬停或按住导航横拖。样稿只用示例数据，与已安装程序的设置分开。
+[下载浮岛、书签和墨滴离线样稿](https://github.com/alishawnryan/PPIsland/releases/download/v0.7.0/PPIsland-Trio.html)。顶部切换主题，底部选择横线、极简或展开。可以悬停或按住导航横拖。样稿只用示例数据，与已安装程序的设置分开。
 
 ## 冰镜、追光与跟随鼠标的眼睛
 
@@ -36,7 +51,7 @@ Windows 11 Dynamic Island with a cursor-following orb, synced lyrics, world cloc
 
 - **保留眼睛**　打开「设置 → 主题 → 跟随鼠标的眼睛」，再把「外观 → 默认显示」设为「极简」。即使音乐不排第一，黑球也能和当前板块的摘要一起显示。手动选择的开关状态会跨主题保存。关闭后恢复封面或板块图标。
 - **喜欢歌曲**　在已登录的 Windows 版网易云音乐中播放一首歌。展开音乐板块，点歌名旁的红心，实心表示已喜欢。再次点击可取消。按钮灰色表示暂时无法识别客户端的红心状态。左下角仍可打开同步歌词。
-- **离线试玩**　[下载冰镜与追光交互样稿](https://github.com/alishawnryan/PPIsland/releases/download/v0.6.6/PPIsland-Themes.html)，用浏览器打开，切到极简即可看到眼睛。样稿不连接网易云，也不会更改已安装应用。源码目录运行 `node prototype/study/build.cjs --duo` 可生成同一份预览。
+- **离线试玩**　[下载冰镜与追光交互样稿](https://github.com/alishawnryan/PPIsland/releases/download/v0.7.0/PPIsland-Themes.html)，用浏览器打开，切到极简即可看到眼睛。样稿不连接网易云，也不会更改已安装应用。源码目录运行 `node prototype/study/build.cjs --duo` 可生成同一份预览。
 
 ## 底部导航动效
 
@@ -50,7 +65,7 @@ Windows 11 Dynamic Island with a cursor-following orb, synced lyrics, world cloc
 
 五款都能悬停切换、按住横拖。离开菜单后名称淡出。设计参考[夏夏的 AI 灵感第 37 期《10 种底部导航 UI》](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/main/notes/note-37.md)，针对桌面悬停、可变宽度和 1 至 7 个板块独立实现。
 
-[下载独立预览页](https://github.com/alishawnryan/PPIsland/releases/download/v0.6.6/PPIsland-Navigation.html)，双击打开即可离线联动对照或自动演示，不会更改已安装的灵动岛。开发者也可以在源码目录运行 `node prototype/study/navigation.cjs` 生成同一份预览。
+[下载独立预览页](https://github.com/alishawnryan/PPIsland/releases/download/v0.7.0/PPIsland-Navigation.html)，双击打开即可离线联动对照或自动演示，不会更改已安装的灵动岛。开发者也可以在源码目录运行 `node prototype/study/navigation.cjs` 生成同一份预览。
 
 ## 体验月弧
 
@@ -78,6 +93,7 @@ Windows 11 Dynamic Island with a cursor-following orb, synced lyrics, world cloc
 
 | 版本 | 主要变化 |
 | --- | --- |
+| [0.7.0](docs/releases/v0.7.0.md) | 新增插件广场，九项功能独立安装，支持官方签名验证、按需启用、旧版组合恢复和插件许愿。 |
 | [0.6.6](docs/releases/v0.6.6.md) | 新增加密的本地记忆、独立分页窗口、双栏翻译和选区截图识字翻译，保留已有板块顺序。 |
 | [0.6.5](docs/releases/v0.6.5.md) | 浮岛、书签与墨滴覆盖七个板块，各自保存导航偏好，保留极简眼睛和原有配置。 |
 | [0.6.4](docs/releases/v0.6.4.md) | 跟随鼠标的眼睛可独立保留，新增冰镜和追光两套完整主题，音乐页可直接在网易云点喜欢。 |
@@ -121,7 +137,7 @@ Windows 11 Dynamic Island with a cursor-following orb, synced lyrics, world cloc
 
 ### 主页、板块和图片背景
 
-- 进入「设置 → 板块 → 板块菜单」，按住条目拖动调整顺序，单击切换显示。收缩和展开都跟随排在首位的已开启板块。将「主页」拖到第一位即可优先显示主页。快捷键仍能直接打开目标板块。
+- 进入「设置 → 插件 → 板块菜单」，按住条目拖动调整顺序，单击切换显示。收缩和展开都跟随排在首位的已开启板块。将「主页」拖到第一位即可优先显示主页。快捷键仍能直接打开目标板块。
 - 在「主页展开」和「主页收缩」里分别开关或拖动时间、日期、天气和事项提醒。展开后也可直接拖动区块，单击事项可打开待办。选中条目时可用 Alt 加方向键调整顺序。
 - 主页收缩时横排显示，第一项固定，其他项每 5.5 秒轮换。宽度小于 235 像素时逐项轮换。将互传移到第一位时，收缩后会显示最近截图的预览。邮箱收缩后只显示未读和账号数量，2FA 收缩后不显示验证码。
 - 时间、日期默认跟随 Windows。天气需要手动输入城市，或主动点击「使用当前位置」并允许 Windows 定位。App 使用 [Open-Meteo](https://open-meteo.com/) 查询城市和天气，发送城市名或保留一位小数的经纬度。启用后在查看主页时更新，时间与日期跟随查询地点的时区。可点「清除」停用。
@@ -177,7 +193,7 @@ Gmail 使用应用专用密码，QQ 邮箱使用 IMAP 授权码。Outlook 使用
 - **新建密钥**　输入邮箱作为账号标识，点「生成密钥」。每次在本机随机生成独立的 160 位密钥。仅适用于支持录入自定义密钥的服务。仅输入邮箱不会开通该邮箱或第三方网站的两步验证。为现有账号开启验证，请先到该平台的安全设置中获取密钥，再用「快速生成」。
 - **已保存**　点击「保存」为密钥命名，之后按名称或邮箱搜索。旧版记录可直接打开。点「查看密钥」后可以点击复制。删除前请先备份恢复方式，删除本机记录不会关闭网站的两步验证。
 - 动态码使用 Otp.NET 和 [RFC 6238](https://www.rfc-editor.org/rfc/rfc6238.html)。生成和二维码绘制均在本机完成，只有主动保存时才使用 [Windows 当前用户数据保护](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.dataprotectionscope?view=netframework-4.8.1) 加密写入。密钥明文显示最多 15 秒，二维码最多 20 秒。离开板块、收起、窗口失焦或本次查看满 60 秒时清除临时内容。复制后的内容由系统剪贴板管理。离线样稿只用 `demo` 体验，请勿输入真实密钥。
-- 右键打开「设置 → 板块」，可隐藏或恢复主页、音乐、邮箱、搜索、待办、互传、2FA 的菜单入口。最少保留一项，触碰时打开第一个可见板块。隐藏不会删除数据或注销账号，后台提醒和快捷键仍可使用。
+- 右键打开「设置 → 插件」，可隐藏或恢复主页、音乐、邮箱、搜索、待办、互传、2FA 的菜单入口。最少保留一项，触碰时打开第一个可见板块。隐藏不会删除数据或注销账号，后台提醒和快捷键仍可使用。
 - **PP灵动岛-UI精修样稿.html** 使用示例邮箱。输入 `demo@example.com` 可分别查看两种演示码。
 
 ### 数据与隐私
@@ -195,7 +211,7 @@ pwsh -File .\desktop\build.ps1
 node --test --test-reporter=spec music/test/*.test.cjs desktop/test/*.test.cjs server/test.cjs
 ```
 
-安装包生成于项目根目录。桌面程序位于 `desktop/out`。执行 `node prototype/build.cjs` 与 `node prototype/study/build.cjs` 可生成两个离线样稿。样稿会使用本机 Windows 壁纸，样稿文件不随源代码分发。
+安装包生成于项目根目录。这个安装包只包含桌面核心。运行 `node desktop/test/plugins.cjs` 可离线测试插件组合和设置，需要 Playwright 和 Chromium。桌面程序位于 `desktop/out`。执行 `node prototype/build.cjs` 与 `node prototype/study/build.cjs` 可生成两个离线样稿。样稿会使用本机 Windows 壁纸，样稿文件不随源代码分发。
 
 ### 主题与交互测试
 

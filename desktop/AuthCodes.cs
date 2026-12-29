@@ -7,11 +7,14 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
+#if !MAIL_PLUGIN
 using OtpNet;
+#endif
 
 // The active code lives in a short session. Only explicit reveal/export
 // requests return a key, and only Save writes a record to the user's store.
 internal sealed class AuthCodes {
+#if !MAIL_PLUGIN
     sealed class Entry {
         public string id,email,label,key,algorithm,issuer;
         public int digits,period;
@@ -211,6 +214,7 @@ internal sealed class AuthCodes {
         }
         return true;
     }
+#endif
     // Read a single short-lived, explicitly requested verification message.
     // Never turn unrelated order numbers, dates or prices into a result.
     const string marker=@"(?:验证码|校验码|动态码|动态口令|安全码|認證碼|驗證碼|verification\s+code|security\s+code|one[- ]time\s+(?:password|code|passcode)|authentication\s+code|sign[- ]in\s+code|login\s+code|passcode|\bOTP\b)";

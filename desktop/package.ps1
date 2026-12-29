@@ -1,8 +1,8 @@
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
-$files=@('PPIsland.exe','PlayerTransport.exe','UIAutomationClient.dll','Microsoft.Web.WebView2.Core.dll',
+$files=@('PPIsland.exe','PPIsland.exe.config','Microsoft.Web.WebView2.Core.dll',
     'Microsoft.Web.WebView2.Wpf.dll','WebView2Loader.dll','LICENSE.txt','NOTICE.txt','ui/index.html','ui/island.css','ui/island.js')
-$files+=$mailFiles
+ # Feature packages are separate, signed catalogue assets.
 # Package the removal helper as a normal, hashed payload member. It has
 # no embedded desktop archive and does not copy the running installer.
 $setupLibs=@("/r:$fw\WPF\WindowsBase.dll","/r:$fw\WPF\PresentationCore.dll","/r:$fw\WPF\PresentationFramework.dll",
@@ -17,7 +17,7 @@ try{
     $zip=[IO.Compression.ZipArchive]::new($stream,[IO.Compression.ZipArchiveMode]::Create)
     try{
         foreach($name in $files){
-            $source=Join-Path $out $name
+            $source=Join-Path $out ($name -replace '^ui/','shell/')
             [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$source,$name,[IO.Compression.CompressionLevel]::Optimal)
         }
     }finally{$zip.Dispose()}

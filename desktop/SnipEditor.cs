@@ -27,6 +27,11 @@ internal sealed partial class SnipWindow {
     TextBox typing;
     Font lettering;
     Point insertion;
+    List<Tool> tools=new List<Tool>((Tool[])Enum.GetValues(typeof(Tool)));
+    void SetTools(bool allowTranslate,bool allowMemory){
+        if(!allowTranslate)tools.Remove(Tool.Translate);
+        if(!allowMemory)tools.Remove(Tool.Memory);
+    }
     internal static int ToolCount {get{return labels.Length;}}
     internal bool TranslateRequested {get;private set;}
     internal bool RememberRequested {get;private set;}
@@ -34,7 +39,7 @@ internal sealed partial class SnipWindow {
     internal Rectangle Toolbar {get{return bar;}}
     int ToolAt(Point p){
         if(!bar.Contains(p))return -1;
-        return Math.Min(labels.Length-1,(p.X-bar.Left)*labels.Length/bar.Width);
+        return Math.Min(tools.Count-1,(p.X-bar.Left)*tools.Count/bar.Width);
     }
     void BeginEdit(){
         editing=true;
@@ -42,7 +47,7 @@ internal sealed partial class SnipWindow {
         bounds.Offset(-desktop.Left,-desktop.Top);
         bounds=Rectangle.Intersect(bounds,ClientRectangle);
         if(bounds.Width<100||bounds.Height<80)bounds=ClientRectangle;
-        int width=Math.Min(bounds.Width-12,labels.Length*Math.Max(48,caption.Height*3));
+        int width=Math.Min(bounds.Width-12,tools.Count*Math.Max(48,caption.Height*3));
         int height=Math.Max(39,caption.Height+21);
         int left=Math.Max(bounds.Left+6,Math.Min(bounds.Right-width-6,Selection.Right-width));
         int top=Selection.Bottom+9;
@@ -76,7 +81,7 @@ internal sealed partial class SnipWindow {
     void EditorDown(Point p){
         EndText(true);
         int id=ToolAt(p);
-        if(id>=0){ExecuteTool((Tool)id);return;}
+        if(id>=0){ExecuteTool(tools[id]);return;}
         if(!Selection.Contains(p))return;
         if(brush==Tool.Text){TypeAt(p);return;}
         current=new Mark{Tool=brush,Ink=colors[tint],Start=p,End=p};
@@ -201,9 +206,9 @@ internal sealed partial class SnipWindow {
         using(var border=new Pen(Color.FromArgb(85,181,204,255))){
             g.FillPath(ink,path);g.DrawPath(border,path);
         }
-        for(int i=0;i<labels.Length;i++){
-            var tool=(Tool)i;
-            var r=new Rectangle(bar.X+i*bar.Width/labels.Length+2,bar.Y+4,bar.Width/labels.Length-4,bar.Height-8);
+        for(int i=0;i<tools.Count;i++){
+            var tool=tools[i];
+            var r=new Rectangle(bar.X+i*bar.Width/tools.Count+2,bar.Y+4,bar.Width/tools.Count-4,bar.Height-8);
             bool primary=tool==Tool.Done,selected=tool==brush;
             if(primary||selected||i==hover){
                 using(var path=Round(r,9))
@@ -215,7 +220,7 @@ internal sealed partial class SnipWindow {
                 g.DrawEllipse(Pens.LightGray,r.X+r.Width/2-8,r.Y+r.Height/2-8,16,16);continue;
             }
             var color=primary?Color.FromArgb(14,28,49):tool==Tool.Undo&&marks.Count==0?Color.DimGray:Color.White;
-            TextRenderer.DrawText(g,labels[i],caption,r,color,TextFormatFlags.NoPadding|TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);
+            TextRenderer.DrawText(g,labels[(int)tool],caption,r,color,TextFormatFlags.NoPadding|TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);
         }
     }
 }

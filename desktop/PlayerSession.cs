@@ -111,6 +111,7 @@ internal sealed class PlayerSession:IDisposable {
         }
         return false;
     }
+    readonly string transportFolder;
     readonly Action<object> send;
     readonly PlayingList list=new PlayingList();
     readonly HttpClient http;
@@ -123,7 +124,8 @@ internal sealed class PlayerSession:IDisposable {
     bool? liked;
     long last,command;
     int commandId;
-    public PlayerSession(Action<object> callback,bool check=false){
+    public PlayerSession(Action<object> callback,bool check=false,string folder=null){
+        transportFolder=folder??AppDomain.CurrentDomain.BaseDirectory;
         send=callback;
         validateOnly=check;
         http=new HttpClient(new HttpClientHandler{
@@ -138,11 +140,11 @@ internal sealed class PlayerSession:IDisposable {
         var serializer=new JavaScriptSerializer();
         while(!closed){
             try{
-                string file=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"PlayerTransport.exe");
+                string file=Path.Combine(transportFolder,"PlayerTransport.exe");
                 string args=validateOnly?"--stream --controls --validate-controls":"--stream --controls";
                 var start=new ProcessStartInfo(file,args){
                     UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,RedirectStandardOutput=true,
-                    StandardOutputEncoding=new UTF8Encoding(false),WorkingDirectory=AppDomain.CurrentDomain.BaseDirectory
+                    StandardOutputEncoding=new UTF8Encoding(false),WorkingDirectory=transportFolder
                 };
                 using(var p=Process.Start(start)){
                     try {

@@ -12,6 +12,13 @@ using System.Threading.Tasks;
 using Forms=System.Windows.Forms;
 
 internal sealed class LocalPictures {
+    public static ShareItem InputImage(System.Drawing.Image image){
+        if(image==null||image.Width*(long)image.Height>30000000)throw new IOException();
+        using(var stream=new MemoryStream()){
+            image.Save(stream,ImageFormat.Png);
+            return ShareItem.Memory("图片-"+DateTime.Now.ToString("HHmmss")+".png",stream.ToArray());
+        }
+    }
     const int VisibleCount=12;
     readonly Action<object> send;
     readonly string folder,cache;

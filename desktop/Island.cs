@@ -35,13 +35,11 @@ internal sealed partial class Island:Window {
     readonly DispatcherTimer hoverCheck=new DispatcherTimer();
     readonly Stopwatch since=new Stopwatch();
     CoreWebView2 core;
-    PlayerSession player;
+    readonly PluginStore plugins;
+    PluginWindow pluginWindow;
+    dynamic player,apps,transfer,mail,weather,auth;
     IslandDrop dropTarget;
     Launcher launcher;
-    FileTransfers transfer;
-    MailService mail;
-    Weather weather;
-    AuthCodes auth;
     ReleaseUpdater updates;
     string lastMailAccount;
     bool dropOK,downloadOK,qrOK,catalogOK;
@@ -66,6 +64,12 @@ internal sealed partial class Island:Window {
     }
     [STAThread]
     public static int Main(string[] args){
+        if(args.Length==2&&args[0]=="--reload-plugins"){
+            int previous;
+            if(Int32.TryParse(args[1],out previous))try{
+                using(var app=Process.GetProcessById(previous))if(!app.WaitForExit(12000))return 1;
+            }catch(ArgumentException){}
+        }
         checking=Array.IndexOf(args,"--check")>=0;preview=Array.IndexOf(args,"--preview")>=0;
         compat=Array.IndexOf(args,"--compat")>=0;
         quiet=checking&&Array.IndexOf(args,"--quiet")>=0;
@@ -95,6 +99,8 @@ internal sealed partial class Island:Window {
     }
 
     Island(){
+        plugins=new PluginStore(dataDir,Directory.Exists(Path.Combine(dataDir,"WebView")));
+        plugins.Cleanup();
         Title="PP 灵动岛 · 暮色";
         WindowStyle=WindowStyle.None;ResizeMode=ResizeMode.NoResize;
         AllowsTransparency=true;Background=Brushes.Transparent;Topmost=true;
@@ -195,7 +201,10 @@ internal sealed partial class Island:Window {
             cfg.AreBrowserAcceleratorKeysEnabled=false;cfg.AreHostObjectsAllowed=false;
             cfg.IsPinchZoomEnabled=false;cfg.IsSwipeNavigationEnabled=false;
             cfg.IsGeneralAutofillEnabled=false;cfg.IsPasswordAutosaveEnabled=false;
-            core.SetVirtualHostNameToFolderMapping("island.pp.local",Path.Combine(Folder,"ui"),CoreWebView2HostResourceAccessKind.Deny);
+            string templates=Directory.Exists(Path.Combine(Folder,"shell"))?Path.Combine(Folder,"shell"):Path.Combine(Folder,"ui");
+            string uiFolder=await System.Threading.Tasks.Task.Run(()=>plugins.PrepareUi(templates));
+            if(closed)return;
+            core.SetVirtualHostNameToFolderMapping("island.pp.local",uiFolder,CoreWebView2HostResourceAccessKind.Deny);
             core.NavigationStarting+=(s,e)=>{if(e.Uri!=Site)e.Cancel=true;};
             core.NavigationCompleted+=(s,e)=>{if(!e.IsSuccess&&!closed)Fail("界面文件加载失败",null);};
             core.NewWindowRequested+=(s,e)=>e.Handled=true;
@@ -268,24 +277,21 @@ internal sealed partial class Island:Window {
                 nextProxyScan=0;
                 ProtectDesktopInput();
                 var handle=new WindowInteropHelper(this).Handle;
-                if(transfer==null)transfer=new FileTransfers(dataDir,Send,checking);
-                if(launcher==null)launcher=new Launcher(handle,dataDir,Send,ShowIsland,checking);
-                if(dropTarget==null)dropTarget=new IslandDrop(handle,Send,transfer);
-                transfer.Initialize();launcher.Initialize();
-                if(!checking&&!preview)InitTools();
-                if(!checking&&!preview){
-                    try{
-                        if(mail==null)mail=new MailService(dataDir,Send){NewMail=ShowMailAlert};
-                        mail.Initialize();
-                    }catch{Send(new{type="mailError",message="无法打开邮箱存储，请检查本地应用目录。"});}
-                }
+                InitPlugins(handle);
                 if(checking||preview)LogLine("ready: "+core.Environment.BrowserVersionString);
                 SendScreens();Send(new{type="motion",enabled=motionEnabled});
                 if(!checking)CheckFullscreen(true);
-                if(!hidden)player=new PlayerSession(Send,checking);
+                if(!hidden)StartPlayer();
                 return;
             }
             if(!ready)return;
+            if(type=="storeOpen"){
+                if(checking)return;
+                var previous=msg.ContainsKey("previous")?msg["previous"] as System.Collections.IEnumerable:null;
+                var older=previous==null?new string[0]:System.Linq.Enumerable.ToArray(System.Linq.Enumerable.OfType<string>(previous));
+                Dispatcher.BeginInvoke(new Action(()=>OpenStore(older)));return;
+            }
+            if(type=="pasteFiles"&&transfer==null&&library!=null){PasteMemory();return;}
             if(type.StartsWith("memory",StringComparison.Ordinal)||type.StartsWith("translation",StringComparison.Ordinal)){
                 if(!checking&&!preview)ToolsCommand(type,msg);return;
             }
@@ -308,10 +314,10 @@ internal sealed partial class Island:Window {
                 return;
             }
             if(type=="clearWeather"){if(weather!=null)weather.Cancel();return;}
-            if(type=="homeWeather"){
+            if(type=="homeWeather"&&plugins.Has("home")){
                 int ticket=(int)msg["request"];
                 if(checking||preview){Send(new{type="weatherResult",request=ticket,error="预览模式不读取位置"});return;}
-                if(weather==null)weather=new Weather(Send);
+                if(weather==null)weather=plugins.Create("home","Weather",(Action<object>)Send);
                 Dispatcher.BeginInvoke(new Action(async ()=>{
                     if(!closed)await weather.Query(ticket,(bool)msg["auto"],msg["city"] as string,(bool)msg["explicit"]);
                 }));
@@ -319,18 +325,19 @@ internal sealed partial class Island:Window {
             }
             if(HandleScreenSettings(type,msg))return;
             if(type=="screenshot"||type=="viewPicture"||type=="dragPicture"){
-                if(!checking&&!preview){
+                if(!checking&&!preview&&plugins.HasCapture){
                     var pictureId=msg.ContainsKey("item")?msg["item"] as string:null;
                     Dispatcher.BeginInvoke(new Action(()=>PictureAction(type,pictureId)));
                 }
                 return;
             }
             if(type=="pickFiles"||type=="chooseApp"||type=="saveFile"){
-                Dispatcher.BeginInvoke(new Action(()=>{if(!closed&&!launcher.Handle(type,msg))transfer.Handle(type,msg);}));
+                Dispatcher.BeginInvoke(new Action(()=>{if(!closed&&apps!=null&&type=="chooseApp")apps.Handle(type,msg);else if(!closed&&transfer!=null)transfer.Handle(type,msg);}));
                 return;
             }
-            if(!checking&&!preview&&type.StartsWith("auth",StringComparison.Ordinal)){
-                if(auth==null)auth=new AuthCodes(dataDir,Send);
+            if(type.StartsWith("auth",StringComparison.Ordinal)){
+                if(checking||preview||!plugins.Has("auth"))return;
+                if(auth==null)auth=plugins.Create("auth","AuthCodes",dataDir,(Action<object>)Send);
                 if(auth.Handle(type,msg))return;
                 if(type=="authMail"&&mail==null){
                     object request;msg.TryGetValue("request",out request);
@@ -338,9 +345,11 @@ internal sealed partial class Island:Window {
                 }
             }
             if(mail!=null&&mail.Handle(type,msg))return;
-            if(launcher.Handle(type,msg)||transfer.Handle(type,msg))return;
-            if(type=="openPlayer"&&!checking){
-                if(!PlayerSession.OpenPlayer())Send(new{type="playerError"});
+            if(launcher.Handle(type,msg))return;
+            if(apps!=null&&apps.Handle(type,msg))return;
+            if(transfer!=null&&transfer.Handle(type,msg))return;
+            if(type=="openPlayer"&&!checking&&plugins.Has("music")){
+                if(!(bool)plugins.Find("music","PlayerSession").GetMethod("OpenPlayer").Invoke(null,null))Send(new{type="playerError"});
                 return;
             }
             if(type=="validated"&&checking){LogLine(text);return;}
@@ -387,8 +396,9 @@ internal sealed partial class Island:Window {
     void MakeTray(){
         menu=TrayRenderer.NewMenu();
         menu.Items.Add("展开灵动岛",null,(s,e)=>ShowIsland("expand"));
-        menu.Items.Add("快捷启动",null,(s,e)=>ShowIsland("openSearch"));
-        menu.Items.Add("文件互传",null,(s,e)=>ShowIsland("share"));
+        if(plugins.Has("search"))menu.Items.Add("快捷启动",null,(s,e)=>ShowIsland("openSearch"));
+        if(plugins.Has("share"))menu.Items.Add("文件互传",null,(s,e)=>ShowIsland("share"));
+        menu.Items.Add("插件广场",null,(s,e)=>OpenStore(new string[0]));
         menu.Items.Add("设置",null,(s,e)=>ShowIsland("settings"));
         menu.Items.Add(new Forms.ToolStripSeparator());
         var motion=new Forms.ToolStripMenuItem("交互动效"){Checked=motionEnabled,CheckOnClick=true};
@@ -521,7 +531,7 @@ internal sealed partial class Island:Window {
         }
         if(hidden){
             hidden=false;Place();Show();
-            if(ready&&player==null)player=new PlayerSession(Send);
+            if(ready&&player==null)StartPlayer();
         }
         Place();Topmost=true;
         if(command=="search"||command=="openSearch"||command=="settings"||command=="todo"||command=="translate"||command=="translationLoading"){
@@ -537,6 +547,8 @@ internal sealed partial class Island:Window {
         if(menu!=null)menu.Dispose();
         StopPlayer();
         if(dropTarget!=null)dropTarget.Dispose();
+        if(pluginWindow!=null)pluginWindow.Close();
+        if(apps!=null)apps.Dispose();
         if(launcher!=null)launcher.Dispose();
         CloseTools();
         if(transfer!=null)transfer.Dispose();
@@ -587,6 +599,13 @@ internal sealed partial class Island:Window {
         }
     }
     async void CheckFiles(){downloadOK=await transfer.VerifyDownload();}
+    async void CheckPluginShell(){
+        try{
+            string ok=await core.ExecuteScriptAsync("!!document.getElementById('ppStore')&&visibleModules.length>0");
+            exitCode=ok=="true"?0:3;LogLine("plugin shell ready="+ok);
+        }catch(Exception ex){exitCode=3;LogLine(ex.Message);}
+        Close();
+    }
     void Tick(object sender,EventArgs args){
         long ms=since.ElapsedMilliseconds;
         if(!ready){if(ms>22000)Fail("界面未能正常初始化",null);return;}
@@ -599,6 +618,9 @@ internal sealed partial class Island:Window {
             if(!hidden)Send(new{type="probe"});
         }
         if(!checking)return;
+        if(nextTest==0&&ms>=1700&&(!plugins.Has("share")||!plugins.Has("search")||!plugins.Has("music"))){
+            nextTest=-1;CheckPluginShell();return;
+        }
         if(nextTest==0&&ms>=1700){
             if(quiet)displaysOK=VerifyDisplays();
             Send(new{type="music"});nextTest++;

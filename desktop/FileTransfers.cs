@@ -21,6 +21,7 @@ internal sealed class FileTransfers:IDisposable {
     string url="",key="",network="";
     bool cloud;
     ShareSession session;
+    public bool IsSharing {get{return session!=null;}}
     int polls;
     public FileTransfers(string dir,Action<object> post,bool checking){
         Pictures=new LocalPictures(dir,post);
@@ -62,13 +63,7 @@ internal sealed class FileTransfers:IDisposable {
         if(Remember!=null)Remember(list.ToArray());
         return true;
     }
-    public static ShareItem Image(System.Drawing.Image image){
-        if(image==null||image.Width*(long)image.Height>30000000)throw new IOException();
-        using(var stream=new MemoryStream()){
-            image.Save(stream,ImageFormat.Png);
-            return ShareItem.Memory("图片-"+DateTime.Now.ToString("HHmmss")+".png",stream.ToArray());
-        }
-    }
+    public static ShareItem Image(System.Drawing.Image image){return LocalPictures.InputImage(image);}
     void Paste(){
         if(Forms.Clipboard.ContainsFileDropList())Add(Forms.Clipboard.GetFileDropList().Cast<string>().Select(ShareItem.Disk));
         else if(Forms.Clipboard.ContainsImage())using(var img=Forms.Clipboard.GetImage())Add(new[]{Image(img)});

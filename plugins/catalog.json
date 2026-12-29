@@ -1,0 +1,16 @@
+{
+  "api": 1,
+  "wishEmail": "shawnryanawa@gmail.com",
+  "defaults": ["home", "music", "share", "search"],
+  "plugins": [
+    {"id":"home","name":"主页","summary":"时间、天气、世界时钟和今日事项。自由组合小组件。","category":"日常","keywords":"日期 时区 时钟 天气 世界时间 首页","icon":"home"},
+    {"id":"music","name":"音乐","summary":"控制音乐播放，查看同步歌词和进度。","category":"影音","keywords":"播放器 网易云 QQ 歌词 喜欢","icon":"music"},
+    {"id":"share","name":"互传","summary":"扫码传文件、图片和文字，管理最近截图。","category":"效率","keywords":"文件 拖拽 传输 截图 局域网 二维码","icon":"share"},
+    {"id":"search","name":"搜索","summary":"Alt + 空格搜索本机程序，固定常用应用。","category":"效率","keywords":"启动器 启动 软件 程序 快捷键","icon":"search"},
+    {"id":"todo","name":"待办","summary":"创建事项，安排时间，接收桌面提醒。","category":"日常","keywords":"代办 任务 日程 提醒 闹钟","icon":"todo"},
+    {"id":"translate","name":"翻译","summary":"双栏对照翻译，Alt + S 框选识字。支持 DeepSeek。","category":"效率","keywords":"OCR 截图 识字 MyMemory 语言","icon":"translate"},
+    {"id":"memory","name":"记忆","summary":"收藏拖入的图片、文字和文件，本机加密保存。","category":"效率","keywords":"历史 剪贴板 截图 文件 网页 书签","icon":"memory"},
+    {"id":"mail","name":"邮箱","summary":"聚合 Gmail、QQ 和 Outlook，提醒新邮件。","category":"通信","keywords":"收件 邮件 gmail qq outlook","icon":"mail"},
+    {"id":"auth","name":"2FA","summary":"离线生成动态验证码。搭配邮箱可查询验证邮件。","category":"安全","keywords":"验证器 双重认证 动态口令 TOTP 二次验证","icon":"auth"}
+  ]
+}

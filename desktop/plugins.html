@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>插件广场 · PP 灵动岛</title>
+<style>
+*{box-sizing:border-box}body{margin:0;display:flex;flex-direction:column;height:100vh;overflow:hidden;color:#f4f3fc;background:radial-gradient(ellipse 74% 65% at 100% 0,#29233f,transparent),#13131c;font:14px/1.5 "Segoe UI Variable","Microsoft YaHei UI",sans-serif;--muted:#b2b1c9;--lav:#d2c2ff;--line:#ffffff16;color-scheme:dark}
+button,input,textarea{font:inherit;color:inherit;border:none;background:none;outline-offset:3px;outline-color:var(--lav)}
+button{display:inline-flex;justify-content:center;align-items:center;gap:7px;white-space:nowrap;border-radius:11px;cursor:pointer;padding:8px 13px;transition:background .15s,transform .15s,border-color .15s;background:#ffffff0c}
+button:hover{background:#ffffff18}button:active{transform:scale(.976)}button:disabled{opacity:.42;cursor:default}button[aria-pressed=true]{background:#d0baff1e;color:var(--lav)}button svg{width:16px;height:16px}
+[hidden]{display:none!important}header,footer,.bar,.line,.actions,.intro{display:flex;align-items:center;gap:10px}header{padding:25px 30px 18px}h1,h2,h3,p{margin:0}h1{font-size:23px;font-weight:640;letter-spacing:.06em}h2{font-size:18px}h3{font-size:16px;font-weight:600}small,output,p{color:var(--muted);font-size:12px}svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.logo{width:34px;height:34px;background:linear-gradient(140deg,#f1e7ff,#bb9cf7);color:#24193a;display:grid;place-items:center;border-radius:12px}
+#source{margin-right:auto;padding-left:3px;font-size:11px}#wish{color:var(--lav);background:#ccbcff16}.intro{margin:0 30px 18px;justify-content:space-between;padding:15px 19px;border:1px solid #c9b7ff26;border-radius:19px;background:linear-gradient(103deg,#28243c,#282339a8)}.intro p{margin-top:3px;line-height:1.7}.intro button{background:#d3baff19;color:#e3d7ff}
+.bar{padding:0 30px 15px;gap:6px;flex-wrap:wrap}.bar button{font-size:13px;background:none;color:var(--muted)}.bar button:hover{color:white}.bar #all{color:var(--lav);padding-right:0}
+.search{margin-right:auto;display:flex;align-items:center;background:#0d0e16ad;border:1px solid var(--line);border-radius:12px;padding:0 12px;gap:8px;width:clamp(170px,27vw,315px);height:38px;color:var(--muted)}
+.search:focus-within{border-color:#c7b3ff85}.search svg{width:16px}.search input{width:100%;min-width:0;outline:none;font-size:13px;color:white}
+main{overflow-y:auto;flex:1;min-height:0;padding:1px 30px 26px;scrollbar-width:thin;scrollbar-color:#494659 transparent}
+#list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{border-radius:18px;background:#ffffff09;border:1px solid var(--line);padding:16px 16px 12px;display:flex;flex-direction:column;gap:11px;transition:background .16s,border-color .16s;min-width:0}
+.card.on{background:linear-gradient(118deg,#ac92fc13,#ac92fc08);border-color:#bda3ff50}.card:hover{border-color:#d4c8fb56}
+.mark{display:grid;place-items:center;color:var(--color);background:color-mix(in srgb,var(--color) 12%,transparent);width:42px;height:42px;border-radius:13px;flex:none}
+.card .title{margin-right:auto;min-width:0}.card h3{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.card small{color:#acabc2;font-size:11px}.card p{min-height:37px;line-height:1.6;flex:1}.card .actions{gap:6px}
+.card button{font-size:12px;padding:4px 8px;border-radius:8px}.card .delete{background:none;color:var(--muted);padding-right:0}.card .delete:hover{color:#ff9caa}
+.card .actions span{color:#aaa9be;font-size:12px;margin-right:auto}.on .actions span{color:#9be0cb}
+.check{padding:0!important;border:1.5px solid #ffffff43;width:23px;height:23px;flex:none}
+.check[aria-checked=true]{color:#231b30;background:var(--lav);border-color:transparent}.check[aria-checked=false] svg{visibility:hidden}
+#empty{padding:50px 5px;text-align:center;color:var(--muted)}
+footer{padding:15px 30px;border-top:1px solid var(--line);background:#191922;min-height:73px}footer div,.push{margin-right:auto}footer strong{font-weight:550;font-size:13px}#note{display:block;font-size:11.5px}
+.primary{background:var(--lav);color:#241935;font-weight:600;padding:10px 18px}.primary:hover{background:#e3daff}
+dialog{width:min(530px,90vw);padding:24px;border-radius:23px;border:1px solid #c7b7ff39;background:#20202d;color:white;box-shadow:0 24px 100px #0008}dialog::backdrop{background:#090913ae;backdrop-filter:blur(6px)}dialog label{display:block;font-size:13px;margin:15px 0 0}dialog input,textarea{display:block;resize:none;width:100%;background:#151521;border-radius:11px;border:1px solid #ffffff1c;padding:10px 12px;margin-top:6px}
+dialog .actions{margin-top:18px;justify-content:flex-end}#wishNote{margin-top:10px;display:block;color:var(--lav)}#brief{margin-top:10px}#address{color:#d2c1fb}
+@media(max-width:850px){#list{grid-template-columns:repeat(2,minmax(0,1fr))}header,footer,.bar,main{padding-left:19px;padding-right:19px}.intro{margin:0 19px 12px}.bar button{padding:7px 9px}#source{visibility:hidden;width:0}.intro p{font-size:11px}footer .primary{font-size:13px;padding:9px 12px}}
+@media(max-height:560px){header{padding-top:14px;padding-bottom:12px}.intro{padding:10px 14px}.intro h2{font-size:15px}.bar{padding-bottom:10px}}
+@media(min-width:851px) and (max-height:780px){
+  header{padding:16px 30px 12px}.intro{margin-bottom:12px;padding:9px 17px}.bar{padding-bottom:10px}
+  footer{min-height:60px;padding:10px 30px}#list{gap:10px}.card{padding:10px 14px 8px;gap:5px}.mark{height:38px;width:38px}
+  main{padding-bottom:14px}.card p{min-height:36px;line-height:1.5}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<header><span class="logo"><i data-glyph="box"></i></span><h1>插件广场</h1><small id="source"></small>
+<button id="refresh"><i data-glyph="refresh"></i>从 GitHub 获取目录</button><button id="wish"><i data-glyph="star"></i>许愿</button></header>
+<div class="intro"><div><h2 id="headline">选择你的灵动岛</h2><p id="blurb">从空白开始，或选择主页、音乐、互传和搜索。</p></div>
+<button id="restore" hidden>沿用旧版组合</button><button id="preset">选择默认组合</button></div>
+<div class="bar"><label class="search"><i data-glyph="search"></i><input type="search" id="query" placeholder="搜索插件、功能或关键词" aria-label="搜索插件"></label>
+<button data-filter="all" aria-pressed="true">全部</button><button data-filter="installed">已安装</button><button data-filter="on">已启用</button><button data-filter="update">可更新</button><button id="all">获取全部</button></div>
+<main><div id="list"></div><div id="empty" hidden>没有匹配的插件。也可以点击右上角「许愿」。</div></main>
+<footer><div><strong id="count"></strong><output id="note">勾选启用，取消勾选保留本地插件和数据。</output></div>
+<button id="cancel" hidden>取消下载</button><button id="skip">暂不安装</button><button class="primary" id="apply" disabled>应用并重启</button></footer>
+<dialog id="dialog">
+<div class="line"><h2 class="push">许个愿</h2><button id="dismiss" aria-label="关闭"><i data-glyph="close"></i></button></div>
+<p id="brief">想在灵动岛里用什么功能？采纳后预计 1～2 天内开发并上传到 GitHub，复杂需求可能需要更久。</p>
+<label>功能名称<input id="name" maxlength="50" placeholder="例如，番茄专注计时"></label>
+<label>详细描述<textarea id="detail" rows="5" maxlength="500" placeholder="在什么场景使用？希望它怎样工作？"></textarea></label>
+<small>收件人　<span id="address"></span>　打开草稿后，请自行确认发送。</small>
+<output id="wishNote"></output>
+<div class="actions"><button id="copy">复制内容</button><button class="primary" id="send">打开邮件应用</button></div>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),host=chrome.webview,send=(type,info={})=>host.postMessage({type,...info});
+const icons={
+ box:'M3 7 12 2 21 7V17L12 22 3 17ZM3 7l9 5 9-5M12 12v10M8 4l9 5',
+ star:'M10 4q0 7 7 7-7 0-7 8 0-8-7-8 7 0 7-7ZM19 2v5m-2-2h4m-2 10v6m-3-3h6',
+ refresh:'M20 10a8 8 0 1 0-1 7M20 5v5h-5',check:'m5 12 4 4L19 6',close:'M6 6l12 12M6 18 18 6',
+ home:'M3 11 12 3l9 8v8q0 2-2 2H5q-2 0-2-2ZM10 16h4',
+ music:'M9 17V6l11-3v11M9 9l11-3M9 17a3 2.6 0 1 1-6 0 3 2.6 0 1 1 6 0M20 14a3 2.6 0 1 1-6 0 3 2.6 0 1 1 6 0',
+ search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6',
+ share:'M3 7h17l-4-4M21 17H4l4 4',auth:'M12 2 21 6v5q0 7-9 11-9-4-9-11V6ZM8 12l3 3 5-6',
+ memory:'M5 3h14v18l-7-5-7 5ZM9 8h6',translate:'M2 6h12M8 3v3m4 0q-1 8-10 12m2-9q2 5 7 7m1 5 5-12 5 12m-8-4h6',
+ todo:'M4 6q0-3 3-3h10q3 0 3 3v12q0 3-3 3H7q-3 0-3-3ZM8 12l3 3 6-7',
+ mail:'M3 7q0-3 3-3h12q3 0 3 3v10q0 3-3 3H6q-3 0-3-3ZM3 7l9 6 9-6'
+};
+const glyph=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(Object.hasOwn(icons,k)?icons[k]:icons.box)+'"/></svg>';
+for(const el of document.querySelectorAll('[data-glyph]'))el.outerHTML=glyph(el.dataset.glyph);
+const colors={home:'#afaaff',music:'#ffa7be',share:'#92e6d9',search:'#9acaFF',auth:'#95daca',memory:'#d9aafa',translate:'#ffc190',todo:'#f1d586',mail:'#a6c4ff'};
+const el=(tag,cl,s='')=>{const n=document.createElement(tag);n.className=cl;n.textContent=s;return n};
+const btn=(label,cl,fn)=>{const b=el('button',cl,label);b.onclick=fn;return b};
+let fetched=false,model,filter='all',busy=false;
+const on=new Set(),take=new Set(),updates=new Set();
+let existing=new Map();
+const update=p=>existing.has(p.id)&&p.hash&&existing.get(p.id).hash!==p.hash;
+const amount=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.ceil(n/1024))+' KB';
+function render(){
+  if(!model)return;
+  const q=$('query').value.trim().toLowerCase();
+  const rows=document.createDocumentFragment();
+  for(const p of model.cards){
+    const id=p.id,has=existing.has(id),enabled=on.has(id),keep=take.has(id),upgrade=update(p);
+    if(filter==='installed'&&!has||filter==='on'&&!enabled||filter==='update'&&!upgrade||![p.name,p.id,p.summary,p.keywords,p.category].join(' ').toLowerCase().includes(q))continue;
+    const tile=el('section','card'+(enabled?' on':''));tile.dataset.id=id;
+    const mark=el('div','mark');mark.innerHTML=glyph(p.icon);mark.style.setProperty('--color',colors[id]||'#c7b4ff');
+    const heading=el('div','title');heading.append(el('h3','',p.name),el('small','',p.category+(p.size?' · '+amount(p.size):'')+(p.version?' · '+p.version:'')));
+    const check=btn('','check',()=>{
+      if(enabled)on.delete(id);
+      else{on.add(id);take.add(id)}
+      if(!has&&enabled)take.delete(id);render();
+      document.querySelector('[data-id="'+id+'"] .check')?.focus({preventScroll:true});
+    });
+    check.setAttribute('role','checkbox');check.setAttribute('aria-checked',String(enabled));check.setAttribute('aria-label','启用'+p.name);check.innerHTML=glyph('check');
+    const top=el('div','line');top.append(mark,heading,check);
+    const actions=el('div','actions'),status=el('span','',has&&!keep?'待卸载':enabled?(has?'已启用':'待安装并启用'):has?'已停用':'未安装');
+    actions.append(status);
+    if(has&&keep&&upgrade)actions.append(btn(updates.has(id)?'撤销更新':'更新','',()=>{updates.has(id)?updates.delete(id):updates.add(id);render()}));
+    if(has)actions.append(btn(keep?'卸载':'撤销卸载','delete',()=>{
+      if(keep){take.delete(id);on.delete(id);updates.delete(id)}else{take.add(id);if(existing.get(id).enabled)on.add(id)}
+      render();
+    }));
+    else actions.append(btn(enabled?'取消':'安装并启用','',()=>check.click()));
+    tile.append(top,el('p','',p.summary),actions);rows.append(tile);
+  }
+  $('list').replaceChildren(rows);$('empty').hidden=!!$('list').children.length;
+  const change=updates.size||take.size!==existing.size||[...existing].some(([id,p])=>!take.has(id)||p.enabled!==on.has(id));
+  const download=model.cards.filter(p=>take.has(p.id)&&(!existing.has(p.id)||updates.has(p.id)));
+  const size=download.reduce((n,p)=>n+(p.size||0),0);
+  $('count').textContent='已选 '+on.size+' / '+model.cards.length+(download.length?(fetched?'　待安装 ':'　需下载 ')+(size?amount(size):download.length+' 个'):'');
+  $('apply').disabled=busy||!change;$('apply').textContent=download.length?'安装并重启':'应用并重启';
+  $('skip').textContent=model.first?'暂不安装':'关闭';$('restore').hidden=!model.previous.length;
+  $('source').textContent=model.source?'官方签名 · '+model.version:'内置目录';
+  $('address').textContent=model.address;
+  $('headline').textContent=model.previous.length?'欢迎使用插件版':model.first?'从零开始，自由搭配':'管理你的插件';
+  $('blurb').textContent=model.previous.length?'可沿用原有板块，配置和数据会继续保留。':model.first?'默认组合包含主页、音乐、互传和搜索。':'取消勾选可停用。卸载保留个人数据，再次安装可继续使用。';
+  for(const b of document.querySelectorAll('[data-filter]'))b.setAttribute('aria-pressed',String(b.dataset.filter===filter));
+  for(const n of document.querySelectorAll('main,.bar,.intro,#refresh,#skip,#wish'))n.inert=busy;
+  $('cancel').hidden=!busy;
+}
+function select(ids){for(const id of ids){on.add(id);take.add(id)}filter='all';$('query').value='';render()}
+function apply(){if(!busy&&!$('apply').disabled){busy=true;render();send('apply',{wanted:[...take],enabled:[...on],upgrades:[...updates]})}}
+$('query').oninput=render;
+for(const b of document.querySelectorAll('[data-filter]'))b.onclick=()=>{filter=b.dataset.filter;render()};
+$('preset').onclick=()=>select(model.defaults);
+$('restore').onclick=()=>select(model.previous);
+$('all').onclick=()=>{if(!busy){busy=true;render();send('fetchAll')}};
+$('skip').onclick=()=>send('skip');$('apply').onclick=apply;$('cancel').onclick=()=>send('cancel');
+$('refresh').onclick=()=>{if(!busy){busy=true;render();send('refresh')}};
+$('wish').onclick=()=>$('dialog').showModal();$('dismiss').onclick=()=>$('dialog').close();
+$('send').onclick=()=>{
+  const name=$('name').value.trim(),detail=$('detail').value.trim();
+  if(!name||!detail){$('wishNote').textContent='请填写功能名称和详细描述。';return}
+  send('wish',{name,detail});
+};
+$('copy').onclick=async()=>{
+  const value=$('address').textContent+'\n'+$('name').value+'\n'+$('detail').value;
+  try{await navigator.clipboard.writeText(value);$('wishNote').textContent='已复制收件人和许愿内容。'}catch{
+    const t=el('textarea','');t.value=value;$('dialog').append(t);t.select();document.execCommand('copy');t.remove();
+  }
+};
+host.addEventListener('message',({data:m})=>{
+  if(m.type==='storeList'){
+    fetched=false;
+    if(!model){for(const p of m.installed){take.add(p.id);if(p.enabled)on.add(p.id)}}
+    existing=new Map(m.installed.map(a=>[a.id,a]));model=m;
+    if(m.problem)$('note').textContent=m.problem;
+    render();
+  }
+  if(m.type==='fetched'){fetched=true;select(model.cards.map(p=>p.id))}
+  if(m.type==='storeNote'){busy=m.busy;$('note').textContent=m.message;render()}
+  if(m.type==='wishNote')$('wishNote').textContent=m.message;
+});
+send('storeReady');
+</script></html>

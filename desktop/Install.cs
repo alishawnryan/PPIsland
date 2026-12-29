@@ -54,9 +54,9 @@ internal static class Install {
     }
     public static readonly string StartLink=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs),Product+".lnk");
     public static readonly string DesktopLink=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),Product+".lnk");
-    public static readonly string[] Files=new string[]{"PPIsland.exe","PlayerTransport.exe","UIAutomationClient.dll",
+    public static readonly string[] Files=new string[]{"PPIsland.exe","PPIsland.exe.config",
         "Microsoft.Web.WebView2.Core.dll","Microsoft.Web.WebView2.Wpf.dll","WebView2Loader.dll","LICENSE.txt","NOTICE.txt",
-        "ui/index.html","ui/island.css","ui/island.js"}.Concat(MailFiles.Names).ToArray();
+        "ui/index.html","ui/island.css","ui/island.js"};
     static readonly string[] All=Files.Concat(new[]{Removal}).ToArray();
     public static bool Installed { get{return Previous!=null;} }
     public static void VerifyAvailable(){
@@ -211,6 +211,38 @@ internal static class Install {
         foreach(string folder in new[]{Path.Combine(dir,"ui"),dir})
             if(Directory.Exists(folder)&&!Directory.EnumerateFileSystemEntries(folder).Any())Directory.Delete(folder);
     }
+    // Known standalone dependencies from 0.6.4–0.6.6. Leave modified and unrelated files alone.
+    static readonly Dictionary<string,string[]> LegacyModules=new Dictionary<string,string[]>{
+        {"MailKit.dll",new[]{"D75D0F877A5478639A391CB51BE08A34C65D4A6C39484A7B77F4196E8942830E"}},
+        {"Microsoft.Bcl.AsyncInterfaces.dll",new[]{"B5BEFAB67F602A4B971111A5D060A1372B46B9A6F22E03C0A717810F73476934"}},
+        {"Microsoft.Bcl.Cryptography.dll",new[]{"8F7B9A6C529D0DDE3FC3B344894F22C57302DE320074C1E6CACED56BD399CCE4"}},
+        {"Microsoft.Identity.Client.dll",new[]{"20B87BF332D910CA35F69E2FCBF735297DABCAF9FB5A2C57609C56EF9F35877B"}},
+        {"Microsoft.IdentityModel.Abstractions.dll",new[]{"DE168BCBC53946DDCC19F466CC40E685C56B5461859667033CF83553CEBE4AD8"}},
+        {"MimeKit.Core.dll",new[]{"B26AC5603CCE2B7B3FA4A2F0B77ABBD0ADECBB9725272730C43533303A2BEF14"}},
+        {"Otp.NET.dll",new[]{"A37CA3A51AF70EA908F305F0CC312F42BAF2F3A421CA6C9173E3F0F533D58F79"}},
+        {"PlayerTransport.exe",new[]{"4FF4743A89FF676517239BD995F07F3D613021F82D5BD800D3E838745C5A31E3","BC0888742828ADCCFE56598A18AC8BB5DCD774635D253A457682F4DE3C57E23C","F19AB8104526D43BC083CDDB48661D041A09726B983C91818969028F54FE9303"}},
+        {"System.Buffers.dll",new[]{"2D78D770C9CB997199154AE8C018B9F1D1EFBC86729F7264DDE6DBAD2A12CAC3"}},
+        {"System.Diagnostics.DiagnosticSource.dll",new[]{"D8FE434E340958428DD319AE253B21C4D23B7C5E4EBEC90ED77046DC963FCE9D"}},
+        {"System.Formats.Asn1.dll",new[]{"01FF0B94E5A3350AF4DD7233570299145FD051E6B537EB97382AA6D416E849EA"}},
+        {"System.IO.Pipelines.dll",new[]{"2134656FBB0A8700EBC0456F8A209AB6BB8FC937E968111467CF25835F6976AF"}},
+        {"System.Memory.dll",new[]{"D5E8E4866F9CFA66F7765660F84B210198893E55335487AFE5EBDA342C0E913D"}},
+        {"System.Numerics.Vectors.dll",new[]{"20C2FA81B8C70D651099D762954F285FD4F942E63B2D7217C145DAB8D4B2F4C9"}},
+        {"System.Runtime.CompilerServices.Unsafe.dll",new[]{"08CBD7278B66F1E68425A82D4B97181A4130D93E3DD91831407ABA7212CCDACF"}},
+        {"System.Text.Encodings.Web.dll",new[]{"C63279166AB2AA3D0B23AE718B46F6D209C7A49C8769601799C9BD086D3DC9FD"}},
+        {"System.Text.Json.dll",new[]{"71A3E2E279CF870A8A7BF1EFB2483B76CD0383FBE515F4A1926B5A87E15332B3"}},
+        {"System.Threading.Tasks.Extensions.dll",new[]{"AF4E13EF418FD89B432DE20CD1DFB7FA10A7179C8DD049C9856316E50C5949CA"}},
+        {"UIAutomationClient.dll",new[]{"9FD010644E6F3372BFED9E3A9F557C663E9F4AEC8C57030A397AF9F8A2F7E9C5"}},
+    };
+    static void RetireModules(string directory){
+        foreach(var entry in LegacyModules)try{
+            string path=Path.Combine(directory,entry.Key);
+            if(!File.Exists(path)||(File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)continue;
+            string hash;
+            using(var sha=SHA256.Create())
+            using(var src=File.OpenRead(path))hash=BitConverter.ToString(sha.ComputeHash(src)).Replace("-","");
+            if(entry.Value.Contains(hash))File.Delete(path);
+        }catch(IOException){}catch(UnauthorizedAccessException){}
+    }
     internal static void UpdatePayload(string directory){
         string parent=Directory.GetParent(directory).FullName;
         string stage=Path.Combine(parent,"PPIsland-stage-"+Guid.NewGuid().ToString("N"));
@@ -219,6 +251,7 @@ internal static class Install {
         try {
             Extract(stage);
             ReplaceFiles(directory,stage,backup);committed=true;
+            RetireModules(directory);
         }finally{
             Cleanup(stage,false);
             Cleanup(backup,!committed);

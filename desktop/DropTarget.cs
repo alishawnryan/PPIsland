@@ -33,8 +33,11 @@ public sealed class IslandDrop: IIslandDropTarget, IDisposable {
     bool inside;
     internal bool Exporting {get;set;}
     public bool Active {get{return inside;}}
-    readonly FileTransfers transfer;
-    internal IslandDrop(IntPtr hwnd,Action<object> target,FileTransfers files){
+    readonly Func<IEnumerable<ShareItem>,bool> transfer;
+#if !PP_CORE
+    internal IslandDrop(IntPtr hwnd,Action<object> target,FileTransfers files):this(hwnd,target,files.Add){}
+#endif
+    internal IslandDrop(IntPtr hwnd,Action<object> target,Func<IEnumerable<ShareItem>,bool> files){
         transfer=files;
         send=target;
         Marshal.ThrowExceptionForHR(OleInitialize(IntPtr.Zero));
@@ -105,7 +108,7 @@ public sealed class IslandDrop: IIslandDropTarget, IDisposable {
                     }finally{GlobalUnlock(h);}
                 }
             }else if(type==Dib){
-                using(var image=new System.Windows.Forms.DataObject(data).GetImage())result.Add(FileTransfers.Image(image));
+                using(var image=new System.Windows.Forms.DataObject(data).GetImage())result.Add(LocalPictures.InputImage(image));
             }
         }finally{ReleaseStgMedium(ref storage);}
         return result;
@@ -114,7 +117,7 @@ public sealed class IslandDrop: IIslandDropTarget, IDisposable {
         try{
             if(inside&&(effect&1)!=0&&kind!=0){
                 var items=Read(data,kind);
-                if(transfer.Add(items)){
+                if(transfer(items)){
                     inside=false;kind=0;effect=1;
                     return 0;
                 }

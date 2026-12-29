@@ -13,7 +13,7 @@ internal sealed partial class SnipWindow : Form {
     bool selecting;
     internal Rectangle Selection {get;private set;}
 
-    internal static Bitmap SelectArea(out bool pin,out Point position,out bool translate,out bool remember){
+    internal static Bitmap SelectArea(out bool pin,out Point position,out bool translate,out bool remember,bool allowTranslate=true,bool allowMemory=true){
         translate=remember=false;
         pin=false;position=Point.Empty;
         var bounds=SystemInformation.VirtualScreen;
@@ -23,6 +23,7 @@ internal sealed partial class SnipWindow : Form {
             using(var g=Graphics.FromImage(image))
                 g.CopyFromScreen(bounds.Location,Point.Empty,bounds.Size,CopyPixelOperation.SourceCopy);
             using(var form=new SnipWindow(image,bounds)){
+                form.SetTools(allowTranslate,allowMemory);
                 if(form.ShowDialog()!=DialogResult.OK)return null;
                 pin=form.PinRequested;translate=form.TranslateRequested;remember=form.RememberRequested;
                 position=Point.Add(bounds.Location,new Size(form.Selection.Location));

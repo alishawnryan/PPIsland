@@ -29,7 +29,7 @@ function desktopFollow(){
     return;
   }`).replace("desktop&&!liveKey?'打开网易云音乐'", "desktop&&!liveKey?'后台播放'").replace("点击播放按钮打开网易云音乐","点击上方网易云音乐打开客户端");
 }
-function build(){
+function build(pack=false){
   // Use the same visuals and transition engine as the interactive study.
   // Only the desktop transport, launcher, settings store and QR service belong here.
   const scripts=[read('vendor/qr/qrcode.js'),read('../music/timeline.js'),read('../music/playback.js'),read('link.js'),
@@ -68,6 +68,7 @@ function build(){
     .replace('搜索程序，试试 wx 或 ps','搜索程序名、首字母或英文名').replace('↑ ↓ 选择　↵ 模拟启动','↑ ↓ 选择　↵ 打开');
   if(/%%[A-Z0-9]+%%/.test(html+css+js))throw Error('Unresolved HTML placeholder');
   if(/studyHost|stubPrograms|stubKeys|pp\.study\.|pp-island\.study\.|data-study|生成演示码/.test(js+html))throw Error('Preview data in desktop build');
+  if(pack)return require('./plugin-ui.cjs')({scripts,css,html,read});
   return {'index.html':html,'island.css':css,'island.js':js};
 }
 module.exports={build};
@@ -75,4 +76,7 @@ if(require.main===module){
   const dir=path.join(__dirname,'out','ui');
   fs.mkdirSync(dir,{recursive:true});
   for(const [name,value] of Object.entries(build()))fs.writeFileSync(path.join(dir,name),value);
+  const shell=path.join(__dirname,'out','shell');
+  fs.mkdirSync(shell,{recursive:true});
+  for(const [name,value] of Object.entries(build(true)))fs.writeFileSync(path.join(shell,name),value);
 }

@@ -1,4 +1,4 @@
-param([switch]$AppOnly,[switch]$DragPreview)
+param([switch]$AppOnly,[switch]$DragPreview,[switch]$TestPlugins)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 Push-Location $PSScriptRoot
@@ -43,7 +43,10 @@ try {
     $winmd=(Get-ChildItem -Path "${env:ProgramFiles(x86)}\Windows Kits\10\UnionMetadata" -Filter Windows.winmd -Recurse | Where-Object { $_.Directory.Name -like '10.*' } | Sort-Object FullName -Descending | Select-Object -First 1).FullName
     $facade=(Get-ChildItem -Path "$env:WINDIR\Microsoft.NET\assembly\GAC_MSIL\System.Runtime" -Filter System.Runtime.dll -Recurse | Select-Object -First 1).FullName
     $refs+=@("/r:$winmd","/r:$fw\System.Runtime.WindowsRuntime.dll","/r:$facade")
-    $sources=@('ReleaseVersion.cs','ReleaseUpdater.cs','/resource:update-public.xml,update-public.xml','BackgroundPlayer.cs','Island.cs','CompositionView.cs','Displays.cs','ScreenOptions.cs','MailService.cs','MailFolders.cs','AuthCodes.cs','PlayerSession.cs','DropTarget.cs','FileTransfers.cs','Weather.cs','LocalPictures.cs','SnipWindow.cs','SnipEditor.cs','PinnedShot.cs','IslandCapture.cs','IslandTools.cs','MemoryShelf.cs','MemoryWindow.cs','/resource:memory.html,memory.html','Translator.cs','Ocr.cs','ShareSession.cs','RelayClient.cs','Launcher.cs','TrayRenderer.cs')
+    $sources=@('/define:PP_CORE','ReleaseVersion.cs','ReleaseUpdater.cs','/resource:update-public.xml,update-public.xml',
+        '/resource:..\plugins\catalog.json,catalog.json','/resource:plugins.html,plugins.html','PluginFriend.cs','PluginWindow.cs',
+        'PluginStore.cs','IslandPlugins.cs','Island.cs','CompositionView.cs','Displays.cs','ScreenOptions.cs','DropTarget.cs',
+        'LocalPictures.cs','SnipWindow.cs','SnipEditor.cs','PinnedShot.cs','IslandCapture.cs','IslandTools.cs','ShareSession.cs','Launcher.cs','TrayRenderer.cs')
     $sources+='LoginStartup.cs'
     if($DragPreview){
         $preview=Join-Path $work 'drag-preview'
@@ -52,8 +55,20 @@ try {
         $out=$preview
         $sources+=@('/define:DROP_FIXTURE','test\DropFixture.cs')
     }
-    & $compiler @common @gui @refs @mailRefs "/out:$out\PPIsland.exe" /r:System.Security.dll /r:Microsoft.CSharp.dll '/resource:..\server\mobile.html,phone.html' @sources
+    & $compiler @common @gui @refs "/out:$out\PPIsland.exe" /r:System.Security.dll /r:System.IO.Compression.dll /r:Microsoft.CSharp.dll @sources
     if($LASTEXITCODE -ne 0){throw 'Desktop compilation failed'}
+    . .\plugin-packages.ps1
     Write-Output "Built $out\PPIsland.exe"
+    if($TestPlugins){
+        $case=New-Item -ItemType Directory -Path "$work\plugin-test-$([guid]::NewGuid().ToString('N'))"
+        foreach($name in @('PPIsland.exe.config','Microsoft.Web.WebView2.Wpf.dll','Microsoft.Web.WebView2.Core.dll','WebView2Loader.dll')){
+            Copy-Item -LiteralPath "$out\$name" -Destination $case
+        }
+        & $compiler @common @refs /target:exe /main:PluginCheck "/out:$case\PPIsland.exe" /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Security.dll /r:System.IO.Compression.dll /r:Microsoft.CSharp.dll @sources test\PluginCheck.cs
+        if($LASTEXITCODE){throw 'Plugin test compilation failed'}
+        & "$case\PPIsland.exe" "$PSScriptRoot\..\artifacts\v$number" "$out\shell" "$case"
+        if($LASTEXITCODE){throw 'Plugin verification failed'}
+        return
+    }
     if(!$AppOnly -and !$DragPreview){ & .\package.ps1 }
 } finally { Pop-Location }

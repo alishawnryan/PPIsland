@@ -91,7 +91,7 @@ static class PackageCheck {
             Install.Extract(stage);
             Install.ReplaceFiles(app,stage,backup);
             foreach(var file in Install.Files.Concat(new[]{"Uninstall.exe"}))
-                Check(Hash(Path.Combine(app,file))==Hash(Path.Combine(obj,"..","out",file)),"Content mismatch: "+file);
+                Check(Hash(Path.Combine(app,file))==Hash(Path.Combine(obj,"..","out",file.StartsWith("ui/")?"shell/"+file.Substring(3):file)),"Content mismatch: "+file);
             Console.WriteLine("All desktop payload hashes match the built application.");
             string shortcut=Path.Combine(dir,"PP Island test.lnk");
             Install.Shortcut(shortcut,true);

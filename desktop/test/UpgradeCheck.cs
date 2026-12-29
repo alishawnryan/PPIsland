@@ -53,6 +53,8 @@ class UpgradeCheck {
             try{
                 if(mode=="normal"){
                     Call(next,"UpdatePayload",app);
+                    if(!names.Contains("MailKit.dll")&&prior.ContainsKey("PPIsland.exe"))
+                        Check(!File.Exists(Path.Combine(app,"MailKit.dll"))&&!File.Exists(Path.Combine(app,"PlayerTransport.exe")),"Old plugin binaries retained");
                     Check(!Directory.EnumerateDirectories(Path.GetDirectoryName(app),"PPIsland-*").Any(d=>d!=stage),"Unexpected staging residue");
                 }else Call(next,"ReplaceFiles",app,stage,backup);
             }

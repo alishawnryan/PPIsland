@@ -44,7 +44,8 @@ try{
     if((Invoke-ReleaseHub api user --jq .login) -cne 'alishawnryan'){throw 'Select the correct GitHub account first'}
     & .\tools\Prepare-Release.ps1 -UseExistingBuild:$UseExistingBuild
     if(Invoke-ReleaseGit status --porcelain){throw 'Build changed tracked files. Review before publishing.'}
-    $assets=@('PPIsland-Setup-x64.exe','PPIsland-update.json','SHA256SUMS.txt','PPIsland-Navigation.html','PPIsland-Themes.html','PPIsland-Trio.html') | ForEach-Object {"artifacts/$tag/$_"}
+    $assets=@('PPIsland-Setup-x64.exe','PPIsland-update.json','SHA256SUMS.txt','PPIsland-Navigation.html','PPIsland-Themes.html','PPIsland-Trio.html','PPIsland-plugins.json') | ForEach-Object {"artifacts/$tag/$_"}
+    $assets+=@(Get-ChildItem -LiteralPath "artifacts/$tag" -Filter 'PPIsland-plugin-*.zip' -File|ForEach-Object {$_.FullName})
     $info=& gh repo view $repo --json nameWithOwner,visibility 2>$null
     if($LASTEXITCODE){
         if(!$CreateRepository){throw 'Repository unavailable. Use -CreateRepository only for initial publication.'}

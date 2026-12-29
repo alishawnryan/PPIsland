@@ -1,0 +1,14 @@
+#pluginHub{justify-content:center;align-items:center;gap:7px;color:var(--type,var(--fg,#fff));text-align:center}
+#pluginHub h2{font-size:17px}#pluginHub p,#ppStore p{font-size:12px;opacity:.72;margin:0 0 5px}
+#hubBrowse{font-size:12px;background:var(--paperfill,var(--theme-ink,#dbd1ff));color:var(--key,#171725);border-radius:var(--button-r,18px);padding:7px 16px}
+.hubArt{display:grid;grid-template-columns:repeat(2,12px);gap:3px;margin-bottom:3px;transform:rotate(-9deg);color:var(--hot,var(--theme-ink,#d4baff))}
+.hubArt i{background:currentColor;height:12px;border-radius:4px}.hubArt i:nth-child(2){transform:translate(3px,-3px) rotate(21deg);opacity:.75}
+.hubArt i:nth-child(3){opacity:.54}
+#ppStore>button{width:100%;display:flex;gap:9px;padding:10px 13px;background:var(--wash,#ffffff0e);color:inherit;border-radius:14px;transition:background .2s}
+#ppStore>button:hover,#ppEntries button:hover{background:var(--focus,#ffffff20)}#ppStore svg{width:17px;height:17px;color:var(--hot,var(--theme-ink,#d4baff))}
+#ppStore small{margin-left:auto;opacity:.78;font-size:11px}#ppStore p{padding:12px}#ppStore .ppLabel{font-size:11.5px;margin:12px 2px 7px;opacity:.74}
+#ppEntries{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+#ppEntries button{display:flex;gap:4px;align-items:center;padding:6px 9px;border-radius:11px;font-size:12px;background:var(--wash,#ffffff09);color:inherit}
+#ppEntries svg{width:14px;height:14px}
+#sizePanel :is(#layoutMode,#moduleList,.moduleFoot,#ppEntries,#sizeTitle button,#layoutMode button,#bindingPanel button)[hidden],#authMail[hidden]{display:none!important}
+#nav button[data-value=pluginHub]{pointer-events:auto}

@@ -11,7 +11,7 @@ internal sealed partial class Island {
     bool pictureBusy;
 
     async void PictureAction(string action,string id){
-        if(closed||transfer==null||pictureBusy||dropTarget==null||dropTarget.Active){
+        if(closed||pictureBusy||(dropTarget!=null&&dropTarget.Active)||(action!="screenshot"&&transfer==null)||!plugins.HasCapture){
             if(!closed&&!pictureBusy)Send(new{type="pictureDone",action});
             return;
         }
@@ -20,7 +20,7 @@ internal sealed partial class Island {
             if(action=="screenshot"){
                 await CaptureArea();return;
             }
-            var item=transfer.Picture(id);
+            ShareItem item=transfer.Picture(id);
             if(!LocalPictures.Supported(item))return;
             if(action=="viewPicture")LocalPictures.Preview(item);
             if(action=="dragPicture"&&(Forms.Control.MouseButtons&Forms.MouseButtons.Left)!=0){
@@ -63,7 +63,7 @@ internal sealed partial class Island {
             await Task.Delay(45);
             if(closed)return;
             DwmFlush();
-            crop=SnipWindow.SelectArea(out pin,out position,out translate,out remember);
+            crop=SnipWindow.SelectArea(out pin,out position,out translate,out remember,plugins.Has("translate"),plugins.Has("memory"));
         }finally{
             if(!closed&&restore&&!hidden)Show();
         }
@@ -81,8 +81,16 @@ internal sealed partial class Island {
             bool copied=false;
             try{LocalPictures.Copy(crop);copied=true;}
             catch(Exception e){Log("clipboard",e);}
+            if(transfer==null){
+                if(remember&&library!=null&&library.Enabled){
+                    library.Remember(new[]{LocalPictures.InputImage(crop)});PictureNote("已提交到本机记忆");
+                }else if(remember)PictureNote("记忆已暂停，截图仅复制到剪贴板");
+                else if(!copied)PictureNote("剪贴板被占用，请重试");
+                return;
+            }
             try{
-                var shot=await Task.Run(()=>transfer.Pictures.Save(crop));
+                var store=(LocalPictures)transfer.Pictures;
+                var shot=await Task.Run(()=>store.Save(crop));
                 if(closed)return;
                 transfer.Captured(shot);
                 if(remember){
