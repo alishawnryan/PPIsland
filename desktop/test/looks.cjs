@@ -59,7 +59,7 @@ const {chromium}=require('playwright');
     await go();await checkOrb(false);
     assert.equal(await p.isVisible('#miniArt'),true);
     await settings();await p.click('#followEyes');
-    for(const id of ['classic','moon','lens','beam']){
+    for(const id of ['classic','moon','lagoon','index','ink','lens','beam']){
       await skin(id);
       assert.equal(await p.getAttribute('#followEyes','aria-checked'),'true');
     }
@@ -96,6 +96,6 @@ const {chromium}=require('playwright');
     assert.equal(await p.evaluate(()=>mask.gaze),false);
     assert.equal(await p.isVisible('#moonOrb'),true);
     assert.deepEqual(failures,[]);
-    console.log('PASS 4 skins, 7 compact summaries, eye toggle and gaze, legacy settings, motion off, NetEase heart and lyrics');
+    console.log('PASS 7 skins, 7 compact summaries, eye toggle and gaze, legacy settings, motion off, NetEase heart and lyrics');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

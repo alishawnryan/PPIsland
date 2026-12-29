@@ -1,0 +1,113 @@
+/* Three surfaces, with controls that inherit the material of their page. */
+body[data-trio=lagoon]{
+  --face:linear-gradient(137deg,#185357f7,#0c343bf7 43%,#0a3038fa 76%,#10464af8);
+  --sheen:radial-gradient(ellipse 62% 72% at 10% -9%,#91ffe528,transparent 77%),radial-gradient(ellipse 48% 84% at 108% 122%,#4cdcc221,transparent 97%);
+  --type:#f1fffb;--muted:#b1d6d7;--weak:#99bcbd;--hot:#91f9dc;--key:#073a37;--stamp:#ffa4ab;
+  --orb-glint:#85ffe1;--line-ink:#abece332;--wash:#b4ffff10;--focus:#65dfc428;
+  --paperfill:linear-gradient(150deg,#ccfff9,#8cf4d6 54%,#62dabe);
+  --cast:inset 0 1px 1px #f4fffcd6,0 3px 16px -3px #64ead971,0 4px 7px -3px #02191ba3;
+  --trim:inset 0 1px 1px #d2fffd99,inset 0 0 0 1px #b6fff544,inset 0 -6px 19px #3abdaa1f;
+  --underglow:0 20px 44px -12px #00212ea1,0 4px 10px -2px #031f2380;
+  --round:19px;--button-r:35px;--small-r:13px;--pop:#0b3137;--edge:#adf8e3;
+}
+body[data-trio=index]{
+  --face:linear-gradient(153deg,#fffcf2,#fff8ea 65%,#fcf3e2);
+  --sheen:radial-gradient(#8360311a .65px,transparent .95px) 0 0/8px 8px;
+  --type:#362d2c;--muted:#6f6057;--weak:#75675b;--key:#342925;--stamp:#bf3c32;--hot:#9b3e25;
+  --line-ink:#6e452d34;--wash:#8053370c;--focus:#c9864e21;--orb-glint:#ffc195;
+  --cast:inset 0 0 0 1px #41261e6e,0 2px 0 #6b3829a1;--trim:inset 0 2px #ffffffe0,inset 0 0 0 1px #76491e3b,inset 0 -2px #96572929;
+  --underglow:0 3px #dbc6a4,0 4px 0 1px #70443421,0 20px 38px -9px #4a261646,0 5px 13px #44221612;
+  --round:11px;--button-r:10px;--small-r:7px;--pop:#352e30;--edge:#633f33;
+}
+body[data-trio=ink]{
+  --face:linear-gradient(121deg,#28262bfa 0%,#19191cfb 46%,#151519fd 72%,#211f24fa);
+  --sheen:linear-gradient(121deg,transparent 42%,#fff1e604 47%,transparent 48%),radial-gradient(ellipse 40% 85% at 3% -18%,#fff5ef16,transparent);
+  --type:#fffcf5;--muted:#cdc9c7;--weak:#b2abaa;--hot:#fffaf1;--key:#1b191d;--stamp:#ff6551;
+  --line-ink:#f4e8de25;--wash:#fff9f00b;--focus:#fff8e71c;--orb-glint:#fff4de;
+  --paperfill:#f9f6ee;--cast:inset 0 0 0 1px #fffefa88,0 3px 8px #04030585;
+  --trim:inset 0 0 0 1px #eeeeee26,inset 0 1px 1px #ffffff33;
+  --underglow:0 22px 42px -10px #14111b6b,0 6px 12px -4px #14111b38;
+  --round:14px;--button-r:26px;--small-r:8px;--pop:#1e1c21;--edge:#161417;
+  --song:"STSong","Songti SC","SimSun",serif
+}
+body[data-trio=index] #dock{--hot:var(--current-print);--paperfill:var(--current-paper);--focus:color-mix(in srgb,var(--current-paper) 28%,transparent)}
+body[data-trio=index] #dock .page{--hot:var(--tab-print);--paperfill:var(--tab-color);--focus:color-mix(in srgb,var(--tab-color) 30%,transparent)}
+body[data-trio] #dock,body[data-trio] #dock .page{
+  --tone:var(--hot)!important;--accent:var(--hot)!important;--iris:var(--hot)!important;--lit:var(--focus);
+  --bleed:var(--hot)!important;--line:var(--line-ink);--hairline:var(--line-ink);--mist:var(--muted);
+  --shade:var(--weak);--soft:var(--wash);--frost:var(--wash);color:var(--type)
+}
+body[data-trio] #dock #island{background:var(--face)!important}
+body[data-trio] #dock #island .tint{background:var(--sheen)!important;opacity:1!important}
+body[data-trio] #dock #island:before{background:none!important}
+body[data-trio] #dock:before{box-shadow:var(--underglow)!important}
+body[data-trio] #dock .rim{box-shadow:var(--trim)!important}
+body[data-trio] #dock[data-mode=edge] #island{background:var(--edge)!important}
+body[data-trio] #dock #reflectedLight{opacity:.4}
+body[data-trio] #dock .page.travelling:before{background:var(--face)!important;transition:opacity 45ms}
+body[data-trio] #dock #nav{bottom:4px}
+body[data-trio=lagoon] #dock #nav{--lagoon:#8ef9d9;--nav-off:#c7edea}
+body[data-trio=ink] #dock svg[data-symbol]{stroke:none!important;fill:currentColor!important}
+body[data-trio=index] #dock svg[data-symbol]{stroke-linejoin:bevel;stroke-linecap:square}
+body[data-trio] #dock :is(#collapse,#dockSettings,.page header .icon,.page header .plain,.page header button.icon){
+  color:var(--muted);border-radius:var(--button-r);background:var(--wash);box-shadow:inset 0 0 0 1px var(--line-ink);
+  transition:background .16s,color .16s,scale .16s
+}
+body[data-trio] #dock :is(#collapse,#dockSettings,.page header button):hover{background:var(--focus);color:var(--hot)}
+body[data-trio] #dock .page header h2{color:var(--type);letter-spacing:.55px;font-size:18px}
+body[data-trio=ink] #dock :is(.page header h2,#music .meta strong){font-family:var(--song);letter-spacing:1.5px;font-weight:650}
+body[data-trio=ink] #dock .page header h2:after{content:"";margin-left:7px;display:inline-block;vertical-align:4px;width:6px;height:6px;background:var(--stamp);border-radius:2px;rotate:5deg}
+body[data-trio=index] #dock .page header h2:before{content:"";margin-right:8px;display:inline-block;vertical-align:-2px;width:12px;height:19px;background:var(--tab-color);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+body[data-trio] #dock #music .trackTop{justify-content:flex-start;gap:13px}
+body[data-trio] #dock #music .meta{flex:0 1 auto;min-width:0;overflow:hidden}
+body[data-trio] #dock #music .meta strong{color:var(--type);font-size:22px;line-height:1.32;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-trio] #dock #music .meta .byline,body[data-trio] #dock #music .timeline time{color:var(--muted)}
+body[data-trio] #dock #music #songLike{color:var(--hot);width:33px;height:33px;align-self:flex-start;margin-top:2px;border-color:var(--line-ink);background:var(--wash);border-radius:var(--button-r)}
+body[data-trio] #dock #music #songLike:is([aria-pressed=true],:hover:enabled){color:var(--stamp);background:color-mix(in srgb,var(--stamp) 14%,transparent);border-color:color-mix(in srgb,var(--stamp) 29%,transparent)}
+body[data-trio] #dock #music #songLike[aria-pressed=true] svg path{fill:currentColor!important}
+body[data-trio] #dock :is(#art,#miniArt) svg{filter:none!important}
+body[data-trio=lagoon] #dock #music #art{border-radius:30%!important;box-shadow:0 0 0 1px #cefffa80,0 5px 15px #031e2644,0 0 23px #55edd52e}
+body[data-trio=index] #dock #music #art{rotate:-4deg;border-radius:6%!important;box-shadow:0 0 0 3px #fffef7,0 0 0 4px #683c282e,1px 5px 8px #48261334}
+body[data-trio=ink] #dock #music #art{border-radius:50%!important;box-shadow:0 0 0 2px #121117,0 0 0 3px #fbebe66b,0 6px 12px #0005}
+body[data-trio] #dock:not([data-detail=""]) #music .meta strong{font-size:16px}
+body[data-trio] #dock:not([data-detail=""]) #music #songLike{width:28px;height:28px}
+body[data-trio] #dock #music .controls button{color:var(--type);border-radius:var(--button-r);transition:background .16s,color .16s,scale .17s var(--spring)}
+body[data-trio] #dock #music .controls button:not(.skip,#play){background:var(--wash);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line-ink)}
+body[data-trio] #dock #music .controls button:is(:hover,.selected,.active,[aria-pressed=true]){color:var(--hot);background:var(--focus)}
+body[data-trio] #dock #music .controls #play{position:relative;background:var(--paperfill)!important;color:var(--key)!important;box-shadow:var(--cast)!important}
+body[data-trio=ink] #dock #music .controls #play{border-radius:52% 47% 51% 45%}
+body[data-trio=ink] #dock #music .controls #play:after{content:"";position:absolute;inset:-4px;border:1px solid #fff9ed80;border-top-color:#fff9ed22;border-left-width:2px;border-radius:46% 54% 47% 52%;pointer-events:none;rotate:-15deg}
+body[data-trio] #dock #music .controls #play:hover{scale:1.09}
+body[data-trio] #dock #music .controls button:active{scale:.91}
+body[data-trio] #dock #music .controls :is(.skip,#play) svg{width:22px;height:22px}
+body[data-trio] #dock #music #line .words{background-image:linear-gradient(90deg,var(--hot) max(0%,var(--sung) - 10%),var(--muted) calc(var(--sung) + 8%));background-clip:text}
+body[data-trio=ink] #dock #music #line{font-family:var(--song);letter-spacing:1.45px}
+body[data-trio] #dock #music #flowLight{background:linear-gradient(90deg,transparent,#ffffffb3,transparent)}
+body[data-trio] #dock #music #playedTrack{background:var(--hot)!important;box-shadow:none}
+body[data-trio=lagoon] #dock #music .timeline .scrub #wave{height:19px!important;mask:var(--sound-mask) 0 50% / 100% 100% no-repeat;background:#a0e6db46}
+body[data-trio=lagoon] #dock #music #wave:after{display:none}
+body[data-trio=index] #dock #music .timeline .scrub #wave{height:5px;background:repeating-linear-gradient(90deg,#e0cfbd 0 5px,transparent 5px 7px)}
+body[data-trio=index] #dock #music #playedTrack{background:#e57751!important}
+body[data-trio=ink] #dock #music .timeline .scrub #wave{height:2px;background:#fcf2e842}
+body[data-trio=ink] #dock #music .timeline .scrub #wave:after,body[data-trio=index] #dock #music .timeline .scrub #wave:after{
+  opacity:1;transform:translate(-50%,-50%) scale(1)!important;background:var(--stamp);box-shadow:0 0 0 2px #1c1a20
+}
+body[data-trio=index] #dock #music .timeline .scrub #wave:after{width:5px;height:12px;border-radius:2px;box-shadow:0 0 0 2px #fff8ea}
+body[data-trio] #dock #mini{color:var(--type)}
+body[data-trio] #dock #mini :is(.words,strong){color:var(--type)}
+body[data-trio] #dock #mini :is(small,time){color:var(--muted)}
+body[data-trio] #dock #mini #moonOrb{box-shadow:0 0 0 1px var(--line-ink),0 3px 8px #0004}
+#trioWake{position:absolute;pointer-events:none;z-index:6;translate:-50% 50%;display:block;opacity:0;width:184px;height:139px;border:2px solid #a2ffe866;border-radius:50%;box-shadow:inset 0 0 20px #8efede29}
+[data-trio=index] #trioWake{width:88px;height:80px;translate:-50% 0;transform-origin:50% 100%;border:0;box-shadow:none;border-radius:8px;background:linear-gradient(0deg,var(--tint),transparent)}
+[data-trio=ink] #trioWake{border:0;width:147px;height:154px;border-radius:42% 54% 44% 51%;background:radial-gradient(closest-side,#fffbf73f,transparent);box-shadow:inset 1px 1px 8px #f2efeb1c}
+@media(max-width:620px){body[data-trio] #dock #music .trackTop{gap:8px}body[data-trio] #dock #music .meta strong{font-size:17px}}
+#trackEtching{display:none;pointer-events:none;position:absolute;right:1.5%;height:32%;top:22%;width:37%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 28%,#000 85%,transparent)}
+#trackEtching svg{display:none;width:100%;height:100%;overflow:visible}
+body[data-trio] #dock[data-detail=""]:not(.narrow,.short) #trackEtching{display:block}
+body[data-trio=lagoon] #trackEtching [data-sketch=lagoon],body[data-trio=index] #trackEtching [data-sketch=index],body[data-trio=ink] #trackEtching [data-sketch=ink]{display:block}
+#trackEtching .floatMark{animation:floatMark 5s var(--delay) ease-in-out infinite alternate}
+#trackEtching .paperGlide{animation:paperGlide 5.3s -1s ease-in-out infinite;transform-origin:160px 33px}
+#dock:not([data-page=music][data-mode=open]) #trackEtching *,#music:has(#play [data-symbol=play]) #trackEtching *{animation-play-state:paused}
+@keyframes floatMark{from{transform:translate(0,3px)}to{transform:translate(3px,-7px)}}
+@keyframes paperGlide{50%{transform:translate(1px,-4px) rotate(-5deg)}}
+@media(max-width:555px){#trackEtching{display:none!important}}

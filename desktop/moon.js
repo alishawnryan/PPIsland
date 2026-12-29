@@ -13,6 +13,13 @@ const moonWheel=(()=>{
     '<button type="button" data-style-choice="moon"><i aria-hidden="true"></i>月弧'+icon('check')+'</button>'+
     '<button type="button" data-style-choice="lens"><i aria-hidden="true"></i>冰镜'+icon('check')+'</button>'+
     '<button type="button" data-style-choice="beam"><i aria-hidden="true"></i>追光'+icon('check')+'</button>';
+  const extra=desktop&&typeof trioStyles!=='undefined'?trioStyles:{};
+  for(const [id,[name,description]] of Object.entries(extra)){
+    const button=document.createElement('button');
+    button.type='button';button.dataset.styleChoice=id;button.title=description;
+    button.innerHTML='<i aria-hidden="true"></i>'+name+icon('check');
+    choices.append(button);
+  }
   const eyesKey=themeKey+'.eyes';
   let preference=null;
   try{
@@ -142,7 +149,7 @@ const moonWheel=(()=>{
   }
   function sync(){
     // Never migrate or overwrite a profile that predates this preference.
-    const enabled=preference??(!!body.dataset.duo||body.dataset.skin==='moon'&&mini.dataset.primary==='music');
+    const enabled=preference??(!!body.dataset.duo||!!body.dataset.trio||body.dataset.skin==='moon'&&mini.dataset.primary==='music');
     body.toggleAttribute('data-eyes',enabled);
     eyeChoice.setAttribute('aria-checked',String(enabled));
     const show=enabled&&dock.dataset.mode==='compact'&&
@@ -168,11 +175,15 @@ const moonWheel=(()=>{
   });
   function setStyle(id,save){
     const moon=id==='moon';
-    if(!['classic','moon','lens','beam'].includes(id))id='classic';
+    if(!['classic','moon','lens','beam'].includes(id)&&!Object.hasOwn(extra,id))id='classic';
     const changed=body.dataset.skin!==id;
     body.dataset.skin=id;
     if(id==='lens'||id==='beam')body.dataset.duo=id;
     else delete body.dataset.duo;
+    if(desktop){
+      if(Object.hasOwn(extra,id))body.dataset.trio=id;
+      else delete body.dataset.trio;
+    }
     if(changed){
       navThemes.useSkin();
       if(islandLooks)islandLooks.apply();
@@ -183,7 +194,7 @@ const moonWheel=(()=>{
     if(save){
       try{
         localStorage.setItem(styleKey,body.dataset.skin);
-        $('#themeNote').textContent={classic:'经典 · 配色和背景已保留',moon:'月弧 · 夜紫弧形轮盘',
+        $('#themeNote').textContent=extra[id]?extra[id].slice(0,2).join(' · '):{classic:'经典 · 配色和背景已保留',moon:'月弧 · 夜紫弧形轮盘',
           lens:'冰镜 · 冰蓝玻璃与折射动效',beam:'追光 · 琥珀光束与聚光动效'}[id];
       }catch{$('#themeNote').textContent='界面已切换，当前环境无法保存'}
       sync();

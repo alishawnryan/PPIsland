@@ -5,9 +5,9 @@ const navThemes=(()=>{
   const choices=navigationStyles;
   let current='native',storageKey;
   function useSkin(){
-    // Classic and Moon keep the original preference. The two full themes
+    // Classic and Moon keep the original preference. The full themes
     // have independent overrides, so changing a skin never clears a layout.
-    const tag=body.dataset.duo;
+    const tag=body.dataset.duo||body.dataset.trio;
     storageKey=themeKey+'.navigation.v1'+(tag?'.'+tag:'');
     current='native';
     try{
@@ -53,7 +53,7 @@ const navThemes=(()=>{
   }
   function paint(save){
     const [id,name,tip]=choices.find(([key])=>key===current);
-    const effective=id==='native'&&body.dataset.duo?body.dataset.duo:id;
+    const effective=id==='native'?(body.dataset.duo||body.dataset.trio||id):id;
     entry.querySelector('span').textContent=effective===id?name:'随主题 · '+choices.find(([key])=>key===effective)[1];
     $('#navCaption').textContent=tip;
     for(const card of cards.children)card.setAttribute('aria-pressed',String(card.dataset.navStyle===id));

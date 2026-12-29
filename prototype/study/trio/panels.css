@@ -1,0 +1,89 @@
+/* Secondary panels */
+body[data-trio] #dock #nav[data-motion=ink]{--paper:#f6f3ed;--nav-off:#544f51}
+body[data-trio] #dock #nav[data-motion=index] button{--paper:var(--tab-color);--nav-color:#2c2121}
+body[data-trio] #dock .page :is(.minor,.accent,.dot,.icon,.plain,.pinApp,#taskTime){color:var(--hot)}
+body[data-trio] #dock .page :is(.scroller button,.program,.taskRow,.pinned,.authModes,#providers,.searchField,#addTodo,#authForm input,.dropzone,.homeTile,.quickKey){border-radius:var(--round)!important}
+body[data-trio] #dock .page :is(.scroller button,.program,.taskRow,.dropzone,.homeTile,.plain,.icon,.pillAction,.filters button,.authModes button,#authForm button){
+  transition:scale .16s var(--spring),background-color .17s,box-shadow .18s,color .16s
+}
+body[data-trio] #dock .page :is(.scroller button,.dropzone,.homeTile,.plain,.icon,.filters button,.authModes button):hover{
+  background-color:var(--focus)!important;color:var(--type)
+}
+body[data-trio] #dock .page :is(.scroller button,.dropzone,.homeTile,.plain,.icon,.pillAction,.filters button,.authModes button,#authForm button):active{scale:.97}
+body[data-trio] #dock .page :is(.pillAction,.primary,.send,#addTodo .add,#authLookup,#authSave){
+  background:var(--paperfill)!important;color:var(--key)!important;border-radius:var(--button-r)!important;box-shadow:var(--cast);border:none
+}
+body[data-trio] #dock .page :is(.hint,.byline,time,small,.letterRow .copy>span,.caption,.try,#authResults p,.taskRow.done .name){color:var(--muted)}
+body[data-trio] #dock .page :is(input,textarea,.dropzone strong,#mailSwitcher,#mailSwitcher span,.taskRow .name,.mailPager,.letterRow .copy strong,.program button:not(.pinApp),.homeTile strong){color:var(--type);caret-color:var(--hot)}
+body[data-trio] #dock .page input::placeholder,body[data-trio] #dock .page textarea::placeholder{color:var(--weak);opacity:.93}
+body[data-trio] #dock #search header{border-color:var(--line-ink)}
+body[data-trio] #dock #search .caption button{color:var(--muted)}
+body[data-trio] #dock #search #results .program>button{border-radius:var(--small-r)!important}
+body[data-trio] #dock #search #results .program>button.active{background:var(--focus);box-shadow:inset 0 0 0 1px var(--line-ink)}
+body[data-trio] #dock #search #pinnedApps .program{background:var(--wash);box-shadow:inset 0 0 0 1px var(--line-ink);border-radius:var(--small-r)!important}
+body[data-trio] #dock .page :is(#addTodo,#providers,.authModes,#authForm input,#authCode){background:var(--wash);border:0;box-shadow:inset 0 0 0 1px var(--line-ink)}
+body[data-trio] #dock .page :is(#providers,.authModes) button{border-radius:var(--button-r)!important;color:var(--muted)}
+body[data-trio] #dock .page :is(#providers,.authModes) button[aria-pressed=true]{background:var(--focus);color:var(--hot);box-shadow:inset 0 0 0 1px var(--line-ink)}
+body[data-trio] #dock #mail .letterRow{border-color:var(--line-ink);box-shadow:0 1px var(--wash)}
+body[data-trio] #dock #mail .letterRow:hover{box-shadow:inset 0 0 0 1px var(--line-ink)}
+body[data-trio] #dock #mail .letterRow .dot{background:var(--hot)}
+body[data-trio] #dock #addTodo #taskTime{color:var(--hot);background:var(--wash);border-radius:var(--button-r)}
+body[data-trio] #dock #addTodo .add svg{stroke-width:2.45}
+body[data-trio] #dock #addTodo:focus-within,body[data-trio] #dock #authForm input:focus{box-shadow:inset 0 0 0 1px var(--hot)}
+body[data-trio] #dock #tasks .checkbox{border-color:var(--weak)}
+body[data-trio] #dock #tasks .done .checkbox{color:var(--key);border-color:transparent;background:var(--paperfill)}
+body[data-trio=index] #dock #tasks .checkbox{border-radius:4px;rotate:-3deg}
+body[data-trio=ink] #dock #tasks .done .checkbox{background:var(--stamp);color:white}
+body[data-trio] #dock #share :is(#networkBadge,#snipButton){background:var(--wash);color:var(--hot);border-radius:var(--button-r);box-shadow:inset 0 0 0 1px var(--line-ink)}
+body[data-trio] #dock #share .dropzone{border-color:color-mix(in srgb,var(--hot) 50%,transparent);background:radial-gradient(ellipse 62% 110% at 50% 125%,var(--focus),transparent),var(--wash)}
+body[data-trio] #dock #share .folderArt i{background:var(--hot)}
+body[data-trio] #dock #share .folderArt em{background:var(--paperfill)}
+body[data-trio] #dock #share .folderArt svg{color:var(--key)}
+body[data-trio=index] #dock #share .folderArt :is(i,b,em){border-radius:4px;box-shadow:inset 0 0 0 1px #48213761}
+body[data-trio=ink] #dock #share .folderArt b{background:var(--stamp)}
+body[data-trio] #dock #home #homeGrid .homeTile{color:var(--type);--tile-ink:var(--hot)}
+body[data-trio] #dock #homeGrid .homeTile :is(svg,span){color:var(--hot)}
+body[data-trio] #dock #homeGrid .homeTile span{font-size:12px;letter-spacing:.35px}
+body[data-trio] #dock #homeGrid .homeTile strong{font-variant-numeric:tabular-nums}
+body[data-trio=lagoon] #dock #home #homeGrid .homeTile{background:linear-gradient(137deg,#9cfde71a,#b8fff705);box-shadow:inset 0 1px #c9fff946,inset 0 0 0 1px var(--line-ink)}
+body[data-trio=lagoon] #dock #homeGrid .homeTile strong{font-weight:520}
+body[data-trio=index] #dock #home #homeGrid .homeTile{background:linear-gradient(110deg,var(--focus),#fffdf285);box-shadow:inset 3px 0 var(--tile-tab),inset 0 0 0 1px var(--line-ink),0 2px var(--wash)}
+body[data-trio=index] #dock #homeGrid [data-widget=clockTile]{--hot:#35517f;--tile-tab:#8db7f3;--focus:#95c6ff40}
+body[data-trio=index] #dock #homeGrid [data-widget=dateTile]{--hot:#a13e2c;--tile-tab:#fa9572;--focus:#ff926526}
+body[data-trio=index] #dock #homeGrid [data-widget=agendaTile]{--hot:#834900;--tile-tab:#ecae48;--focus:#ffbe3e33}
+body[data-trio=index] #dock #homeGrid [data-widget=weatherTile]{--hot:#196155;--tile-tab:#7bcbb4;--focus:#7de2bd39}
+body[data-trio=ink] #dock #home #homeGrid .homeTile{background:linear-gradient(120deg,#fff9f20d,transparent);box-shadow:inset 0 1px var(--line-ink);border-radius:3px!important}
+body[data-trio=ink] #dock #homeGrid .homeTile svg{color:var(--stamp)}
+body[data-trio=ink] #dock #homeGrid .homeTile strong{font-family:Georgia,var(--song);font-weight:500}
+body[data-trio] :is(#sizePanel,#sideSlot,#qrZoom){background:var(--pop)!important;box-shadow:0 18px 48px #060b1e55,inset 0 0 0 1px #ffffff20;color:#fffaf6}
+body[data-trio=index] #dock .page:is(#mail,#auth) :is(#providers,.authModes) button[aria-pressed=true]{color:var(--type);background:var(--paperfill)}
+body[data-trio=ink] #dock .page :is(#providers,.authModes) button[aria-pressed=true]{background:#f4f0e8;color:#201e21}
+body[data-trio=ink] #dock .page :is(#providers,.authModes) button[aria-pressed=true]:hover{background-color:#fff!important}
+body[data-trio] #dock #mail :is(.tail,.tail span,#letter p,#letter .between,#mailManage small){color:var(--muted)}
+body[data-trio] #dock #mail :is(#letter h3,#mailManage strong,.accountRow,.accountRow span){color:var(--type)}
+body[data-trio] #dock #mail #markRead{padding:0 8px}
+body[data-trio] #dock #music :is(#verses,#sources,#playlist) button{color:var(--muted)}
+body[data-trio] #dock #music :is(#verses,#sources,#playlist) button:is(.active,[aria-pressed=true],:hover){color:var(--hot)}
+body[data-trio] #dock #music :is(#sources,#playlist) button:not(.active) .trackName{color:var(--type)}
+body[data-trio] #dock #music :is(#sources,#playlist) button:not([hidden]):hover{background:var(--focus)}
+body[data-trio] #dock #music #playlist [data-do=importLrc]{background:var(--wash);color:var(--hot)}
+body[data-trio] #dock #schedule{color:var(--type);border:0;border-radius:var(--round);background:transparent!important;box-shadow:none}
+body[data-trio] #dock #schedule :is(.days small,.month button,.digits button,.digits b,.digits input,.quickDay button,.finishTime button,.days button){color:var(--type)}
+body[data-trio] #dock #schedule .days small{color:var(--muted)}
+body[data-trio] #dock #schedule :is(.quickDay button,.finishTime button,.digits input){background:var(--wash);box-shadow:inset 0 0 0 1px var(--line-ink);border-radius:var(--button-r)}
+body[data-trio] #dock #schedule .digits input{border-radius:var(--round);color:var(--hot)}
+body[data-trio] #dock #schedule :is(.days button[aria-pressed=true],.finishTime button:last-child){background:var(--paperfill);color:var(--key)}
+body[data-trio] #dock #schedule button:not(:disabled,[aria-pressed=true]):hover{box-shadow:inset 0 0 0 1px var(--hot)}
+body[data-trio] #dock #schedule .timeSide{border-color:var(--line-ink)}
+body[data-trio] #dock #authMain :is(.authRecord,.authMailCode,#authTitle,#authActions button,#authCancel,#authEdit button:not(#authConfirm),#authExpose p){color:var(--type)}
+body[data-trio] #dock #authMain :is(#authActions button,#authCancel,#authEdit button){background:var(--wash);border-radius:var(--button-r)!important}
+body[data-trio] #dock #authMain :is(.authRecord span,.authRecord:after,#authTitle span,.authMailCode span){color:var(--muted)}
+body[data-trio] #dock #authMain #authConfirm:not(.danger){color:var(--key);background:var(--paperfill)}
+body[data-trio] #dock #authMain #authDelete{color:var(--stamp)}
+body[data-trio] #dock #authMain #authExpose button:not(#authHide){color:var(--type)}
+body[data-trio=index] #dock #search .program:not(.fixed) .pinApp svg{color:var(--weak)}
+body[data-trio] #dock #share :is(.shareBar button,.fileRow small,.step p){color:var(--muted)}
+body[data-trio] #dock #share :is(.shareBar .accent,.fileRow button){color:var(--hot)}
+body[data-trio] #dock #share :is(.step h3,.step .title,.step .fileRow strong){color:var(--type)}
+body[data-trio] #dock .page :is(.empty,.empty span,.empty p){color:var(--muted)}
+body[data-trio] #dock #music .controls button:hover{scale:1.05}

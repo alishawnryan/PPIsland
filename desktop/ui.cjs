@@ -1,6 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{Script}=require('node:vm');
 const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
+const trio=name=>ui('study/trio/'+name);
 const ui=name=>read('../prototype/'+name);
 const design=require('../prototype/study/design.cjs');
 const art=require('../prototype/study/art.cjs');
@@ -31,7 +32,8 @@ function build(){
   // Use the same visuals and transition engine as the interactive study.
   // Only the desktop transport, launcher, settings store and QR service belong here.
   const scripts=[read('vendor/qr/qrcode.js'),read('../music/timeline.js'),read('../music/playback.js'),read('link.js'),
-    ui('dimensions.js'),design.symbols(ui('symbols.js')),desktopState(),
+    ui('dimensions.js'),trio('materials.js'),trio('motion.js'),trio('glyphs.js'),
+    design.replace(design.symbols(ui('symbols.js')),'function icon(name) {','function baseIcon(name) {'),desktopState(),
     design.musicEffects(ui('music.js')),
     desktopFollow(),read('light.js'),read('mail.js'),design.tasks(ui('tools.js')),ui('calendar.js').replace('  taskTime.innerHTML=',"  if(taskTime.textContent===dayLabel(reminderDate)+' '+hhmm(reminderDate))return;\n  taskTime.innerHTML="),ui('transfer.js'),
     design.replace(ui('settings.js').replace("if(mode!=='open')openPage('music');","if(page==='auth')lockAuth();if(mode!=='open')openPage(visibleModules[0]);"),'inbox:42,results:34','inbox:39,results:34'),
@@ -39,12 +41,14 @@ function build(){
     read('compact.js'),read('navigation-track.js'),read('navigation.js'),read('moon.js'),read('song-heart.js'),ui('study/controls.js').replace(/const baseInbox=[\s\S]*?(?=document.addEventListener\('pointerdown')/,''),
     design.eventsFor(ui('events.js')).replace('if(desktop&&desktopAction(action,val))','if(desktop&&(mailAction(action,val)||desktopAction(action,val)))')
       .replace("if(mode==='open'&&page==='mail'&&mailId!=null){mailId=null;renderInbox();return}", "if(mode==='open'&&page==='mail'&&(mailId!=null||mailView!=='list')){mailAction('mailBack');return}")
-      .replace(/case 'read':mails\.filter[^\n]+/,'').replace("case 'mailDemo':newMail();break;",''),ui('study/duo-art.js'),read('looks.js')];
+      .replace(/case 'read':mails\.filter[^\n]+/,'').replace("case 'mailDemo':newMail();break;",''),ui('study/duo-art.js'),
+    trio('art.js'),trio('ornaments.js'),'installTrioMaterials();',read('looks.js')];
   const js=scripts.join('\n');
   new Script(js);
   const css=['shell','panels','companion','moon','layout','polish'].map(n=>ui(n+'.css')).join('\n')
     .replace(/url\("%%WALL[12]%%"\)/g,'none')+'\n'+
-    [read('features.css'),ui('study/skin.css'),ui('study/panels.css'),ui('study/stage.css'),read('window.css'),read('mail.css'),read('light.css'),read('themes.css'),read('screens.css'),read('modules.css'),read('updates.css'),ui('study/fullscreen.css'),ui('study/appearance.css'),read('pictures.css'),read('home.css'),read('backdrop.css'),read('moon.css'),read('world-clock.css'),read('navigation.css'),read('song-heart.css'),read('looks.css')].join('\n');
+    [read('features.css'),ui('study/skin.css'),ui('study/panels.css'),ui('study/stage.css'),read('window.css'),read('mail.css'),read('light.css'),read('themes.css'),read('screens.css'),read('modules.css'),read('updates.css'),ui('study/fullscreen.css'),ui('study/appearance.css'),read('pictures.css'),read('home.css'),read('backdrop.css'),read('moon.css'),read('world-clock.css'),read('navigation.css'),read('song-heart.css'),read('looks.css'),
+      trio('skin.css'),trio('panels.css'),read('trio.css')].join('\n');
   const html=design.lighting(ui('surface.html')).replace('<body>','<body data-follow data-desktop>')
     .replace('PP 灵动岛 · 月影','PP 灵动岛 · 暮色')
     .replace(/<svg viewBox="0 0 240 240"[\s\S]*?<\/svg>/,art)

@@ -8,6 +8,18 @@ Windows 11 Dynamic Island with a cursor-following orb, synced lyrics, world cloc
 
 ![PP 灵动岛月弧主题交互样稿，极简音乐模式的黑球与展开后的弧形菜单](docs/moon-arc.png)
 
+## 浮岛、书签和墨滴
+
+打开 **设置 → 主题**，第二行可以切换以下三套完整主题。配色、图标、按钮和过渡动效会同时应用到音乐、邮箱、搜索、待办、互传、2FA 和主页。极简模式默认显示跟随鼠标的眼睛，已有的手动选择会保留。
+
+![浮岛的气泡和波形、书签的彩色页签、墨滴的远山与红日。左侧为极简状态，右侧为展开状态](docs/trio.png)
+
+- **浮岛**　薄荷绿按键、波形进度条和气泡。滑过底部圆钮，页面随水波弹起。
+- **书签**　暖白纸面、七色页签和纸飞机。选中页签向上抽出，控件跟随板块变色。
+- **墨滴**　黑白山水、朱红进度点和墨色图标。切换时从当前图标向外洇开。
+
+[下载浮岛、书签和墨滴离线样稿](https://github.com/alishawnryan/PPIsland/releases/download/v0.6.5/PPIsland-Trio.html)。顶部切换主题，底部选择横线、极简或展开。可以悬停或按住导航横拖。样稿只用示例数据，与已安装程序的设置分开。
+
 ## 冰镜、追光与跟随鼠标的眼睛
 
 在 **设置 → 主题** 顶部选择「冰镜」或「追光」。七个板块会一起换上配套的颜色、图标、按钮和过渡动效。冰镜用冷蓝色玻璃和透镜，追光用琥珀色光束和唱片封面。两者各自保存底部导航偏好。切回经典或月弧时，原有配色和导航仍在。
@@ -16,7 +28,7 @@ Windows 11 Dynamic Island with a cursor-following orb, synced lyrics, world cloc
 
 - **保留眼睛**　打开「设置 → 主题 → 跟随鼠标的眼睛」，再把「外观 → 默认显示」设为「极简」。即使音乐不排第一，黑球也能和当前板块的摘要一起显示。手动选择的开关状态会跨主题保存。关闭后恢复封面或板块图标。
 - **喜欢歌曲**　在已登录的 Windows 版网易云音乐中播放一首歌。展开音乐板块，点歌名旁的红心，实心表示已喜欢。再次点击可取消。按钮灰色表示暂时无法识别客户端的红心状态。左下角仍可打开同步歌词。
-- **离线试玩**　[下载冰镜与追光交互样稿](https://github.com/alishawnryan/PPIsland/releases/download/v0.6.4/PPIsland-Themes.html)，用浏览器打开，切到极简即可看到眼睛。样稿不连接网易云，也不会更改已安装应用。源码目录运行 `node prototype/study/build.cjs --duo` 可生成同一份预览。
+- **离线试玩**　[下载冰镜与追光交互样稿](https://github.com/alishawnryan/PPIsland/releases/download/v0.6.5/PPIsland-Themes.html)，用浏览器打开，切到极简即可看到眼睛。样稿不连接网易云，也不会更改已安装应用。源码目录运行 `node prototype/study/build.cjs --duo` 可生成同一份预览。
 
 ## 底部导航动效
 
@@ -30,7 +42,7 @@ Windows 11 Dynamic Island with a cursor-following orb, synced lyrics, world cloc
 
 五款都能悬停切换、按住横拖。离开菜单后名称淡出。设计参考[夏夏的 AI 灵感第 37 期《10 种底部导航 UI》](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/main/notes/note-37.md)，针对桌面悬停、可变宽度和 1 至 7 个板块独立实现。
 
-[下载独立预览页](https://github.com/alishawnryan/PPIsland/releases/download/v0.6.4/PPIsland-Navigation.html)，双击打开即可离线联动对照或自动演示，不会更改已安装的灵动岛。开发者也可以在源码目录运行 `node prototype/study/navigation.cjs` 生成同一份预览。
+[下载独立预览页](https://github.com/alishawnryan/PPIsland/releases/download/v0.6.5/PPIsland-Navigation.html)，双击打开即可离线联动对照或自动演示，不会更改已安装的灵动岛。开发者也可以在源码目录运行 `node prototype/study/navigation.cjs` 生成同一份预览。
 
 ## 体验月弧
 
@@ -56,6 +68,7 @@ Windows 11 Dynamic Island with a cursor-following orb, synced lyrics, world cloc
 
 | 版本 | 主要变化 |
 | --- | --- |
+| [0.6.5](docs/releases/v0.6.5.md) | 浮岛、书签与墨滴覆盖七个板块，各自保存导航偏好，保留极简眼睛和原有配置。 |
 | [0.6.4](docs/releases/v0.6.4.md) | 跟随鼠标的眼睛可独立保留，新增冰镜和追光两套完整主题，音乐页可直接在网易云点喜欢。 |
 | [0.6.3](docs/releases/v0.6.3.md) | 新增五款底部导航动效、设置内试玩及独立的联动预览页。 |
 | [0.6.2](docs/releases/v0.6.2.md) | 主页时间支持添加 5 个城市，自动换算夏令时、显示跨日提示，修复拖动主页区块后可能跳回其他板块的问题。 |
@@ -159,12 +172,15 @@ node --test --test-reporter=spec music/test/*.test.cjs desktop/test/*.test.cjs s
 
 安装包生成于项目根目录。桌面程序位于 `desktop/out`。执行 `node prototype/build.cjs` 与 `node prototype/study/build.cjs` 可生成两个离线样稿。样稿会使用本机 Windows 壁纸，样稿文件不随源代码分发。
 
-### 月弧界面测试
+### 主题与交互测试
 
 构建桌面程序和离线样稿后，在安装了 Playwright 与 Chromium 的开发环境中运行以下测试。测试覆盖极简黑球、轮盘悬停放大、快速滑动、窄窗口、主题切换和模拟红心回执。最后一项连续切换 96 次，分别记录事件耗时与帧间隔。
 
 ```powershell
 node prototype/study/build.cjs --duo
+node prototype/study/build.cjs --trio
+node prototype/study/trio/test.cjs
+node desktop/test/trio.cjs
 node desktop/test/looks.cjs
 node desktop/test/duo.cjs
 node desktop/test/moon.cjs

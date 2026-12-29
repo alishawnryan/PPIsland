@@ -1,0 +1,77 @@
+/* The first row keeps the four previous choices in place. */
+#sizePanel #themePanel #skinChoices:has([data-style-choice=ink]){
+  grid-template-columns:repeat(12,minmax(0,1fr));gap:5px
+}
+#sizePanel #skinChoices button{grid-column:span 3;height:35px}
+#sizePanel #skinChoices button:nth-child(n+5){grid-column:span 4}
+#sizePanel #skinChoices [data-style-choice=lagoon] i{background:linear-gradient(149deg,#328784,#103839 76%);box-shadow:inset 0 1px 1px #d5ffefb8}
+#sizePanel #skinChoices [data-style-choice=lagoon] i:before{left:35%;width:8px;height:8px;top:3px;background:linear-gradient(157deg,#defff7,#72efc5);box-shadow:0 0 6px #73edc9}
+#sizePanel #skinChoices [data-style-choice=index] i{background:#fff7e6;border-radius:5px;overflow:hidden}
+#sizePanel #skinChoices [data-style-choice=index] i:before{left:40%;width:6px;height:14px;top:3px;border-radius:3px 3px 0 0;background:#74cfbb;box-shadow:-8px 3px #fd997a,8px 3px #aba3f9}
+#sizePanel #skinChoices [data-style-choice=ink] i{background:linear-gradient(155deg,#494347,#1b1a20 73%);box-shadow:inset 0 -3px #f3f0e8,0 0 0 1px #ffffff4d}
+#sizePanel #skinChoices [data-style-choice=ink] i:before{width:6px;height:6px;top:4px;left:11px;background:#ff7863;box-shadow:none}
+body[data-trio] #themePanel #themeChoices{display:none}
+body[data-trio] #sizePanel #skinChoices button[aria-pressed=true]{background:color-mix(in srgb,var(--theme-ink) 13%,transparent);color:var(--theme-ink);box-shadow:inset 0 0 0 1px var(--theme-ink)}
+body[data-trio] #sizePanel #followEyes[aria-checked=true] b{background:var(--theme-ink)}
+body[data-trio] #sizePanel #followEyes i:after{--spark:var(--theme-ink)}
+body[data-trio] #dock #compactSummary :is(strong,.compactPart){color:var(--type)}
+body[data-trio] #dock #compactSummary small{color:var(--muted)}
+body[data-trio] #dock #music .meta{max-width:calc(100% - 64px)}
+body[data-trio] #dock #music .meta :is(button,strong,.byline){max-width:100%}
+body[data-trio] #dock #music #line .words{max-width:100%}
+body[data-trio] #dock #music #line .outgoing{color:var(--muted)}
+body[data-trio] #dock:has(#userBackdrop:not([hidden])) #trackEtching{display:none}
+body[data-trio] #dock #music #line{z-index:1}
+body[data-trio] #dock #music .controls button:disabled{opacity:.45}
+body[data-trio] #dock .page :is(.file,.shareBar,.footrow,.sscName,#fileDesc){color:var(--type)}
+body[data-trio] #dock .page :is(.file small,.footrow small,#fileDesc small){color:var(--muted)}
+body[data-trio] #dock #share .step :is(.plain,button.icon){color:var(--hot)}
+body[data-trio] #dock #mini .miniProgress{background-color:var(--line-ink)}
+body[data-trio=index] #dock[data-mode=compact] #mini .miniProgress{--accent:#c25338}
+body[data-trio=index] #dock #music .bigBeat i{background:var(--hot)}
+body[data-trio=index] #dock .page :is(input,textarea){color-scheme:light}
+body[data-trio=index] #dock #mini .words{color:#392d28!important}
+body[data-trio=index] #dock #mini .compactPart svg{color:var(--hot)}
+body[data-trio=index] #dock #island #userBackdrop{filter:opacity(.22)}
+body[data-trio=index] #dock #search .program .pinApp:not(:hover){color:#604c41}
+body[data-trio=index] #dock #search .program .pinApp[aria-pressed=true]{color:var(--hot)}
+body[data-trio=index] #dock #authMain input{background:var(--wash);border-color:var(--line-ink)}
+body[data-trio] #dock.short #music .meta strong,body[data-trio] #dock.narrow #music .meta strong{font-size:16px}
+body[data-trio] #dock.short #music .trackTop,body[data-trio] #dock.narrow #music .trackTop{gap:7px}
+body[data-trio] #dock.short #music #songLike,body[data-trio] #dock.narrow #music #songLike{height:27px;width:27px}
+body[data-trio=lagoon] #dock.short #music .timeline .scrub #wave{height:13px!important}
+/* Legibility on the light paper surface, including account, clock and file subviews. */
+body[data-trio] #dock #mail :is(#mailChoices,#mailManage input,.mailAdd){background:var(--wash);box-shadow:inset 0 0 0 1px var(--line-ink);border-radius:var(--small-r)}
+body[data-trio] #dock #mail :is(#mailChoices button,#mailHint,.mailEmpty,#mailSwitcher svg,.accountRow small,.selectAccount small){color:var(--muted)}
+body[data-trio] #dock #mail #mailChoices button[aria-pressed=true]{background:var(--paperfill);color:var(--key);border-radius:var(--small-r)}
+body[data-trio] #dock #mail #mailManage :is(input,.selectAccount strong){color:var(--type)}
+body[data-trio] #dock #mail :is(#mailHint.bad,.mailWarning){color:var(--stamp)}
+body[data-trio] #dock #mail #mailManage input:focus{box-shadow:inset 0 0 0 1px var(--hot)}
+body[data-trio] #dock #home .cityNow :is(time,b),body[data-trio] #dock #home #zoneList p{color:var(--type)}
+body[data-trio] #dock #home .mainClock :is(time,b){color:var(--hot)}
+body[data-trio] #dock #home .cityNow+.cityNow:before{background:var(--line-ink)}
+body[data-trio] #dock #home #zoneList .zoneChoice[aria-pressed=true] i{color:var(--key);background:var(--paperfill)}
+body[data-trio] #dock #home .zoneBar label{background:var(--wash);border-color:var(--line-ink)}
+body[data-trio] #dock #share :is(#scanTitle,#incoming #receivedFiles strong,#shareInfo .codeActions button:not(.pillAction),#items .file span){color:var(--type)}
+body[data-trio] #dock #share #incoming{background:var(--face);border-radius:var(--round)}
+body[data-trio] #dock #share :is(#codeStage #expiry,#incoming small,#shotSwitch){color:var(--muted)}
+body[data-trio] #dock #share .shot time{color:#fff}
+body[data-trio] #dock #share .shot :is(.shotQueued,.shotAdd:hover){background:var(--paperfill);color:var(--key)}
+body[data-trio] #dock #share .shot button:not([data-picture]){border-radius:50%!important}
+body[data-trio] #dock #music #sources button:not([aria-pressed=true]) :is(strong,span){color:var(--type)}
+body[data-trio] #dock #music #sources :is(small,.hint){color:var(--muted)}
+body[data-trio] #dock #music .liveBadge:not(:empty){color:var(--hot);background:var(--wash)}
+body[data-trio] #dock #music #trackEtching{transition:opacity .25s}
+body[data-trio] #dock #music #trackEtching.quiet{opacity:.08}
+body[data-trio] #dock #music .byline svg{stroke-width:2;stroke-linecap:round}
+body[data-trio] #dock #music .followState :is(span,button),body[data-trio] #dock #music .followState{color:var(--hot)}
+body[data-trio] #dock #music .followState button{background:var(--wash);border-radius:var(--button-r)}
+body[data-trio] #dock #music .followState span:before{background:var(--hot)}
+body[data-desktop] #sizePanel[data-section=themes]{max-height:min(424px,100dvh - 10px)}
+body[data-desktop] #sizePanel #themePanel #skinChoices{margin:7px 0 5px}
+body[data-desktop] #sizePanel #themePanel #themeChoices{gap:5px 8px;margin:6px 0}
+body[data-desktop] #sizePanel #themePanel #themeChoices button{height:36px;padding:4px 8px;border-radius:12px}
+body[data-desktop] #sizePanel #themePanel #wallEditor{margin-top:6px;padding-top:7px}
+body[data-desktop] #sizePanel #themePanel #wallNote{margin-top:3px;line-height:16px}
+body[data-desktop] #sizePanel #themePanel #themeNote{margin-top:5px}
+body[data-desktop] #sizePanel #themePanel:has(#wallOptions:not([hidden])) #themeChoices button{height:29px}

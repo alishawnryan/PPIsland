@@ -5,11 +5,12 @@ const dir=path.resolve(__dirname,'../..');
 const src=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
 const ui=name=>src('../'+name);
 const app=name=>src('../../desktop/'+name);
-const duo=process.argv.includes('--duo');
+const duo=process.argv.includes('--duo'),trio=process.argv.includes('--trio');
+if(duo&&trio)throw Error('Choose one preview at a time');
 const dest=path.join(dir,duo?'PP灵动岛-冰镜与追光-交互样稿.html':'PP灵动岛-UI精修样稿.html');
-const baseline=duo?'':fs.readFileSync(path.join(dir,'PP灵动岛-交互样稿.html'),'utf8');
+const baseline=duo||trio?'':fs.readFileSync(path.join(dir,'PP灵动岛-交互样稿.html'),'utf8');
 const wallpapers=[...baseline.matchAll(/url\("(data:image\/jpeg;base64,[a-zA-Z0-9+/=]+)"\)/g)].map(m=>m[1]);
-if(!duo&&wallpapers.length!==2)throw Error('The reference preview needs both desktop wallpapers');
+if(!duo&&!trio&&wallpapers.length!==2)throw Error('The reference preview needs both desktop wallpapers');
 const design=require('./design.cjs'),{replace}=design;
 let html=design.lighting(ui('surface.html'));
 html=replace(html,'id="markRead">全部已读</button>', 'id="markRead">全部已读</button><button class="icon" id="mailSync" data-do="mailSync" title="刷新邮箱"><i data-icon="refresh"></i></button><button class="icon" id="mailConfig" data-do="mailConfig" title="邮箱管理"><i data-icon="sliders"></i></button>');
@@ -52,7 +53,7 @@ const captionTools='const liveKey="";\n'+ui('follow.js').slice(ui('follow.js').i
 layout=replace(layout,'inbox:42,results:34','inbox:39,results:34');
 programs=replace(programs,"app.name),action=", "quick&&app.name==='Visual Studio Code'?'VS Code':app.name),action=");
 let options=replace(app('options.js'),"全局生效。固定程序的快捷键跟随按钮位置。","仅在预览页内生效，系统快捷键保持不变。");
-let js=[ui('../music/timeline.js'),...(duo?[ui('../music/playback.js'),app('link.js')]:[]),ui('dimensions.js'),symbols,state,design.musicEffects(music),captionTools,app('light.js'),app('mail.js').replace('pp.mail.selected.v1','pp.study.mail.selected.v1'),tools,ui('calendar.js'),transfer,layout,src('host.js').replace('%%BUILD%%',app('ReleaseVersion.cs').match(/Number="([\d.]+)"/)[1]),programs,app('themes.js'),app('backdrop.js'),app('screens.js'),app('modules.js'),app('vendor/clock-cities.js'),app('worldtime.js'),app('world-clock.js'),app('home.js'),app('auth.js').replace('粘贴 2FA 密钥或 otpauth 链接','输入 demo，勿用真实密钥').replace('输入邮箱，作为账号标识','请输入 demo@example.com').replace('密钥已保存到本机','已临时保存示例名称'),app('updates.js'),options,sharing,app('compact.js'),app('navigation-track.js'),app('navigation.js'),app('moon.js'),src('controls.js').replace(/const baseInbox=[\s\S]*?(?=document.addEventListener\('pointerdown')/,''),src('study.js'),src('mail-preview.js'),events,src('duo-art.js'),app('looks.js')].join('\n');
+let js=[ui('../music/timeline.js'),...(duo?[ui('../music/playback.js'),app('link.js')]:[]),ui('dimensions.js'),symbols,state,design.musicEffects(music),captionTools,app('light.js'),app('mail.js').replace('pp.mail.selected.v1','pp.study.mail.selected.v1'),tools,ui('calendar.js'),transfer,layout,src('host.js').replace('%%BUILD%%',app('ReleaseVersion.cs').match(/Number="([\d.]+)"/)[1]),programs,app('themes.js'),app('backdrop.js'),app('screens.js'),app('modules.js'),app('vendor/clock-cities.js'),app('worldtime.js'),app('world-clock.js'),app('home.js'),app('auth.js').replace('粘贴 2FA 密钥或 otpauth 链接','输入 demo，勿用真实密钥').replace('输入邮箱，作为账号标识','请输入 demo@example.com').replace('密钥已保存到本机','已临时保存示例名称'),app('updates.js'),options,sharing,app('compact.js'),app('navigation-track.js'),app('navigation.js'),app('moon.js'),src('controls.js').replace(/const baseInbox=[\s\S]*?(?=document.addEventListener\('pointerdown')/,''),src('study.js'),src('mail-preview.js'),events,...(trio?[]:[src('duo-art.js'),app('looks.js')])].join('\n');
 if(duo){
   const live=ui('follow.js').split('function startFollow(){')[0]
     .replace("if(desktop&&path==='control')","if(following&&path==='control')");
@@ -70,6 +71,10 @@ if(duo){
 }
 new Script(js,{filename:'island-study.js'});
 const css=[...['shell','panels','companion','moon','layout','polish'].map(n=>ui(n+'.css')),app('features.css'),src('skin.css'),src('panels.css'),src('stage.css'),app('light.css'),app('themes.css'),app('screens.css'),app('mail.css'),app('modules.css'),app('updates.css'),src('fullscreen.css'),src('appearance.css'),app('pictures.css'),app('home.css'),app('backdrop.css'),app('moon.css'),app('world-clock.css'),app('navigation.css'),app('looks.css'),...(duo?[app('song-heart.css'),src('duo.css')]:[])].join('\n');
+if(trio){
+  require('./trio/build.cjs')({dir,html,js,css,app}).catch(error=>{console.error(error);process.exitCode=1});
+  return;
+}
 html=html.replace('%%STYLE%%',()=>css).replace('%%SCRIPT%%',()=>js)
   .replace('%%WALL1%%',()=>duo?'':wallpapers[0]).replace('%%WALL2%%',()=>duo?'':wallpapers[1]);
 if(/%%[A-Z0-9]+%%/.test(html)||!duo&&html.includes('window.chrome.webview'))throw Error('Unresolved study template');

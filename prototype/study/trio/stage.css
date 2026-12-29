@@ -1,0 +1,57 @@
+/* Review surround only. The island remains the original interactive renderer. */
+body[data-trio] :is(.wallpaper,#stars,.twilight,#windowBar,#demo,#showDemo,#guide){display:none!important}
+body[data-trio]{
+  --outside:#edfefa;--outside-low:#def8f1cd;--case:#093d3fc4;--case-border:#c0ffee3d;--case-hover:#ffffff1f;--select:#9af6dc;--selected-ink:#083d35;--switch-r:32px;
+  color:var(--outside);background:#103942;font-family:"Segoe UI Variable Text","Microsoft YaHei UI",sans-serif
+}
+body[data-trio=index]{--outside:#3c302b;--outside-low:#675849;--case:#fff9ecea;--case-border:#77573439;--case-hover:#5126190c;--select:#f3ac90;--selected-ink:#462d25;--switch-r:14px;background:#efe2ce}
+body[data-trio=ink]{--outside:#201e25;--outside-low:#47444e;--case:#fdfcfae8;--case-border:#3d38442b;--case-hover:#2218270d;--select:#211f27;--selected-ink:#fffefa;background:#e6e4df}
+#galleryScenery,#galleryScenery>div{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#galleryScenery>div{background-position:50% 50%;background-size:cover;opacity:0;transition:opacity .425s ease-in-out}
+[data-trio=lagoon] #galleryScenery [data-bg=lagoon],[data-trio=index] #galleryScenery [data-bg=index],[data-trio=ink] #galleryScenery [data-bg=ink]{opacity:1}
+#reviewTop,#reviewBase{display:flex;position:fixed;align-items:center;color:var(--outside);z-index:12;letter-spacing:.12px;transition:color .24s}
+#reviewTop{left:clamp(20px,4.1vw,96px);right:clamp(20px,4.1vw,96px);top:clamp(20px,5vh,61px);justify-content:space-between;height:48px}
+#reviewTop :is(button,.reviewBrand),#reviewBase button,.lookSwitch,.lookSwitch button,#tryShape{display:flex;align-items:center;justify-content:center}
+.reviewBrand{gap:9px;font-size:16px;font-weight:630}
+.reviewBrand svg{width:26px;height:26px;color:inherit}
+[data-trio=lagoon] .reviewBrand svg{color:#afffef;filter:drop-shadow(0 2px 7px #9cffdc66)}
+.reviewBrand span{margin-left:6px;padding-left:14px;border-left:1px solid currentColor;font-size:12.5px;font-weight:450;color:var(--outside-low);line-height:14px;letter-spacing:1px}
+#reviewTop .lookSwitch{position:absolute;left:50%;translate:-50% 0}
+.lookSwitch,#tryShape,#reviewTop #showEyes{padding:5px;gap:3px;background:var(--case);box-shadow:0 4px 22px -8px #0b151e33,inset 0 0 0 1px var(--case-border),inset 0 1px #ffffff26;border-radius:var(--switch-r);transition:background-color .3s,border-radius .24s}
+.lookSwitch button,#tryShape button{width:105px;height:39px;gap:8px;font-size:14px;border-radius:calc(var(--switch-r) - 4px);color:var(--outside);letter-spacing:.5px;transition:scale .14s,color .2s,background .2s}
+.lookSwitch button svg,#tryShape button svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.lookSwitch button[aria-pressed=true],#tryShape button[aria-pressed=true]{color:var(--selected-ink);background:var(--select);font-weight:600;box-shadow:inset 0 1px 1px #fff5,0 2px 5px #121b2c0f}
+[data-trio=lagoon] .lookSwitch button[aria-pressed=true]{background:linear-gradient(165deg,#d0fff4,#84ebcd);box-shadow:inset 0 1px 1px white,0 1px 9px #7fffd43d}
+[data-trio=index] :is(.lookSwitch,#tryShape) button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #9c441d49,0 2px 0 #903c242e}
+:is(.lookSwitch,#tryShape) button:not([aria-pressed=true]):hover{background:var(--case-hover)}
+:is(.lookSwitch,#tryShape) button:active{scale:.94}
+#reviewTop #showEyes{border-radius:var(--switch-r);height:39px;padding:4px 12px 4px 6px;gap:9px;color:inherit;font-size:12px;font-weight:500}
+#showEyes .orbSample{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(ellipse 53% 42% at 35% 5%,#717778,transparent 80%),radial-gradient(circle at 58% 63%,#020305 28%,#1e1f25 83%);box-shadow:inset 0 1px 1px #ffffff59,0 1px 3px #001e285c}
+#showEyes .orbSample i{display:flex;align-items:center;justify-content:space-between;width:10px;transition:transform 82ms ease-out}
+#showEyes .orbSample i:before,#showEyes .orbSample i:after{content:"";width:2.4px;height:7px;border-radius:45%;background:#fff;box-shadow:0 0 4px var(--orb-glint,#fffb)}
+body:not(.reduced) #showEyes[aria-checked=true] .orbSample i:before,body:not(.reduced) #showEyes[aria-checked=true] .orbSample i:after{animation:lunaBlink 6.6s -2s infinite}
+#showEyes[aria-checked=false] .orbSample i:before,#showEyes[aria-checked=false] .orbSample i:after{height:1.5px;width:4px}
+#showEyes b{height:15px;width:27px;position:relative;border-radius:15px;background:#a6a3a4a6}
+#showEyes b:before{content:'';position:absolute;top:2.5px;left:2.5px;width:10px;height:10px;background:white;border-radius:50%;transition:translate .19s}
+#showEyes[aria-checked=true] b{background:var(--select)}
+#showEyes[aria-checked=true] b:before{background:var(--selected-ink);translate:12px 0}
+#reviewBase{left:50%;translate:-50% 0;bottom:clamp(24px,7.5vh,120px);gap:16px;flex-direction:column}
+#tryShape button{font-size:13px;width:92px;height:34px;gap:7px}
+#tryShape button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--case-border)}
+#reviewHint{margin:0;font-size:12.5px;letter-spacing:.65px;color:var(--outside-low);white-space:nowrap}
+[data-trio=ink] #reviewHint{text-shadow:0 1px 3px #fff,0 0 9px #fffe;color:#292830}
+body[data-trio] #dock{top:calc(47.7dvh - var(--ui-h)/2)!important;transition:translate .23s cubic-bezier(.18,.78,.22,1)}
+body[data-trio] #dock:is([data-mode=compact],[data-mode=idle]){translate:0 calc((var(--ui-h) - var(--compact-h)) / 2)}
+body[data-trio] #dock[data-mode=edge]{translate:0 calc(var(--ui-h) / 2 - 4px)}
+body[data-trio]:has(#sizePanel:not([hidden])) #dock{top:9px!important;translate:none!important}
+body[data-trio]:has(#sizePanel:not([hidden])) :is(#reviewTop,#reviewBase){display:none}
+body[data-trio] #sizePanel #themePanel>:is(#skinChoices,#themeChoices,#openNavThemes){display:none!important}
+body[data-trio] #themePanel .lookSwitch{margin:14px auto 12px;width:max-content}
+body[data-trio] #sizePanel[data-section=themes]{top:clamp(5px,calc(var(--ui-h) + 24px),100dvh - 364px)!important}
+body[data-trio] #feedback{top:auto;bottom:clamp(131px,22vh,196px)}
+body[data-trio] :is(#reviewTop,#reviewBase,#themePanel) button:focus-visible{outline:2px solid var(--outside);outline-offset:2px}
+@media(max-width:860px){.reviewBrand span{display:none}.lookSwitch button{width:91px}#reviewTop #showEyes span{display:none}}
+@media(max-width:620px){#reviewTop{top:18px;left:12px;right:12px}#reviewTop .reviewBrand{font-size:0;gap:0}#reviewTop #showEyes{padding:3px;width:34px;height:34px}#showEyes b{display:none}.lookSwitch button{width:77px;gap:5px;font-size:13px;height:34px}.lookSwitch button svg{width:16px}.reviewBrand svg{width:25px}}
+@media(max-width:343px){.lookSwitch button{width:66px}#tryShape button{width:80px}}
+@media(max-height:613px){#reviewTop{top:8px}#reviewBase{bottom:9px}#reviewHint{display:none}}
+@media(prefers-reduced-motion:reduce){body[data-trio] *{transition:none!important;animation:none!important}}

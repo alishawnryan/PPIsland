@@ -76,12 +76,21 @@ var islandLooks=(()=>{
   const originals=covers.map(el=>el.innerHTML);
   let applied;
   function apply(){
-    const id=body.dataset.duo,lens=id==='lens';
+    const trio=body.dataset.trio,id=body.dataset.duo||trio,lens=id==='lens';
     if(id===applied)return;
     gleam?.cancel();
-    if(!id){
-      for(const [svg,original] of savedGlyphs)svg.replaceWith(original);
-      savedGlyphs.clear();
+    // Restore the baseline before entering a different glyph family.
+    for(const [svg,original] of savedGlyphs)svg.replaceWith(original);
+    savedGlyphs.clear();
+    if(trio||applied&&typeof trioStyles!=='undefined'&&Object.hasOwn(trioStyles,applied)){
+      finishPanelMotion();trioWake?.cancel();repaintTrioGlyphs();
+    }
+    if(trio){
+      paintTrioPalette(id);
+      // Only make the cover on first selection. The large sample wallpapers
+      // never enter the desktop renderer.
+      if(!art[id])art[id]=paintTrio(id,true).toDataURL('image/webp',.94);
+    }else if(!id){
       covers.forEach((el,i)=>el.innerHTML=originals[i]);
       let palette;
       try{palette=localStorage.getItem(themeKey)}catch{}
@@ -99,6 +108,8 @@ var islandLooks=(()=>{
         s.setAttribute('stroke-linejoin',lens?'round':'bevel');
       }
       skinControls(lens);
+    }
+    if(id){
       for(const b of covers){
         b.innerHTML='<svg viewBox="0 0 500 500" aria-hidden="true"><image width="500" height="500" href="'+art[id]+'"/></svg>';
       }

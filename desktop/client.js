@@ -8,6 +8,10 @@ function startDesktop(){
   const openPlayer=$('.byline');
   openPlayer.dataset.do='openPlayer';openPlayer.title='打开网易云音乐';
   openPlayer.setAttribute('aria-label',openPlayer.title);
+  // Replace the disclosure chevron permanently, including on theme changes.
+  openPlayer.querySelector('svg').removeAttribute('data-symbol');
+  openPlayer.querySelector('svg').setAttribute('fill','none');
+  openPlayer.querySelector('svg').setAttribute('stroke','currentColor');
   openPlayer.querySelector('svg').innerHTML='<path d="M6 18 18 6M7 6h11v11"/>';
   openPlayer.querySelector('svg').style.transform='none';
   const channel=window.chrome.webview;

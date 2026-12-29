@@ -62,6 +62,7 @@ function moonBend(slot,count){
   return count<2||slot<0?-.042:-.221+.235*(2*slot/(count-1)-1)**2;
 }
 function glide(el,opening,side,prior,pace){
+  if(body.dataset.trio)return trioTransition(el,opening,side,prior,pace);
   const was=panelEffects.get(el),from=prior?.size??(opening ? .048:1);
   if(was)releasePanel(was);
   if(!opening&&from<.012)return;
