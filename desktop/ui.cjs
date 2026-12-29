@@ -14,6 +14,7 @@ function desktopState(){
     .replace("  dock.dataset.scene=scene;", "  if(dock.dataset.scene!==scene)dock.dataset.scene=scene;")
     .replace('for(const el of panels) el.inert=','for(const el of panels) if(el.inert===(effective===\'open\'&&el.id===page))el.inert=')
     .replace("  if(name!==page){editing=false;", "  if(name!==page){if(page==='mail')clearMailFields();editing=false;")
+    .replaceAll('#taskText,#taskTime,#query','#taskText,#taskTime,#query,#trInput,#trKey,#trTarget')
     .replace('  closeSchedule();\n  pausedHover(); clearNotice();','  if(page===\'mail\')clearMailFields();\n  closeSchedule();\n  pausedHover(); clearNotice();')
     .replace('    renderTasks();','    if(!options.hover||options.notice)renderTasks();')
     .replace("if(name==='share') renderFiles();","if(name==='share'&&!options.hover) renderFiles();");
@@ -33,12 +34,14 @@ function build(){
   // Only the desktop transport, launcher, settings store and QR service belong here.
   const scripts=[read('vendor/qr/qrcode.js'),read('../music/timeline.js'),read('../music/playback.js'),read('link.js'),
     ui('dimensions.js'),trio('materials.js'),trio('motion.js'),trio('glyphs.js'),
-    design.replace(design.symbols(ui('symbols.js')),'function icon(name) {','function baseIcon(name) {'),desktopState(),
+    design.replace(design.symbols(ui('symbols.js')),'function icon(name) {','function baseIcon(name) {')
+      .replace("home:'主页'};", "home:'主页',memory:'记忆',translate:'翻译'};")
+      .replace('const toolsList =',()=>read('tools-symbols.js')+'\nconst toolsList ='),desktopState(),
     design.musicEffects(ui('music.js')),
-    desktopFollow(),read('light.js'),read('mail.js'),design.tasks(ui('tools.js')),ui('calendar.js').replace('  taskTime.innerHTML=',"  if(taskTime.textContent===dayLabel(reminderDate)+' '+hhmm(reminderDate))return;\n  taskTime.innerHTML="),ui('transfer.js'),
+    desktopFollow(),read('light.js'),read('mail.js'),design.tasks(ui('tools.js')),ui('calendar.js').replace('  taskTime.innerHTML=',"  if(taskTime.textContent===dayLabel(reminderDate)+' '+hhmm(reminderDate))return;\n  taskTime.innerHTML="),ui('transfer.js').replace("if(page!=='share'||mode!=='open'||e.target.matches('input'))return;", "if(mode!=='open'||!sizePanel.hidden||nativeDialog||recording||!qrZoom.hidden||e.target.closest('input,textarea,[contenteditable]'))return;"),
     design.replace(ui('settings.js').replace("if(mode!=='open')openPage('music');","if(page==='auth')lockAuth();if(mode!=='open')openPage(visibleModules[0]);"),'inbox:42,results:34','inbox:39,results:34'),
     read('client.js'),read('programs.js'),read('themes.js'),read('backdrop.js'),read('screens.js'),read('modules.js'),read('vendor/clock-cities.js'),read('worldtime.js'),read('world-clock.js'),read('home.js'),read('auth.js'),read('updates.js'),read('options.js'),read('sharing.js'),
-    read('compact.js'),read('navigation-track.js'),read('navigation.js'),read('moon.js'),read('song-heart.js'),ui('study/controls.js').replace(/const baseInbox=[\s\S]*?(?=document.addEventListener\('pointerdown')/,''),
+    read('extras.js'),read('compact.js'),read('navigation-track.js'),read('navigation.js'),read('moon.js'),read('song-heart.js'),ui('study/controls.js').replace(/const baseInbox=[\s\S]*?(?=document.addEventListener\('pointerdown')/,''),
     design.eventsFor(ui('events.js')).replace('if(desktop&&desktopAction(action,val))','if(desktop&&(mailAction(action,val)||desktopAction(action,val)))')
       .replace("if(mode==='open'&&page==='mail'&&mailId!=null){mailId=null;renderInbox();return}", "if(mode==='open'&&page==='mail'&&(mailId!=null||mailView!=='list')){mailAction('mailBack');return}")
       .replace(/case 'read':mails\.filter[^\n]+/,'').replace("case 'mailDemo':newMail();break;",''),ui('study/duo-art.js'),
@@ -48,10 +51,11 @@ function build(){
   const css=['shell','panels','companion','moon','layout','polish'].map(n=>ui(n+'.css')).join('\n')
     .replace(/url\("%%WALL[12]%%"\)/g,'none')+'\n'+
     [read('features.css'),ui('study/skin.css'),ui('study/panels.css'),ui('study/stage.css'),read('window.css'),read('mail.css'),read('light.css'),read('themes.css'),read('screens.css'),read('modules.css'),read('updates.css'),ui('study/fullscreen.css'),ui('study/appearance.css'),read('pictures.css'),read('home.css'),read('backdrop.css'),read('moon.css'),read('world-clock.css'),read('navigation.css'),read('song-heart.css'),read('looks.css'),
-      trio('skin.css'),trio('panels.css'),read('trio.css')].join('\n');
+      trio('skin.css'),trio('panels.css'),read('trio.css'),read('extras.css')].join('\n');
   const html=design.lighting(ui('surface.html')).replace('<body>','<body data-follow data-desktop>')
     .replace('PP 灵动岛 · 月影','PP 灵动岛 · 暮色')
     .replace(/<svg viewBox="0 0 240 240"[\s\S]*?<\/svg>/,art)
+    .replace('<article id="music"',()=>read('extras.html')+'\n    <article id="music"')
     .replace('待办事项','待办').replace('添加待办…','添加待办事项')
     .replace('<head>',`<head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">`)

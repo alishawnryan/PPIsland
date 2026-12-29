@@ -216,7 +216,7 @@ window.addEventListener('keydown',e=>{
 },true);
 qrZoom.addEventListener('pointerdown',e=>e.stopPropagation());
 document.addEventListener('keydown',e=>{
-  if(e.ctrlKey&&!e.altKey&&e.code==='KeyV'&&page==='share'&&mode==='open'&&sizePanel.hidden&&!e.target.closest('input,textarea,[contenteditable]')){
+  if(e.ctrlKey&&!e.altKey&&e.code==='KeyV'&&mode==='open'&&sizePanel.hidden&&qrZoom.hidden&&!recording&&!nativeDialog&&!e.target.closest('input,textarea,[contenteditable]')){
     e.preventDefault();if(!e.repeat)nativeSend('pasteFiles');
   }
 });

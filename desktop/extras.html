@@ -1,0 +1,42 @@
+<article class="page extra" id="memory" aria-label="记忆">
+  <header>
+    <h2>记忆</h2><span id="memTotal" class="minor"></span>
+    <button id="memFilter" class="icon" aria-pressed="false" aria-label="只看收藏" title="只看收藏"><i data-icon="memStar"></i></button>
+    <button id="memToggle" class="toolPill" title="暂停自动记录">记录中</button>
+    <button id="memExpand" class="toolPill"><i data-icon="memView"></i>展开</button>
+  </header>
+  <div class="scroller" id="memList" role="list" aria-label="最近记忆"></div>
+  <div id="memEmpty" hidden><i data-icon="memory"></i><strong></strong><span></span></div>
+  <footer><span id="memNote" role="status"></span><button id="memPaste">粘贴到互传</button></footer>
+</article>
+<article class="page extra" id="translate" aria-label="翻译">
+  <header>
+    <h2>翻译</h2>
+    <button id="trService" class="toolPill" title="设置翻译服务"><span>MyMemory</span><i data-icon="sliders"></i></button>
+    <span id="trHot" class="minor"></span>
+  </header>
+  <div id="trWork">
+    <section class="trPane">
+      <div class="trLine"><strong id="trFrom">自动识别</strong><button id="trClear" aria-label="清空原文" title="清空"><i data-icon="close"></i></button></div>
+      <textarea id="trInput" dir="auto" placeholder="输入或粘贴原文" aria-label="原文" spellcheck="false" autocomplete="off"></textarea>
+    </section>
+    <section class="trPane">
+      <div class="trLine"><label><select id="trTarget" aria-label="译文语言"></select><i data-icon="down"></i></label>
+        <button id="trCopy" title="复制译文" disabled aria-label="复制译文"><i data-icon="copy"></i></button></div>
+      <div id="trOutput" dir="auto" aria-label="译文" tabindex="0" role="status"></div>
+    </section>
+  </div>
+  <footer id="trFoot"><span id="trHint" role="status"></span><button id="trRun" class="toolPill">翻译</button></footer>
+  <div id="trSettings" class="scroller" hidden>
+    <div class="trSetLine">
+      <button class="toolPill" data-provider="free">MyMemory</button>
+      <button class="toolPill" data-provider="deepseek">DeepSeek</button>
+    </div>
+    <p id="trPolicy"></p>
+    <div class="trSetLine" id="trCredential" hidden>
+      <input type="password" id="trKey" spellcheck="false" maxlength="256" autocomplete="new-password" aria-label="DeepSeek API 密钥" placeholder="DeepSeek API 密钥">
+      <button class="toolPill" id="trForget">删除密钥</button>
+    </div>
+    <div class="trSetLine"><span id="trFeedback" role="status"></span><button class="toolPill" id="trBack">返回</button><button class="toolPill" id="trSave">保存</button></div>
+  </div>
+</article>

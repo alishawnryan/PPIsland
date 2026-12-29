@@ -28,7 +28,7 @@ internal sealed class Launcher:IDisposable {
     readonly HashSet<string> icons=new HashSet<string>();
     readonly Dictionary<string,int> wanted=new Dictionary<string,int>();
     readonly Dictionary<string,int> ids=new Dictionary<string,int>();
-    static readonly string[] actions={"search","music","todo","share","settings","slot1","slot2","slot3","slot4","slot5","slot6","screenshot"};
+    static readonly string[] actions={"search","music","todo","share","settings","slot1","slot2","slot3","slot4","slot5","slot6","screenshot","translate"};
     readonly bool checking;
     volatile bool closed;
     int nextId=1024;
@@ -47,6 +47,8 @@ internal sealed class Launcher:IDisposable {
         // Migrate old profiles in memory. An explicit 0 means the shortcut was cleared.
         const int altS=256+(int)Forms.Keys.S;
         if(!keys.ContainsKey("screenshot"))keys["screenshot"]=keys.ContainsValue(altS)?0:altS;
+        const int altT=256+(int)Forms.Keys.T;
+        if(!keys.ContainsKey("translate"))keys["translate"]=keys.ContainsValue(altT)?0:altT;
         foreach(var a in actions)if(keys.ContainsKey(a)&&Valid(keys[a]))Bind(a,keys[a],true);
         int search;
         if(wanted.TryGetValue("search",out search)&&search==288&&!ids.ContainsKey("search"))

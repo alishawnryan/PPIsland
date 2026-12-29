@@ -28,7 +28,7 @@ class UpgradeCheck {
         string app=Path.Combine(root,"Example","Tools","PPIsland");
         string stage=app+"-stage-"+Guid.NewGuid().ToString("N"),backup=app+"-old-"+Guid.NewGuid().ToString("N");
         string keep=Path.Combine(app,"personal.txt"),old=Path.Combine(app,"Uninstall.exe"),src=Path.Combine(stage,"Uninstall.exe");
-        var records=new[]{"options.txt","keys.json","apps.txt","network.dat","Mail/sample.dat","Mail/sample.cursor","Authenticator/sample.dat","WebView/Local Storage/prefs.json"}.Select(f=>Path.Combine(app,f)).ToArray();
+        var records=new[]{"options.txt","keys.json","apps.txt","network.dat","Memory/test/item.ppmem","Memory/test/item.ppmem.star","memory.paused","translation.bin","Mail/sample.dat","Mail/sample.cursor","Authenticator/sample.dat","WebView/Local Storage/prefs.json"}.Select(f=>Path.Combine(app,f)).ToArray();
         FileStream hold=null;Thread release=null;
         try{
             Stage(previous,app);Stage(next,stage);
@@ -76,7 +76,7 @@ class UpgradeCheck {
             if(hold!=null)hold.Dispose();
             if(File.Exists(keep))File.Delete(keep);
             foreach(var record in records)if(File.Exists(record))File.Delete(record);
-            foreach(var name in new[]{"Mail","Authenticator","WebView/Local Storage","WebView"}){
+            foreach(var name in new[]{"Memory/test","Memory","Mail","Authenticator","WebView/Local Storage","WebView"}){
                 var dir=Path.Combine(app,name);if(Directory.Exists(dir)&&!Directory.EnumerateFileSystemEntries(dir).Any())Directory.Delete(dir);
             }
             foreach(var d in new[]{stage,backup,app}){

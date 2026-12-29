@@ -50,7 +50,7 @@ const study=path.resolve(__dirname,'../../PP灵动岛-UI精修样稿.html');
       await shot('compact');
       await v.mouse.move(app?284:576,26);await idle(340);
       const enabled=()=>v.evaluate(()=>Array.from(document.querySelectorAll('#nav button:not([hidden])'),b=>b.dataset.value));
-      const order=await enabled();assert.equal(order.length,7);
+      const order=await enabled();assert.equal(order.length,app?9:7);
       if(app)assert.ok(await v.evaluate(()=>!mask.gaze&&mask.glow));
       const navIcons=()=>v.evaluate(()=>Array.from(document.querySelectorAll('#nav button:not([hidden]) svg'),el=>{
         const r=el.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,r.width];
@@ -74,7 +74,7 @@ const study=path.resolve(__dirname,'../../PP灵动岛-UI精修样稿.html');
       await v.mouse.move(5,450);await idle(340);
       await v.mouse.move(app?284:576,26);
       await idle(310);await v.mouse.move(x(0),y);await idle(260);
-      assert.ok(positions[0][1]-positions[3][1]>6&&positions[6][1]-positions[3][1]>6,'icons follow a wheel '+JSON.stringify(positions));
+      assert.ok(positions[0][1]-positions[order.length>>1][1]>6&&positions.at(-1)[1]-positions[order.length>>1][1]>6,'icons follow a wheel '+JSON.stringify(positions));
       assert.ok(positions[1][1]>positions[2][1]&&positions[5][1]>positions[4][1],'adjacent slots stay curved');
       await v.mouse.down();
       for(const i of [1,3,6,4,2,0,5,2,4]){
@@ -88,7 +88,7 @@ const study=path.resolve(__dirname,'../../PP灵动岛-UI精修样稿.html');
       if(app){
         await v.evaluate(()=>{emit({type:'motion',enabled:false});emit({type:'collapse'})});await idle(100);
         assert.ok(await v.evaluate(()=>!mask.gaze&&document.getElementById('moonOrb').getAnimations({subtree:true}).length===0));
-        await v.evaluate(()=>{const order=['home','todo','music'];applyModules(normalize(order),true);function normalize(order){return {...layoutData,menu:{order:[...order,'auth','share','search','mail'],enabled:order}}}});
+        await v.evaluate(()=>{const order=['home','todo','music'];applyModules(normalize(order),true);function normalize(order){return {...layoutData,menu:{order:[...order,'auth','share','search','mail','memory','translate'],enabled:order}}}});
         await idle(130);assert.ok(!await v.isVisible('#moonOrb'));
         await v.mouse.move(284,26);await idle(200);
         assert.equal(await current(),'home');

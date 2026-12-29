@@ -37,7 +37,7 @@ internal static class PictureCheck {
     [DllImport("user32.dll")]static extern bool IsClipboardFormatAvailable(uint format);
     static void Check(bool ok,string why){if(!ok)throw new Exception(why);}
     static IntPtr At(int x,int y){return new IntPtr(x|(y<<16));}
-    static void Select(Bitmap frame,bool cancel,bool modal=false){
+    static void Select(Bitmap frame,bool cancel,bool modal=false,int extraTool=0){
         using(var form=new SnipWindow(frame,new Rectangle(0,0,frame.Width,frame.Height))){
             Action input=()=>{
                 SendMessage(form.Handle,0x201,new IntPtr(1),At(402,230));
@@ -46,7 +46,7 @@ internal static class PictureCheck {
                 Check(form.DialogResult==DialogResult.None,"selection committed without confirmation");
                 var bar=form.Toolbar;
                 Action<int> tool=n=>{
-                    var pt=At(bar.X+(n*2+1)*bar.Width/22,bar.Y+12);
+                    var pt=At(bar.X+(n*2+1)*bar.Width/(2*SnipWindow.ToolCount),bar.Y+12);
                     SendMessage(form.Handle,0x201,new IntPtr(1),pt);
                     SendMessage(form.Handle,0x202,IntPtr.Zero,pt);
                 };
@@ -55,6 +55,11 @@ internal static class PictureCheck {
                     SendMessage(form.Handle,0x200,new IntPtr(1),At(u,v));
                     SendMessage(form.Handle,0x202,IntPtr.Zero,At(u,v));
                 };
+                if(extraTool!=0){
+                    tool(extraTool);
+                    Check(form.TranslateRequested==(extraTool==10)&&form.RememberRequested==(extraTool==9),"screenshot action");
+                    return;
+                }
                 if(cancel){
                     tool(0);Check(form.Selection.IsEmpty,"reselect");
                     stroke(12,20,402,230);
@@ -81,7 +86,7 @@ internal static class PictureCheck {
                 }
                 tool(6);
                 using(var edited=form.RenderCrop())Check(!Enumerable.Range(148,33).Any(y=>Enumerable.Range(40,100).Any(x=>edited.GetPixel(x,y).R>205)),"undo text");
-                tool(modal?7:10);Check(form.PinRequested==modal,"pin action");
+                tool(modal?7:SnipWindow.ToolCount-1);Check(form.PinRequested==modal,"pin action");
             };
             if(modal)form.Shown+=(s,e)=>form.BeginInvoke(input);else input();
             var result=modal?form.ShowDialog():form.DialogResult;
@@ -93,15 +98,19 @@ internal static class PictureCheck {
         var flags=BindingFlags.NonPublic|BindingFlags.Instance;
         string action=null,keys=Path.Combine(dir,"keys.json");
         using(var source=new HwndSource(new HwndSourceParameters("test"){WindowStyle=0,Width=1,Height=1})){
-            foreach(var profile in new[]{"{\"search\":800}","{\"todo\":339}","{\"screenshot\":0}","{\"screenshot\":577}"}){
+            foreach(var profile in new[]{"{\"search\":800}","{\"todo\":339}","{\"todo\":340,\"screenshot\":0}","{\"translate\":0,\"screenshot\":0}","{\"screenshot\":0}","{\"screenshot\":577}"}){
                 File.WriteAllText(keys,profile);
                 using(var launcher=new Launcher(source.Handle,dir,x=>{},x=>action=x,true)){
                     var ids=(Dictionary<string,int>)typeof(Launcher).GetField("ids",flags).GetValue(launcher);
                     var wanted=(Dictionary<string,int>)typeof(Launcher).GetField("wanted",flags).GetValue(launcher);
+                    if(profile.Contains("340")||profile.Contains("translate"))Check(!ids.ContainsKey("translate"),"translation shortcut conflict or cleared");
+                    else Check(wanted["translate"]==340,"Alt T");
                     if(profile.Contains("search")){
                         Check(wanted["search"]==800&&wanted["screenshot"]==339,"default shortcut");
                         SendMessage(source.Handle,0x312,new IntPtr(ids["screenshot"]),new IntPtr((83<<16)|1));
                         Check(action=="screenshot","WM_HOTKEY");
+                        SendMessage(source.Handle,0x312,new IntPtr(ids["translate"]),new IntPtr((84<<16)|1));
+                        Check(action=="translate","translation WM_HOTKEY");
                     }else if(profile.Contains("577"))Check(wanted["screenshot"]==577,"custom key");
                     else Check(!ids.ContainsKey("screenshot"),"conflicting or cleared hotkey");
                     Check(File.ReadAllText(keys)==profile,"original bindings changed");
@@ -116,7 +125,7 @@ internal static class PictureCheck {
             using(var g=Graphics.FromImage(frame))g.Clear(Color.FromArgb(44,103,169));
             Clipboard.SetText("cancel-sentinel");Select(frame,true);
             Check(Clipboard.GetText()=="cancel-sentinel","cancel replaced clipboard");
-            Select(frame,false);
+            Select(frame,false);Select(frame,false,false,9);Select(frame,false,false,10);
             using(var copy=frame.Clone(new Rectangle(0,0,frame.Width,frame.Height),System.Drawing.Imaging.PixelFormat.Format24bppRgb))
                 LocalPictures.Copy(copy);
             Check(IsClipboardFormatAvailable(8),"missing CF_DIB");

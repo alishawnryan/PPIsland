@@ -18,6 +18,12 @@ function loadLayout(){
   try{data=JSON.parse(localStorage.getItem(moduleKey))}catch{}
   // 0.4 stored a plain list of enabled tabs. Keep their first tab and order.
   if(Array.isArray(data))data={menu:{order:data,enabled:[...data,'home']}};
+  // New desktop tabs are appended once. Do not revive older hidden modules.
+  if(Array.isArray(data?.menu?.enabled)&&Array.isArray(data.menu.order)){
+    for(const id of ['memory','translate']){
+      if(Object.hasOwn(toolsList,id)&&!data.menu.order.includes(id))data.menu.enabled.push(id);
+    }
+  }
   const home=normalizeLayout(data?.home,widgetNames);
   return {menu:normalizeLayout(data?.menu,toolsList),home,summary:normalizeLayout(data?.summary||home,widgetNames)};
 }
@@ -40,6 +46,7 @@ function applyModules(next,write=false,changedGroup=layoutMode){
   mini.dataset.primary=visibleModules[0];
   mini.setAttribute('aria-label','展开'+toolsList[visibleModules[0]]);
   finishPanelMotion();
+  nav.classList.toggle('dense',visibleModules.length>7);
   nav.style.setProperty('--slots',visibleModules.length);
   for(const id of next.menu.order){
     const tab=nav.querySelector('[data-value="'+id+'"]');

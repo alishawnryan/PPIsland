@@ -50,6 +50,7 @@ internal sealed class FileTransfers:IDisposable {
     }
     public void Captured(ShareItem item){Pictures.Refresh(files,item);}
     public void Initialize(){Config();if(!test)Pictures.Initialize(files);if(session!=null)End(true);else if(files.Count>0)Stage();}
+    public Action<ShareItem[]> Remember {get;set;}
     public bool Add(IEnumerable<ShareItem> added){
         if(session!=null){Tip("请先结束当前分享");return false;}
         var list=added.ToList();
@@ -57,7 +58,9 @@ internal sealed class FileTransfers:IDisposable {
         if(files.Count+list.Count>32||files.Sum(x=>x.Size)+list.Sum(x=>x.Size)>512L*1024*1024){
             Tip("一次最多 32 个文件，总共 512 MB");return false;
         }
-        files.AddRange(list);Stage();return true;
+        files.AddRange(list);Stage();
+        if(Remember!=null)Remember(list.ToArray());
+        return true;
     }
     public static ShareItem Image(System.Drawing.Image image){
         if(image==null||image.Width*(long)image.Height>30000000)throw new IOException();

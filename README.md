@@ -1,34 +1,42 @@
 # PP 灵动岛 · PP Island for Windows 11
 
-**PP 灵动岛（PPIsland，也叫 PP 岛）** 是 Windows 11 x64 的桌面灵动岛。把鼠标移到屏幕顶部，就能控制网易云音乐、看同步歌词、查邮件、启动程序和管理待办。按 **Alt + S** 截图并标注，或拖入文件，让手机扫码下载。
+**PP 灵动岛（PPIsland，也叫 PP 岛）** 是 Windows 11 x64 的桌面灵动岛。把鼠标移到屏幕顶部，就能控制网易云音乐、看同步歌词、查邮件、启动程序和管理待办。按 **Alt + S** 截图并标注，或拖入文件，让手机扫码下载。可用**记忆**收藏文字、网址和截图，按 **Alt + T** 做双栏翻译，也能框选屏幕直接翻译。
 
-Windows 11 Dynamic Island with a cursor-following orb, synced lyrics, world clocks, an app launcher, email notifications, reminders, screenshot annotation, QR file transfer and an offline TOTP authenticator.
+Windows 11 Dynamic Island with a cursor-following orb, synced lyrics, world clocks, an app launcher, email notifications, reminders, screenshot annotation, QR file transfer, a local encrypted archive, screen OCR, side-by-side translation with MyMemory or DeepSeek, and an offline TOTP authenticator.
 
-[下载 Windows x64 安装包](https://github.com/alishawnryan/PPIsland/releases/latest/download/PPIsland-Setup-x64.exe) · [最新版本与校验值](https://github.com/alishawnryan/PPIsland/releases/latest) · [七个板块](#使用) · [迭代记录](#迭代记录) · [自建互传服务](server/README.md)
+[下载 Windows x64 安装包](https://github.com/alishawnryan/PPIsland/releases/latest/download/PPIsland-Setup-x64.exe) · [最新版本与校验值](https://github.com/alishawnryan/PPIsland/releases/latest) · [九个板块](#使用) · [迭代记录](#迭代记录) · [自建互传服务](server/README.md)
 
 ![PP 灵动岛月弧主题交互样稿，极简音乐模式的黑球与展开后的弧形菜单](docs/moon-arc.png)
 
+## 记忆与翻译
+
+| 记忆 · 拖放收藏 | 翻译 · Alt + T |
+| --- | --- |
+| ![带时间、类型、收藏星标和展开入口的记忆列表](docs/island-memory.png) | ![原文自动识别，右侧可切换译文语言](docs/island-translation.png) |
+
+以上为桌面版界面，使用示例内容。已有用户可在「设置 → 更新」中检查新版本。两个新板块会排在原有菜单末尾，可在「设置 → 板块」里调整顺序或隐藏。
+
 ## 浮岛、书签和墨滴
 
-打开 **设置 → 主题**，第二行可以切换以下三套完整主题。配色、图标、按钮和过渡动效会同时应用到音乐、邮箱、搜索、待办、互传、2FA 和主页。极简模式默认显示跟随鼠标的眼睛，已有的手动选择会保留。
+打开 **设置 → 主题**，第二行可以切换以下三套完整主题。配色、图标、按钮和过渡动效会同时应用到音乐、邮箱、搜索、待办、互传、2FA、主页、记忆和翻译。极简模式默认显示跟随鼠标的眼睛，已有的手动选择会保留。
 
 ![浮岛的气泡和波形、书签的彩色页签、墨滴的远山与红日。左侧为极简状态，右侧为展开状态](docs/trio.png)
 
 - **浮岛**　薄荷绿按键、波形进度条和气泡。滑过底部圆钮，页面随水波弹起。
-- **书签**　暖白纸面、七色页签和纸飞机。选中页签向上抽出，控件跟随板块变色。
+- **书签**　暖白纸面、彩色页签和纸飞机。选中页签向上抽出，控件跟随板块变色。
 - **墨滴**　黑白山水、朱红进度点和墨色图标。切换时从当前图标向外洇开。
 
-[下载浮岛、书签和墨滴离线样稿](https://github.com/alishawnryan/PPIsland/releases/download/v0.6.5/PPIsland-Trio.html)。顶部切换主题，底部选择横线、极简或展开。可以悬停或按住导航横拖。样稿只用示例数据，与已安装程序的设置分开。
+[下载浮岛、书签和墨滴离线样稿](https://github.com/alishawnryan/PPIsland/releases/download/v0.6.6/PPIsland-Trio.html)。顶部切换主题，底部选择横线、极简或展开。可以悬停或按住导航横拖。样稿只用示例数据，与已安装程序的设置分开。
 
 ## 冰镜、追光与跟随鼠标的眼睛
 
-在 **设置 → 主题** 顶部选择「冰镜」或「追光」。七个板块会一起换上配套的颜色、图标、按钮和过渡动效。冰镜用冷蓝色玻璃和透镜，追光用琥珀色光束和唱片封面。两者各自保存底部导航偏好。切回经典或月弧时，原有配色和导航仍在。
+在 **设置 → 主题** 顶部选择「冰镜」或「追光」。九个板块会一起换上配套的颜色、图标、按钮和过渡动效。冰镜用冷蓝色玻璃和透镜，追光用琥珀色光束和唱片封面。两者各自保存底部导航偏好。切回经典或月弧时，原有配色和导航仍在。
 
 ![冰镜和追光的极简黑球、音乐控制与导航对照](docs/island-themes.png)
 
 - **保留眼睛**　打开「设置 → 主题 → 跟随鼠标的眼睛」，再把「外观 → 默认显示」设为「极简」。即使音乐不排第一，黑球也能和当前板块的摘要一起显示。手动选择的开关状态会跨主题保存。关闭后恢复封面或板块图标。
 - **喜欢歌曲**　在已登录的 Windows 版网易云音乐中播放一首歌。展开音乐板块，点歌名旁的红心，实心表示已喜欢。再次点击可取消。按钮灰色表示暂时无法识别客户端的红心状态。左下角仍可打开同步歌词。
-- **离线试玩**　[下载冰镜与追光交互样稿](https://github.com/alishawnryan/PPIsland/releases/download/v0.6.5/PPIsland-Themes.html)，用浏览器打开，切到极简即可看到眼睛。样稿不连接网易云，也不会更改已安装应用。源码目录运行 `node prototype/study/build.cjs --duo` 可生成同一份预览。
+- **离线试玩**　[下载冰镜与追光交互样稿](https://github.com/alishawnryan/PPIsland/releases/download/v0.6.6/PPIsland-Themes.html)，用浏览器打开，切到极简即可看到眼睛。样稿不连接网易云，也不会更改已安装应用。源码目录运行 `node prototype/study/build.cjs --duo` 可生成同一份预览。
 
 ## 底部导航动效
 
@@ -42,7 +50,7 @@ Windows 11 Dynamic Island with a cursor-following orb, synced lyrics, world cloc
 
 五款都能悬停切换、按住横拖。离开菜单后名称淡出。设计参考[夏夏的 AI 灵感第 37 期《10 种底部导航 UI》](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/main/notes/note-37.md)，针对桌面悬停、可变宽度和 1 至 7 个板块独立实现。
 
-[下载独立预览页](https://github.com/alishawnryan/PPIsland/releases/download/v0.6.5/PPIsland-Navigation.html)，双击打开即可离线联动对照或自动演示，不会更改已安装的灵动岛。开发者也可以在源码目录运行 `node prototype/study/navigation.cjs` 生成同一份预览。
+[下载独立预览页](https://github.com/alishawnryan/PPIsland/releases/download/v0.6.6/PPIsland-Navigation.html)，双击打开即可离线联动对照或自动演示，不会更改已安装的灵动岛。开发者也可以在源码目录运行 `node prototype/study/navigation.cjs` 生成同一份预览。
 
 ## 体验月弧
 
@@ -63,11 +71,14 @@ Windows 11 Dynamic Island with a cursor-following orb, synced lyrics, world cloc
 | 待办 | 添加事项、选择日期和时间，在程序运行时接收提醒。 |
 | 互传 | 截图、贴图、拖出图片，或在同一局域网通过二维码收发文件和文字。跨网络互传可部署自有服务器。 |
 | 2FA | 粘贴密钥离线生成 TOTP 动态验证码，扫码导入验证器，管理本机密钥，或查询已连接邮箱的验证邮件。 |
+| 记忆 | 拖入或粘贴时记录本机副本，预览、分页、收藏、复制、另存和删除。 |
+| 翻译 | Alt + T 呼出双栏翻译。Alt + S 框选后可直接翻译，支持 MyMemory 与 DeepSeek。 |
 
 ## 迭代记录
 
 | 版本 | 主要变化 |
 | --- | --- |
+| [0.6.6](docs/releases/v0.6.6.md) | 新增加密的本地记忆、独立分页窗口、双栏翻译和选区截图识字翻译，保留已有板块顺序。 |
 | [0.6.5](docs/releases/v0.6.5.md) | 浮岛、书签与墨滴覆盖七个板块，各自保存导航偏好，保留极简眼睛和原有配置。 |
 | [0.6.4](docs/releases/v0.6.4.md) | 跟随鼠标的眼睛可独立保留，新增冰镜和追光两套完整主题，音乐页可直接在网易云点喜欢。 |
 | [0.6.3](docs/releases/v0.6.3.md) | 新增五款底部导航动效、设置内试玩及独立的联动预览页。 |
@@ -115,6 +126,20 @@ Windows 11 Dynamic Island with a cursor-following orb, synced lyrics, world cloc
 - 主页收缩时横排显示，第一项固定，其他项每 5.5 秒轮换。宽度小于 235 像素时逐项轮换。将互传移到第一位时，收缩后会显示最近截图的预览。邮箱收缩后只显示未读和账号数量，2FA 收缩后不显示验证码。
 - 时间、日期默认跟随 Windows。天气需要手动输入城市，或主动点击「使用当前位置」并允许 Windows 定位。App 使用 [Open-Meteo](https://open-meteo.com/) 查询城市和天气，发送城市名或保留一位小数的经纬度。启用后在查看主页时更新，时间与日期跟随查询地点的时区。可点「清除」停用。
 - 在「设置 → 主题」添加本机 JPG、PNG、BMP 或 WebP，调整尺寸、亮度和显示方式，拖动预览调整裁剪位置。仅在本机保存压缩副本，移除背景不会修改原图。
+
+### 记忆
+
+- 直接把程序快捷方式、文档、图片、网页链接或一段选中文字拖到岛上。灵动岛获得焦点后，在非输入区域按 **Ctrl + V** 也可以粘贴。互传照常打开，记忆在后台保存副本和时间。网页保存网址，程序保存拖入的文件或快捷方式。软件界面可用 **Alt + S → 记忆** 保存截图，同时保留剪贴板和互传副本。
+- 打开记忆可滚动预览最近六条。点击星标收藏，点击「展开」或某条记录打开独立窗口，每页十条。图片可放大，文字可复制，网址可打开。对于文档和程序，可定位原文件或另存副本。原文件移走后，可继续另存已保存的内容。程序不会自动运行归档的可执行文件。
+- 记录默认开启。点击「记录中」可暂停，点击「已暂停」恢复。隐藏板块只影响入口。不会监听系统剪贴板，不会收集其他应用里未主动拖入或粘贴的内容，也不会记录在搜索框、密码框、翻译输入框等编辑区的输入。普通截图点「完成」仍保存到互传和剪贴板。
+- 记忆默认保存在安装目录的 `Memory\<Windows 用户 SID>`，安装目录不可写时使用 `%LOCALAPPDATA%\PPIsland\Memory\<Windows 用户 SID>`。独立窗口底部可查看实际路径。每条记录以当前 Windows 账户加密保存为 `.ppmem`。清空互传不会删除记忆，删除记忆也不会删除原文件。互传单批限 32 项、合计 512 MB。记录长期保留，请留意磁盘空间，重装系统或更换账户前请先另存需要的内容。
+
+### 双栏翻译与截图翻译
+
+- 按 **Alt + T** 或进入翻译板块，在左栏输入原文，在右栏选择目标语言，默认简体中文，可在 18 种语言中选择。首次点「同意并翻译」后，可用 **Ctrl + Enter** 继续翻译。点击译文右上方按钮复制。快捷键在「设置 → 快捷键」中修改，已有分配优先。
+- 按 **Alt + S** 框选，点击「翻译」。用 [Windows OCR](https://learn.microsoft.com/en-us/uwp/api/windows.media.ocr.ocrengine) 在本机识字，已同意时直接翻译，首用可先校对原文。仅发送识别出的文字，图片不上传、不写入互传和记忆，也不覆盖剪贴板。识别效果取决于截图清晰度和已安装的 Windows OCR 语言包。
+- 默认使用免密钥的 [MyMemory](https://mymemory.translated.net/doc/usagelimits.php)，匿名额度每天 5000 字符，长文本会按[接口字节限制](https://mymemory.translated.net/doc/spec.php)分段，单次最多输入 2000 字。点板块顶部的服务名可切换到 [DeepSeek API](https://api-docs.deepseek.com/quick_start/pricing/)，需要自备密钥，按用量计费。密钥由 Windows 当前账户加密保存在本机，可随时删除。切换服务需重新确认。
+- 两种翻译服务均需联网。原文会发送到所选服务，请勿提交密码、验证码或其他敏感信息。不会在服务失败时自动切换到另一家服务。
 
 ### 截图与拖出
 
@@ -180,6 +205,8 @@ node --test --test-reporter=spec music/test/*.test.cjs desktop/test/*.test.cjs s
 node prototype/study/build.cjs --duo
 node prototype/study/build.cjs --trio
 node prototype/study/trio/test.cjs
+node desktop/test/extras.cjs
+.\desktop\test\tools-check.ps1
 node desktop/test/trio.cjs
 node desktop/test/looks.cjs
 node desktop/test/duo.cjs

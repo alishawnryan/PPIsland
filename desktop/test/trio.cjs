@@ -32,7 +32,7 @@ const {chromium}=require('playwright');
         const rect=await p.locator('#nav [data-value='+name+']').boundingBox();
         return [rect.x+rect.width/2,rect.y+rect.height/2];
       };
-      const pages=['music','mail','search','todo','share','auth','home'];
+      const pages=['music','mail','search','todo','share','auth','memory','translate','home'];
       const stable=async name=>{
         await p.waitForFunction(name=>page===name&&panelEffects.size===0,name);
         assert.deepEqual(await p.evaluate(()=>$$('.page.active').map(e=>e.id)),[name]);

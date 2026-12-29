@@ -1,0 +1,76 @@
+[data-motion=index] [data-value=memory]{--paper:#95dcd0}
+[data-motion=index] [data-value=translate]{--paper:#f4bb88}
+#dock .extra{
+  --soft:var(--wash,#ffffff0c);--line:var(--line-ink,var(--stroke,#ffffff20));
+  --primary:var(--hot,var(--spark,var(--accent,#d1c9ff)));--quiet:var(--muted,var(--pale,#ffffffac));
+  --rounding:var(--small-r,var(--curve,14px));--over:var(--focus,var(--aura,#ffffff15));
+  --front:var(--type,var(--fg,#f8f8ff));--on:var(--key,var(--deep,#161426));
+  color:var(--front);gap:0;container:extra / inline-size;
+}
+#dock .extra header{padding-right:66px;gap:8px;margin-bottom:7px}
+#dock .extra header .minor{margin-right:auto;color:var(--quiet);font-size:11px;overflow:hidden;text-overflow:ellipsis}
+#dock .extra svg{width:15px;height:15px;flex:none}
+#dock .extra .toolPill{font-size:11.5px;font-weight:550;padding:0 10px;gap:5px;height:26px;border-radius:var(--button-r,var(--cap,20px));background:var(--soft);color:var(--primary);white-space:nowrap;transition:background .15s,scale .16s}
+#dock .extra .toolPill:hover{background:var(--over)}
+#dock .extra button:active{scale:.97}
+#dock .extra footer{display:flex;justify-content:space-between;align-items:center;flex:none;gap:10px;color:var(--quiet);font-size:11px;min-height:29px;padding:4px 2px 2px}
+.extra footer span{line-height:1.42;min-width:0;overflow-wrap:anywhere}
+#dock #memNote{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#memPaste{font-size:11px;flex:none;color:var(--primary);height:22px}
+#dock #memFilter{margin-left:auto;color:var(--quiet)}
+#dock #memFilter[aria-pressed=true],#dock .memMark[aria-pressed=true]{color:var(--primary)}
+#memory [aria-pressed=true] svg{fill:currentColor}
+#dock #memToggle:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+#dock #memToggle[aria-pressed=false]{color:var(--quiet)}
+#dock #memExpand,#dock #trRun:enabled,#dock #trSave,#dock #trSettings [aria-pressed=true]{background:var(--paperfill,var(--primary));color:var(--on)}
+#dock #memList{padding:0 3px 0 0;min-height:0;scroll-snap-type:y proximity;overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#memEmpty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;flex:1;color:var(--quiet);text-align:center}
+#memEmpty strong{font-size:14px;color:var(--front);font-weight:550}
+#dock #memEmpty svg{width:26px;height:26px;color:var(--primary);margin-bottom:3px}
+.memRow{scroll-snap-align:start;display:flex;align-items:center;border-radius:var(--rounding);transition:background .15s}
+.memRow:hover{background:var(--over)}
+#dock #memList .memItem{flex:1;min-width:0;justify-content:flex-start;gap:9px;height:var(--entry-h,39px);padding-left:4px}
+#dock .memRow strong{font-size:13px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:0;font-weight:530;text-align:left;flex:1}
+#dock .memRow :is(time,small){color:var(--quiet);font-size:11px;font-variant-numeric:tabular-nums;flex:none}
+#dock .memRow small{font-size:10px;background:var(--soft);padding:2px 6px;border-radius:6px}
+#dock .memRow .memTile{width:29px;height:29px;border-radius:min(var(--rounding),9px);display:grid;place-items:center;flex:none;background:var(--soft);color:var(--primary);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.memTile img{object-fit:cover;width:100%;height:100%}
+#dock .memRow .memMark{color:var(--quiet);height:28px;width:28px;margin:0 3px}
+#trWork{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:8px;min-height:0;flex:1}
+#dock .trPane{display:flex;flex-direction:column;min-width:0;border-radius:var(--rounding);background:var(--soft);box-shadow:inset 0 0 0 1px var(--line);padding:3px 5px 6px 10px}
+#dock .trPane:focus-within{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--primary) 50%,transparent)}
+.trLine,.trSetLine{display:flex;align-items:center;gap:6px}
+.trLine{height:26px;justify-content:space-between;flex:none;color:var(--primary);font-size:11.5px}
+.trLine strong{font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trLine button{width:25px;height:25px;border-radius:9px}
+.trLine button:hover{background:var(--over)}
+.extra button:disabled{opacity:.42;cursor:default}
+.trLine label{display:flex;align-items:center;position:relative}
+.trLine label svg{position:absolute;pointer-events:none;right:0}
+#trTarget{font:inherit;color:inherit;background:transparent;border:none;appearance:none;padding:0 18px 0 0;cursor:pointer;height:25px;font-weight:600;outline-offset:-1px}
+#trTarget option{color:#21212b;background:#fff}
+#dock #trInput,#trOutput{display:block;background:transparent;box-shadow:none;min-height:0;flex:1;overflow:auto;white-space:pre-wrap;word-break:break-word;color:var(--front);user-select:text;resize:none;outline:none;padding:2px 4px 2px 0;font:normal 13.5px/1.58 "Segoe UI","Microsoft YaHei UI",sans-serif;scrollbar-width:thin;scrollbar-color:var(--line) transparent;cursor:text;border:none;width:100%;caret-color:var(--primary);border-radius:0}
+#trOutput:empty:before{content:"译文";color:var(--quiet);opacity:.78}
+#dock #trInput::placeholder{color:var(--quiet);opacity:.78}
+#dock #trHot{margin:0 0 0 auto;font-variant-numeric:tabular-nums}
+#dock #trFoot{min-height:33px}
+#trHint{max-height:32px;overflow:auto;scrollbar-width:none}
+#dock #trRun{flex:none;min-width:60px}
+#dock #trSettings{flex:1;overflow:auto;min-height:0;padding:1px 4px}
+#trSettings p{font-size:12px;line-height:1.5;color:var(--quiet);margin:7px 1px}
+#trSettings .trSetLine+.trSetLine{margin-top:5px}
+#trSettings .trSetLine:last-child{justify-content:flex-end}
+#trFeedback{margin-right:auto;font-size:11px}
+#dock #trKey{flex:1;width:0;min-width:0;padding:4px 9px;height:27px;border:1px solid var(--line);font:inherit;font-size:12px;color:var(--front);background:var(--soft);border-radius:var(--rounding);outline:none}
+#dock #trKey:focus{border-color:var(--primary)}
+#dock.short .extra header{margin-bottom:4px}
+#dock.short .extra footer{min-height:23px}
+#dock .extra [hidden]{display:none!important}
+@container extra (max-width:380px){
+  #dock .extra header{gap:4px}
+  #dock #memTotal,.memItem small{display:none}
+  #dock .extra .toolPill{padding:0 8px;font-size:11px}
+  #dock .extra footer{font-size:10.5px}
+  #dock #trInput,#trOutput{font-size:12.5px}
+  #dock .memRow time{font-size:10px}
+}

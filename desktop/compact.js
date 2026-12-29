@@ -37,6 +37,8 @@ function summaryLine(first,small){
       return (image?'<img alt="" draggable="false" src="'+escapeHtml(image)+'">':'')+
         inlineValue(first,'最近截图',screenshots.length+' 张');
     }
+    case 'memory':return inlineValue(first,'记忆','本地收藏');
+    case 'translate':return inlineValue(first,'翻译',bindings.translate&&!occupied.includes('translate')?keyCaption(bindings.translate):'自动识别');
     case 'auth':return inlineValue(first,'2FA','查看验证码');
     default:return '';
   }

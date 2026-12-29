@@ -50,22 +50,30 @@ internal sealed partial class Island {
             tray.ShowBalloonTip(3500,"PP 灵动岛 · 截图",note,Forms.ToolTipIcon.Info);
         }
     }
+    void QueueTranslation(Bitmap capture){
+        Dispatcher.BeginInvoke(new Action(()=>TranslateCapture(capture)));
+    }
     async Task CaptureArea(){
         bool restore=IsVisible;
         Bitmap crop=null;
-        bool pin=false;System.Drawing.Point position;
+        bool pin=false,translate=false,remember=false;System.Drawing.Point position;
         try{
             if(restore)Hide();
             // Let the compositor present a frame without our window or settings.
             await Task.Delay(45);
             if(closed)return;
             DwmFlush();
-            crop=SnipWindow.SelectArea(out pin,out position);
+            crop=SnipWindow.SelectArea(out pin,out position,out translate,out remember);
         }finally{
             if(!closed&&restore&&!hidden)Show();
         }
         if(crop==null)return;
         using(crop){
+            if(translate&&!closed){
+                var capture=(Bitmap)crop.Clone();
+                QueueTranslation(capture);
+                return;
+            }
             if(pin&&!closed){
                 try{new PinnedShot(crop,position).Show();}
                 catch(Exception ex){Log("pin",ex);PictureNote("无法置顶，截图仍会保存到互传");}
@@ -77,6 +85,10 @@ internal sealed partial class Island {
                 var shot=await Task.Run(()=>transfer.Pictures.Save(crop));
                 if(closed)return;
                 transfer.Captured(shot);
+                if(remember){
+                    if(library!=null&&library.Enabled)library.Remember(new[]{shot});
+                    else PictureNote("记忆未启用，截图已保存到互传");
+                }
                 if(!copied)PictureNote("截图已存入互传，但剪贴板被占用");
             }catch(Exception e){
                 Log("save capture",e);

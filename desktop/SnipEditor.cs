@@ -8,8 +8,8 @@ using System.IO;
 using System.Windows.Forms;
 
 internal sealed partial class SnipWindow {
-    enum Tool { Select,Pen,Box,Arrow,Text,Color,Undo,Pin,Save,Cancel,Done }
-    static readonly string[] labels={"重选","画笔","矩形","箭头","文字","颜色","撤销","置顶","另存","取消","完成"};
+    enum Tool { Select,Pen,Box,Arrow,Text,Color,Undo,Pin,Save,Memory,Translate,Cancel,Done }
+    static readonly string[] labels={"重选","画笔","矩形","箭头","文字","颜色","撤销","置顶","另存","记忆","翻译","取消","完成"};
     static readonly Color[] colors={Color.FromArgb(255,83,90),Color.Gold,Color.SpringGreen,Color.DeepSkyBlue,Color.White,Color.Black};
     sealed class Mark {
         public Tool Tool;
@@ -27,6 +27,9 @@ internal sealed partial class SnipWindow {
     TextBox typing;
     Font lettering;
     Point insertion;
+    internal static int ToolCount {get{return labels.Length;}}
+    internal bool TranslateRequested {get;private set;}
+    internal bool RememberRequested {get;private set;}
     internal bool PinRequested {get;private set;}
     internal Rectangle Toolbar {get{return bar;}}
     int ToolAt(Point p){
@@ -123,6 +126,8 @@ internal sealed partial class SnipWindow {
                 }catch{MessageBox.Show(this,"图片保存失败，请检查目录权限和剩余空间。","PP 灵动岛");}
                 finally{saving=false;}
                 break;
+            case Tool.Memory:RememberRequested=true;DialogResult=DialogResult.OK;break;
+            case Tool.Translate:TranslateRequested=true;DialogResult=DialogResult.OK;break;
             case Tool.Done:DialogResult=DialogResult.OK;break;
         }
         Invalidate();

@@ -232,9 +232,10 @@ internal sealed partial class Island:Window {
         if(closed||ev.Source!=Site)return;
         try{
             var text=ev.WebMessageAsJson;
-            if(text.Length>5000)return;
+            if(text.Length>42000)return;
             var msg=json.Deserialize<Dictionary<string,object>>(text);
             string type=msg["type"] as string;
+            if(type==null||text.Length>5000&&type!="translationRun")return;
             if(type=="hitAreas"){
                 var rows=msg["rects"] as System.Collections.ArrayList;
                 if(rows==null||rows.Count>6)return;
@@ -271,6 +272,7 @@ internal sealed partial class Island:Window {
                 if(launcher==null)launcher=new Launcher(handle,dataDir,Send,ShowIsland,checking);
                 if(dropTarget==null)dropTarget=new IslandDrop(handle,Send,transfer);
                 transfer.Initialize();launcher.Initialize();
+                if(!checking&&!preview)InitTools();
                 if(!checking&&!preview){
                     try{
                         if(mail==null)mail=new MailService(dataDir,Send){NewMail=ShowMailAlert};
@@ -284,6 +286,9 @@ internal sealed partial class Island:Window {
                 return;
             }
             if(!ready)return;
+            if(type.StartsWith("memory",StringComparison.Ordinal)||type.StartsWith("translation",StringComparison.Ordinal)){
+                if(!checking&&!preview)ToolsCommand(type,msg);return;
+            }
             if(type=="resting"){if((bool)msg["idle"]&&gameHidden&&IsVisible)Hide();return;}
             if(type=="startupStatus"||type=="setStartup"){
                 if(checking||preview){
@@ -519,7 +524,7 @@ internal sealed partial class Island:Window {
             if(ready&&player==null)player=new PlayerSession(Send);
         }
         Place();Topmost=true;
-        if(command=="search"||command=="openSearch"||command=="settings"||command=="todo"){
+        if(command=="search"||command=="openSearch"||command=="settings"||command=="todo"||command=="translate"||command=="translationLoading"){
             Activate();if(surface!=null)surface.FocusBrowser();else if(view!=null)view.Focus();
         }
         Send(new{type=command});
@@ -533,6 +538,7 @@ internal sealed partial class Island:Window {
         StopPlayer();
         if(dropTarget!=null)dropTarget.Dispose();
         if(launcher!=null)launcher.Dispose();
+        CloseTools();
         if(transfer!=null)transfer.Dispose();
         if(updates!=null)updates.Dispose();
         if(weather!=null)weather.Dispose();

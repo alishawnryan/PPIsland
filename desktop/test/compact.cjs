@@ -17,7 +17,7 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
     const wait=ms=>p.waitForTimeout(ms),state=()=>p.evaluate(()=>[dock.dataset.mode,dock.dataset.page]);
     const snapshot=(key,h=80)=>p.screenshot({path:path.resolve(__dirname,'../obj/compact51-'+key+'.png'),omitBackground:true,clip:{x:0,y:0,width:568,height:h}});
     await p.goto(pathToFileURL(path.resolve(__dirname,process.env.PP_UI||'../out/ui','index.html')).href);
-    const order=['music','mail','search','todo','share','auth','home'];
+    const order=['music','mail','search','todo','share','auth','memory','translate','home'];
     const setFirst=async(id,enabled=order,width=306)=>{
       await p.mouse.move(8,414);
       await p.evaluate(({id,enabled,order,width})=>{

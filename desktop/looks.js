@@ -6,6 +6,8 @@ var islandLooks=(()=>{
     search:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M7 10q.3-2.6 3-3"/>',
     todo:'<circle cx="12" cy="12" r="9.4"/><path d="m7.8 12 3.1 3.2 5.5-6.2"/>',
     share:'<path d="m16 3 4.5 4.5L16 12M3.5 12V9q0-1.5 2-1.5h15M8 21l-4.5-4.5L8 12m12.5 0v3q0 1.5-2 1.5h-15"/>',
+    memory:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M9 3v10l3-2 3 2V3"/>',
+    translate:'<path d="M2 6h12M8 3v3m4 0q-1 8-10 12m2-9q2 5 7 7m1 5 5-12 5 12m-8-4h6"/>',
     auth:'<path d="m12 2 8 3v6q0 6.5-8 11-8-4.5-8-11V5Z"/><circle cx="12" cy="10" r="2.2"/><path d="M12 13v2"/>',
     home:'<path d="M3 11q0-1.8 1.6-3L10 3.8q2-1.7 4 0L19.4 8q1.6 1.2 1.6 3v6q0 4-4 4H7q-4 0-4-4Z"/><path d="M10 16h4"/>'
   };
@@ -15,6 +17,8 @@ var islandLooks=(()=>{
     search:'<circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5 5" stroke-width="3"/>',
     todo:'<path d="M20 12v8H4V4h10"/><path d="m9 11 3 3L22 4" stroke-width="2.5"/>',
     share:'<path d="M3 7h18l-5-5M21 17H3l5 5" stroke-width="2.1"/>',
+    memory:'<path d="M5 2h14v20l-7-5-7 5ZM9 7h6"/>',
+    translate:'<path d="M3 4h10M8 2v2m4 0Q10 13 2 17m2-9 7 7m1 6 5-13 5 13m-8-4h6"/>',
     auth:'<rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/>',
     home:'<path d="m2 11 10-9 10 9h-3v10h-5v-7h-4v7H5V11Z"/>'
   };
@@ -100,6 +104,7 @@ var islandLooks=(()=>{
       if(!art[id])art[id]=duoLandscape(lens,true).toDataURL();
       for(const key of Object.keys(ice)){
         const s=$('#nav [data-value="'+key+'"] svg');
+        if(!s)continue;
         remember(s);
         s.innerHTML=(lens?ice:warm)[key];
         s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');

@@ -25,6 +25,7 @@ public sealed class IslandDrop: IIslandDropTarget, IDisposable {
     [DllImport("kernel32.dll")]static extern IntPtr GlobalLock(IntPtr h);
     [DllImport("kernel32.dll")]static extern bool GlobalUnlock(IntPtr h);
     [DllImport("kernel32.dll")]static extern UIntPtr GlobalSize(IntPtr h);
+    static readonly short WebLink=unchecked((short)System.Windows.Forms.DataFormats.GetFormat("UniformResourceLocatorW").Id);
     const short Files=15,Text=13,Dib=8;
     readonly Action<object> send;
     IntPtr window;
@@ -49,7 +50,7 @@ public sealed class IslandDrop: IIslandDropTarget, IDisposable {
         return new FORMATETC{cfFormat=value,dwAspect=DVASPECT.DVASPECT_CONTENT,lindex=-1,tymed=TYMED.TYMED_HGLOBAL,ptd=IntPtr.Zero};
     }
     static short Supported(IDataObject data){
-        foreach(short id in new short[]{Files,Dib,Text}){
+        foreach(short id in new short[]{Files,Dib,WebLink,Text}){
             var f=Format(id);
             if(data.QueryGetData(ref f)==0)return id;
         }
@@ -91,7 +92,7 @@ public sealed class IslandDrop: IIslandDropTarget, IDisposable {
                     if(DragQueryFile(h,i,path,size+1)==0)continue;
                     result.Add(ShareItem.Disk(path.ToString()));
                 }
-            }else if(type==Text){
+            }else if(type==Text||type==WebLink){
                 if(GlobalSize(h).ToUInt64()>16*1024*1024)throw new IOException();
                 int max=(int)(GlobalSize(h).ToUInt64()/2);
                 IntPtr ptr=GlobalLock(h);

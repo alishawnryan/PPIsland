@@ -79,7 +79,7 @@ const {chromium}=require('playwright');
     await settings();await skin('classic');await go();
     assert.deepEqual(await current(),['classic','jade','ink',true]);
     await checkOrb(true);
-    const items=['music','mail','search','todo','share','auth','home'];
+    const items=['music','mail','search','todo','share','auth','memory','translate','home'];
     for(const id of items.slice(1)){
       await p.evaluate(({id,items})=>{
         const order=[id,...items.filter(k=>k!==id)];
@@ -96,6 +96,6 @@ const {chromium}=require('playwright');
     assert.equal(await p.evaluate(()=>mask.gaze),false);
     assert.equal(await p.isVisible('#moonOrb'),true);
     assert.deepEqual(failures,[]);
-    console.log('PASS 7 skins, 7 compact summaries, eye toggle and gaze, legacy settings, motion off, NetEase heart and lyrics');
+    console.log('PASS 7 skins, 9 compact summaries, eye toggle and gaze, legacy settings, motion off, NetEase heart and lyrics');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

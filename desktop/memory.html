@@ -1,0 +1,90 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>记忆 · PP 灵动岛</title>
+<style>
+*{box-sizing:border-box}body{--bg:#14141d;--fg:#fafaff;--muted:#b1adbf;--accent:#c5bcff;--in:#211d38;--r:17px;--glass:color-mix(in srgb,var(--fg) 5%,transparent);--line:color-mix(in srgb,var(--fg) 11%,transparent);margin:0;color:var(--fg);background:radial-gradient(ellipse at 6% -25%,color-mix(in srgb,var(--accent) 15%,transparent),transparent 62%),var(--bg);font:14px/1.5 "Segoe UI Variable", "Microsoft YaHei UI",sans-serif;display:flex;flex-direction:column;height:100vh;padding:23px;gap:18px}
+body[data-style=lagoon]{--accent:#92f3d7;--in:#123831;--bg:#092c32;--muted:#b3cece;--r:22px}body[data-style=index]{--accent:#83442f;--in:#fff4e7;--bg:#fff9ed;--fg:#342b27;--muted:#716056;--r:10px}body[data-style=ink]{--bg:#161619;--fg:#fffaf1;--accent:#ff947b;--muted:#ccc5c1;--r:12px}body[data-style=beam]{--accent:#ffd59a;--bg:#221916}body[data-style=lens]{--accent:#99e7ff;--bg:#122539}
+button{border:0;border-radius:11px;background:var(--glass);color:inherit;font:inherit;padding:8px 13px;cursor:pointer;white-space:nowrap;transition:background-color .16s,scale .15s}button:not(:disabled):hover,button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)}button:active{scale:.97}button:disabled{opacity:.35;cursor:default}button:focus-visible{outline:2px solid var(--accent)}button[hidden],[hidden]{display:none!important}
+header,footer,nav,.bar,.entry{display:flex;gap:8px;align-items:center}h1{font-size:23px;margin:0 5px 0 0}h1:before{content:"";display:inline-block;width:16px;height:16px;vertical-align:0;margin:0 11px 0 3px;border:2px solid var(--accent);border-radius:6px;box-shadow:-4px 4px 0 -2px var(--bg),-4px 4px 0 var(--accent);rotate:-7deg}#count,#location{margin-right:auto}small,footer,nav,.bar{color:var(--muted);font-size:12px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:clamp(245px,32%,360px) 1fr;gap:16px}aside,article{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--glass);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}aside{padding:9px;gap:8px}
+#rows,#doc{overflow:auto;min-height:0;flex:1;scrollbar-width:thin;scrollbar-color:var(--line) transparent}.entry{width:100%;height:75px;text-align:left;margin-bottom:4px;padding:10px;gap:11px;background:none}.entry[aria-current=true]{background:color-mix(in srgb,var(--accent) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent)}
+.entry i,.entry img{display:grid;place-items:center;border-radius:10px;flex:none;width:44px;height:44px;object-fit:cover;font-style:normal;font-size:12px;color:var(--accent);background:var(--glass)}.entry span{min-width:0;flex:1}.entry strong,.entry small,#location{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.entry strong{font-size:13.5px;margin-bottom:4px;font-weight:550}.entry em{font-style:normal;color:var(--accent)}
+nav{justify-content:space-between;border-top:1px solid var(--line);padding-top:8px}article{padding:0 21px}.bar{border-bottom:1px solid var(--line);padding:13px 0;flex-wrap:wrap}.bar button{font-size:13px}#category{margin-right:auto;font-weight:600;color:var(--accent)}#doc{padding:18px 0;word-break:break-word;overflow-wrap:anywhere;user-select:text}h2{font-size:20px;letter-spacing:.3px;margin:0 0 5px}#doc p{font-size:15px;line-height:1.9;white-space:pre-wrap}#doc img{display:block;margin:18px auto 0;max-width:100%;cursor:zoom-in;border-radius:9px}#doc img.zoom{max-width:none;cursor:zoom-out}
+#remove{margin-left:auto}#remove.confirm{color:#fff;background:#bb4148}#copy{background:var(--accent);color:var(--in)}#location{min-width:0}#message{color:var(--accent)}#empty{margin:auto;max-width:300px;text-align:center;line-height:2;color:var(--muted)}footer{flex-wrap:nowrap}#pager{text-align:center}header button{font-size:13px}
+@media(max-width:800px){body{padding:13px;gap:12px}header{gap:5px}h1{font-size:20px}header button,.bar button{padding:7px 9px}main{gap:9px}article{padding:0 14px}#location{max-width:50vw}}
+</style>
+<body>
+<header><h1>记忆</h1><small id="count"></small><button id="all" aria-pressed="true">全部</button><button id="stars">★ 收藏</button><button id="pause">暂停记录</button></header>
+<main>
+<aside><div id="rows"></div><nav><button id="prev">上一页</button><span id="pager"></span><button id="next">下一页</button></nav></aside>
+<article>
+<div id="empty">将文字、网址、图片或文件拖到灵动岛，<br>在这里按时间查看。</div>
+<div class="bar" id="tools" hidden><span id="category"></span><button id="star">☆ 收藏</button><button id="copy">复制</button><button id="remove">删除</button></div>
+<div id="doc" hidden></div>
+<div class="bar" id="actions" hidden><button id="link">打开网页</button><button id="save">另存为</button><span id="hint"></span></div>
+</article>
+</main>
+<footer><span id="location"></span><span id="message" role="status"></span><button id="folder">打开文件夹</button></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),host=chrome.webview,send=(type,extra={})=>host.postMessage({type,...extra});
+const kinds={image:'图片',text:'文字',link:'网页',file:'文件',app:'程序',error:'异常'};
+let page=0,selected=null,stars=false,enabled=true,seq=0,confirmTimer,tipTimer;
+function node(tag,text){let n=document.createElement(tag);n.textContent=text;return n}
+const date=ms=>ms?new Date(ms).toLocaleString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+function note(s){$('message').textContent=s;clearTimeout(tipTimer);tipTimer=setTimeout(()=>$('message').textContent='',3400)}
+function query(n=page,focus=null){send('memoryList',{page:n,id:focus,stars,request:++seq})}
+function reset(){$('remove').classList.remove('confirm');$('remove').textContent='删除';clearTimeout(confirmTimer)}
+function select(e){
+  reset();selected=e?.id||null;
+  for(const row of $('rows').children)row.setAttribute('aria-current',String(row.dataset.key===selected));
+  $('doc').replaceChildren();$('tools').hidden=$('doc').hidden=!e;$('empty').hidden=!!e;$('actions').hidden=true;
+  if(!e)return;
+  $('category').textContent=kinds[e.kind];$('star').textContent=e.starred?'★ 已收藏':'☆ 收藏';
+  $('copy').hidden=$('star').hidden=e.kind==='error';
+  $('copy').textContent=['app','file'].includes(e.kind)?'复制路径':'复制';
+  if(e.kind==='error'){$('doc').textContent=e.summary;return}
+  $('doc').textContent='正在加载…';send('memoryDetail',{id:selected});
+}
+function render(m){
+  if(m.request!==seq)return;
+  page=m.page;enabled=m.enabled;
+  const pages=Math.max(1,Math.ceil(m.count/m.take));
+  $('count').textContent=m.count+' 条';$('pager').textContent=(page+1)+' / '+pages;$('prev').disabled=page===0;$('next').disabled=page+1>=pages;
+  $('pause').textContent=enabled?'暂停记录':'继续记录';
+  $('stars').setAttribute('aria-pressed',String(stars));$('all').setAttribute('aria-pressed',String(!stars));
+  $('rows').replaceChildren();
+  for(const e of m.entries){
+    let row=node('button','');row.className='entry';row.dataset.key=e.id;row.onclick=()=>select(e);
+    let icon=node('i',kinds[e.kind]);if(e.thumb){icon=node('img','');icon.src=e.thumb;icon.alt=''}
+    const span=node('span','');span.append(node('strong',e.title),node('small',date(e.at)));row.append(icon,span);
+    if(e.starred)row.append(node('em','★'));$('rows').append(row);
+  }
+  $('rows').scrollTop=0;select(m.entries.find(e=>e.id===selected)||m.entries[0]);
+  $('rows').querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'});
+  if(!m.count)$('empty').textContent=stars?'还没有收藏。点记忆上的 ☆ 就能收藏。':'把文字、网址、图片或文件拖到灵动岛，在这里按时间查看。';
+}
+function detail({entry:e,text,image}){
+  if(e.id!==selected)return;
+  let doc=$('doc');doc.replaceChildren(node('h2',e.title),node('small',date(e.at)+' · '+(e.size<1024?e.size+' B':(e.size/1024).toFixed(1)+' KB')));
+  if(image){let pic=node('img','');pic.src=image;pic.alt=e.title;pic.onclick=()=>pic.classList.toggle('zoom');doc.append(pic)}
+  if(text&&(!image||e.source))doc.append(node('p',text));
+  $('link').hidden=!e.source&&e.kind!=='link';$('link').textContent=e.kind==='link'?'打开网页':'定位原文件';
+  $('actions').hidden=false;$('hint').textContent=e.kind==='image'?'另存可取回原图':'已保留独立副本';
+  doc.scrollTop=0;
+}
+$('all').onclick=()=>{stars=false;selected=null;query(0)};$('stars').onclick=()=>{stars=true;selected=null;query(0)};
+$('prev').onclick=()=>query(page-1);$('next').onclick=()=>query(page+1);
+$('pause').onclick=()=>send('memoryPause',{enabled:!enabled});
+$('remove').onclick=()=>{if($('remove').classList.contains('confirm')){send('memoryDelete',{id:selected});reset();return}
+  $('remove').textContent='确认删除';$('remove').classList.add('confirm');confirmTimer=setTimeout(reset,3000)};
+for(const [key,type] of Object.entries({copy:'Copy',link:'Open',save:'Export',star:'Star',folder:'Folder'}))$(key).onclick=()=>send('memory'+type,{id:selected});
+host.addEventListener('message',({data:m})=>{
+  if(m.type==='memoryFocus'){document.body.dataset.style=m.skin||'classic';$('location').textContent=(m.fallback?'个人目录 · ':'本机 · ')+m.folder;selected=m.id;stars=false;query(0,selected)}
+  if(m.type==='memoryList')render(m);
+  if(m.type==='memoryChanged')query();
+  if(m.type==='memoryDetail')detail(m);
+  if(m.type==='memoryTip'){note(m.message);if($('doc').textContent==='正在加载…')$('doc').textContent=m.message}
+});
+send('memoryReady');
+</script></body></html>
