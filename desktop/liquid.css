@@ -1,0 +1,255 @@
+/* Liquid Glass — a thin illuminated lip, a translucent body and a darker
+   reading plane. Independent of the user's background and opacity. */
+#sizePanel #themePanel #skinChoices:has([data-style-choice=liquid]){grid-template-columns:repeat(4,minmax(0,1fr))}
+#sizePanel #themePanel #skinChoices:has([data-style-choice=liquid]) button{grid-column:span 1}
+#sizePanel #skinChoices button[data-style-choice=liquid]{gap:4px;padding-inline:2px;font-size:12px}
+#sizePanel #skinChoices button[data-style-choice=liquid] svg{width:12px;height:12px;flex:none}
+#sizePanel #skinChoices button[data-style-choice=liquid] i{
+  width:22px;height:17px;border-radius:12px;flex:none;
+  background:radial-gradient(80% 85% at 88% 80%,#6fcfd8,transparent),linear-gradient(140deg,#e8cbff,#584a8d 50%,#14334b);
+  box-shadow:inset 0 1px 1px #fff9,inset 0 -1px 1px #e2faffaa
+}
+#sizePanel #skinChoices button[data-style-choice=liquid] i:before{
+  top:2px;left:5px;width:12px;height:12px;position:absolute;background:linear-gradient(125deg,#fff4,#fff1);
+  border-radius:50%;box-shadow:inset 0 1px 1px white,inset 0 -1px 1px #fff9,1px 2px 4px #2126518c
+}
+body[data-skin=liquid]{
+  --glass-key:#a6ffef;--glass-light:#65d8f6;--glass-twist:#c1a2ff;--glass-type:#f8fbff;--glass-soft:#d0dcee;
+  --glass-top:linear-gradient(146deg,#f6fbff25,#ededff07 40%,#e5faff0a 76%,#ffffff17);
+  --glass-lip:inset 0 1px 1px #fff7,inset .6px 0 1px #c5ddff40,inset -.5px -1px 1px #bae8ff27,inset 0 0 0 .65px #fff2,0 2px 6px #06062b12;
+  --glass-press:linear-gradient(132deg,#fcffff,var(--glass-key) 66%,var(--glass-light));
+  --glass-chrome:radial-gradient(ellipse 92% 70% at 14% 0%,#8175b950,transparent),
+    radial-gradient(ellipse 65% 85% at 105% 86%,#45979947,transparent),linear-gradient(136deg,#232b43,#171d30 57%,#17293e);
+  --iris:var(--glass-key);--orb-glint:var(--glass-key)
+}
+body[data-skin=liquid].themed{
+  --glass-key:color-mix(in srgb,var(--theme-ink) 80%,white);
+  --glass-light:var(--theme-glow);--glass-twist:var(--theme-mist)
+}
+body[data-skin=liquid] #dock,body[data-skin=liquid] #dock .page{
+  --accent:var(--glass-key)!important;--tone:var(--glass-key)!important;--iris:var(--glass-key)!important;
+  --lit:#ffffff16;--shade:var(--glass-soft);color:var(--glass-type)
+}
+body[data-skin=liquid] #dock:not([data-mode=edge]) #island{
+  background:linear-gradient(117deg,#152746d9 0%,#131b30df 34%,#171a31e6 64%,#1b3144da)!important
+}
+body[data-skin=liquid] #dock:not([data-mode=edge]) #island .tint{
+  opacity:1!important;
+  background:
+    radial-gradient(ellipse 77% 136% at -7% -46%,color-mix(in srgb,var(--glass-twist) 68%,transparent),transparent),
+    radial-gradient(ellipse 61% 120% at 107% 110%,color-mix(in srgb,var(--glass-light) 45%,transparent),transparent),
+    radial-gradient(ellipse 55% 81% at 4% 117%,#a84dc139,transparent),
+    linear-gradient(118deg,#fff1,transparent 21%,#fff0 43%,#a2d7ff0c 45%,transparent 66%)!important
+}
+body[data-skin=liquid] #dock:not([data-mode=edge]) #island:before{
+  background:radial-gradient(ellipse 45% 68% at 83% -27%,#938cd168,transparent);opacity:1
+}
+body[data-skin=liquid] #dock:not(.morphing):not([data-mode=edge]) #island:after{
+  box-shadow:inset 0 0 0 calc(.85px + var(--outline,0px)) #f3fcff42,
+    inset 0 2px 3px -2px #fff,inset 0 -2px 4px -2px #abfff697,inset 0 0 14px #cdeaff1f
+}
+body[data-skin=liquid] #dock:not(.morphing):not([data-mode=edge]) #island .rim{
+  opacity:1;transition-delay:0s;inset:0 auto auto var(--gutter);width:var(--width);height:var(--height);
+  border-radius:var(--radius);padding:1.35px;box-shadow:none;
+  background:linear-gradient(155deg,#dafbff50,#fff 7%,#fbe9ff4f 23%,#3b446000 36%,#a7d8ff3b 63%,#e3faffde 82%,#89f8f964 98%);
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)
+}
+body[data-skin=liquid] #dock.morphing #island .rim{opacity:0;transition:none}
+body[data-skin=liquid] #dock[data-mode=compact] #island .tint{
+  margin-left:var(--gutter);width:var(--width);height:var(--height);border-radius:var(--radius)
+}
+body[data-skin=liquid] #dock[data-mode=edge] #island{
+  background:linear-gradient(111deg,#e5daff,#fff 28%,var(--glass-key) 83%,var(--glass-light))!important
+}
+body[data-skin=liquid] #dock #reflectedLight{
+  background:radial-gradient(ellipse 46% 54% at 52% 45%,#ddfbff65,#8cc6f844 34%,#bd68ef1b 63%,transparent),
+    radial-gradient(ellipse 23% 61% at 46% 49%,#fff4,transparent 98%)
+}
+body[data-skin=liquid]:not(.reduced) #dock[data-mode=open] #reflectedLight.lit{opacity:.34}
+body[data-skin=liquid] #dock #compactSummary :is(strong,.compactPart),
+body[data-skin=liquid] #dock #mini .words{color:var(--glass-type)}
+body[data-skin=liquid] #dock #compactSummary small{color:var(--glass-soft)}
+body[data-eyes][data-skin=liquid] #mini[data-primary] #moonOrb{
+  background:radial-gradient(ellipse 68% 43% at 41% 0%,#98a2d472,transparent),linear-gradient(140deg,#161b30,#050917 68%,#1d3c55);
+  box-shadow:0 0 0 1px #dbebff6b,0 0 10px #a2a2ff5e,inset 0 1px 2px #ffffff8f,inset 0 -1px 2px #7de4fa82
+}
+body[data-skin=liquid] #moonOrb .gaze i{background:#fff;box-shadow:0 0 4px #90fffcaa}
+body[data-skin=liquid] #dock .miniProgress{background:#ffffff2e}
+body[data-skin=liquid] #dock .miniProgress:before{background:var(--glass-press)}
+
+/* The glyph and label never scale with the refraction itself. */
+[data-motion=liquid]{--nav-off:#e4edff;--nav-color:#fff;--nav-z:1.13}
+[data-motion=liquid] .navBase{
+  inset:2% 0 4%;background:linear-gradient(125deg,#f4e9ff27,#fff1 46%,#e5fbff1f),#09152a2e;
+  box-shadow:var(--glass-lip)
+}
+[data-motion=liquid] .navBase:after{
+  position:absolute;content:"";inset:0;
+  background:radial-gradient(ellipse 85% 85% at 60% 117%,#a7f7ff2f,transparent),
+    linear-gradient(103deg,transparent 10%,#fbfbff12 29%,transparent 43%,#f0fcff0d 58%,transparent 73%)
+}
+[data-motion=liquid] .navJewel{
+  width:min(91%,76px);height:80%;translate:-50% -51%;
+  background:radial-gradient(ellipse 74% 106% at 25% -12%,#eeffff73,transparent 88%),
+    radial-gradient(ellipse 72% 105% at 95% 118%,#9ff5ff4f,transparent),
+    linear-gradient(121deg,#f0faff18,#dffaff08 38%,#eefeff24);
+  box-shadow:inset 0 1.15px 1.3px #fff9,inset 1px 0 2px #c9f9ff70,inset -1px -1px 1.6px #c4fcffa6,
+    inset 0 0 0 .65px #d9fbff69,0 2px 6px #09162e30;
+}
+body.hasLiquidLens:not(.reduced) [data-motion=liquid] .navJewel{backdrop-filter:url(#ppLens) saturate(1.45)}
+[data-motion=liquid] .navJewel:after{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
+  background:linear-gradient(130deg,transparent,#fff 12%,transparent 28% 62%,#ecffffd6 85%,#fff0);
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)
+}
+[data-motion=liquid][data-labels] .navJewel{width:min(98%,84px);scale:1.04 1.19;translate:-50% -55%}
+body :is(#dock #nav,#navSample)[data-motion=liquid] button[aria-current=true] svg{
+  stroke-width:2;filter:drop-shadow(0 1px 2px #14364e59)
+}
+body :is(#dock #nav,#navSample)[data-motion=liquid][data-labels] button[aria-current=true]{--lift:-7px;--mag:1.08}
+body :is(#dock #nav,#navSample)[data-motion=liquid][data-labels] button[aria-current=true] span{
+  transform:translate(-50%,2px);font-size:10px;font-weight:550
+}
+body[data-skin=liquid] #dock #nav[data-motion=liquid]{container-type:inline-size}
+@container (max-width:390px){
+  body #dock #nav[data-motion=liquid][data-labels] button[aria-current=true] span{font-size:9px}
+}
+@media (prefers-reduced-motion:reduce){
+  body.hasLiquidLens [data-motion=liquid] .navJewel{backdrop-filter:none}
+}
+
+/* Layer controls above the reading plane without moving their hit areas. */
+body[data-skin=liquid] #dock #nav[data-motion=liquid]{bottom:6px}
+body[data-skin=liquid] #dock #nav[data-motion=liquid] .navBase{inset:5% 0}
+body[data-skin=liquid] #dock #nav[data-motion=liquid] .navJewel{translate:-50% -50%}
+body[data-skin=liquid] #dock #nav[data-motion=liquid][data-labels] .navJewel{
+  translate:-50% -54%;scale:1.04 1.16;box-shadow:var(--glass-lip),inset 0 1px 2px #fff9,0 3px 9px #0a173a54
+}
+body[data-skin=liquid] #dock .page :is(input,textarea)::placeholder{color:#d2dfefc2}
+body[data-skin=liquid] #dock .page :is(button,input,textarea):focus-visible{outline-color:var(--glass-key)}
+body[data-skin=liquid] #dock :is(#dockSettings,#collapse,#pinTasks,.toolPill,#taskTime,#providers,
+  #pinnedApps .program,.authModes,#mailChoices,.mailAdd,#music .controls #heart,#music .controls [data-do=sources],#songLike){
+  border-radius:27px;background:var(--glass-top);box-shadow:var(--glass-lip);border-color:transparent
+}
+body[data-skin=liquid] #dock :is(#dockSettings,#collapse){color:#f4f7fb}
+body[data-skin=liquid] #dock :is(#dockSettings,#collapse,.toolPill,#taskTime,#providers,.authModes button,
+  .mailAdd,#music .controls button,#songLike):hover:enabled{
+  background-color:#f1fcff29;color:#fff
+}
+body[data-skin=liquid] #dock :is(#addTodo,#authMain input,#authCode,#mailManage input,
+  .trPane,#trSettings,#trCredential input,#memEmpty,#authPlain,.memRow,#homeGrid .homeTile,#share .dropzone){
+  border:1px solid transparent;border-radius:17px;background:var(--glass-top),#1026421d;
+  box-shadow:inset 0 1px .9px #ffffff4f,inset 0 -1px .9px #d9faff12,inset 0 0 0 .75px #fff2,0 4px 10px #0613380c
+}
+body[data-skin=liquid] #dock :is(#authMain input,#mailManage input,#trCredential input){border-radius:13px}
+body[data-skin=liquid] #dock :is(.trPane:focus-within,#addTodo:focus-within,#mailManage input:focus,#authMain input:focus){
+  box-shadow:inset 0 0 0 1px var(--glass-key),inset 0 1px 7px #e3ffff1c,0 0 11px #97ffea20
+}
+body[data-skin=liquid] #dock :is(.toolPill,#trTarget,#memPaste,.liveBadge,#clockTile){color:var(--glass-key)}
+body[data-skin=liquid] #dock :is(#authLookup,#authSave,#authConfirm,#play,#addTodo .add,#hubBrowse,#trSave,#memExpand,#trRun:enabled){
+  color:#0b2641!important;border-radius:999px;background:var(--glass-press)!important;
+  box-shadow:inset 0 1px 1px #fff,inset 0 -1px 1px #5784bc80,0 3px 11px #65b9ea42
+}
+body[data-skin=liquid] #dock :is(.authModes,#mailChoices,#providers,[data-role=mode]) button:is([aria-pressed=true],.active){
+  border-radius:inherit;color:white;background:#ffffff25;box-shadow:var(--glass-lip)
+}
+body[data-skin=liquid] #dock #homeGrid .homeTile{
+  --glint:color-mix(in srgb,var(--tile-ink) 23%,transparent);
+  background:radial-gradient(ellipse 64% 116% at 2% -22%,var(--glint),transparent),var(--glass-top),#06173720;
+  color:var(--glass-type);transition:background-color .18s,scale .19s var(--spring)
+}
+body[data-skin=liquid] #dock #homeGrid .homeTile[data-widget=clockTile]{--tile-ink:var(--glass-key)}
+body[data-skin=liquid] #dock #homeGrid .homeTile[data-widget=weatherTile]{--tile-ink:#b8ebff}
+body[data-skin=liquid] #dock #homeGrid .homeTile[data-widget=dateTile]{--tile-ink:#ffd4de}
+body[data-skin=liquid] #dock #homeGrid .homeTile[data-widget=agendaTile]{--tile-ink:#ffe3ae}
+body[data-skin=liquid] #dock #homeGrid .homeTile strong{font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums}
+body[data-skin=liquid] #dock #homeGrid .homeTile small{color:var(--glass-soft)}
+body[data-skin=liquid] #dock #homeGrid .homeTile:not(.lifting):hover{background-color:#ffffff11;scale:.986}
+body[data-skin=liquid] #dock #homeGrid .homeTile.lifting{background-color:#1e3044}
+body[data-skin=liquid] #dock #music #songLike[aria-pressed=true]{background:#ff8ba737;color:#ffabbf}
+body[data-skin=liquid] #dock #music #playedTrack{background:linear-gradient(90deg,#aaa2ff,var(--glass-light),var(--glass-key));box-shadow:0 0 7px var(--glass-light)}
+body[data-skin=liquid] #dock #music .timeline time{color:var(--glass-soft)}
+body[data-skin=liquid] #dock :is(#art,#miniArt,.coverFlight){
+  background:radial-gradient(ellipse 76% 65% at 91% 8%,#ffebf97a,transparent),linear-gradient(131deg,#4a658a,#9975ea 39%,#355893 67%,#79e1e6);
+  box-shadow:var(--glass-lip),0 6px 13px #0e1b3244
+}
+body[data-skin=liquid] #dock :is(#art,#miniArt,.coverFlight) svg{opacity:0}
+body[data-skin=liquid] #dock :is(#art,#miniArt,.coverFlight):after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse 23% 10% at 39% 26%,#ffffffd6,transparent 90%),
+    radial-gradient(ellipse 36% 35% at 45% 47%,#ffffff00 43%,#444eaa50 61%,#141b6f45 71%,#a1abff33 85%,#fff9 90%,#fff0 94%),
+    radial-gradient(ellipse 31% 27% at 61% 68%,#80fffdb8,#93a8ff33 64%,transparent),
+    radial-gradient(ellipse 39% 41% at 50% 50%,#1e2c73 30%,#294a8b 51%,#6bb9ea88 76%,#fff9 88%,#fff0 94%),
+    linear-gradient(44deg,transparent 27%,#fff4 45%,transparent 54%);
+  pointer-events:none
+}
+body[data-skin=liquid] #dock #share .dropzone{border:1px dashed #c5f9ff4a}
+body[data-skin=liquid] #dock.receiving #share .dropzone,body[data-skin=liquid] #dock #share .dropzone:hover{border-color:var(--glass-key);background-color:#a8fcff11}
+body[data-skin=liquid] #dock .folderArt i{background:#81a7fa}
+body[data-skin=liquid] #dock .folderArt em{background:linear-gradient(144deg,#e6fffe9c,#74e6eecc 68%,#7fc9e681);box-shadow:var(--glass-lip)}
+body[data-skin=liquid] #dock #share .folderArt svg{color:#1f547b}
+body[data-skin=liquid] #dock #search header{border-bottom-color:#c7e5ff3f}
+body[data-skin=liquid] #dock #search header:focus-within{border-bottom-color:var(--glass-key)}
+body[data-skin=liquid] #dock #search .program>button.active,
+body[data-skin=liquid] #dock :is(.row,.memRow,.accountRow,.program):hover{
+  background-color:#e7f9ff16;box-shadow:var(--glass-lip)
+}
+body[data-skin=liquid] #dock #memList .memRow{border-radius:13px}
+body[data-skin=liquid] #dock #memEmpty{padding:6px}
+body[data-skin=liquid] #dock #trTarget option{background:#19263b;color:white}
+body[data-skin=liquid] #dock :is(.authModes button,#trOutput,#trInput){color:var(--glass-type)}
+body[data-skin=liquid] #dock .page :is(#trFoot,#memNote,.minor){color:var(--glass-soft)}
+
+/* Separate popovers remain legible when island opacity has been turned down. */
+body[data-skin=liquid] :is(#sizePanel,#sideSlot,#schedule,#qrZoom,#feedback){
+  background:var(--glass-chrome)!important;box-shadow:var(--glass-lip),inset 0 0 1px #e6e5ff65;
+  --iris:var(--glass-key);--tone:var(--glass-key);--accent:var(--glass-key);color:var(--glass-type)
+}
+body[data-skin=liquid] #sizePanel :is(#skinChoices button,#followEyes,#ppStore>button,#ppEntries button,
+  #openNavThemes,#moduleList button,.modeSelect,#wallEditor button,#sizeTitle button[aria-pressed=true]){
+  background:var(--glass-top);box-shadow:var(--glass-lip);color:var(--glass-type)
+}
+body[data-skin=liquid] #sizePanel :is(#skinChoices button,#ppStore>button,#ppEntries button,#moduleList button):hover{background-color:#fff1}
+body[data-skin=liquid] #sizePanel #skinChoices [data-style-choice=liquid][aria-pressed=true],
+body[data-skin=liquid] #sizePanel #themePanel #openNavThemes span{color:var(--glass-key)}
+body[data-skin=liquid] #sizePanel #skinChoices [data-style-choice=liquid][aria-pressed=true]{
+  box-shadow:inset 0 0 0 1.2px var(--glass-key),inset 0 2px 7px #a0ffe91c
+}
+body[data-skin=liquid] #sizePanel :is(#ppStore,#ppEntries,#followEyes,#openNavThemes) svg,
+body[data-skin=liquid] #sizePanel #ppStore>button>svg:first-child{color:var(--glass-key)}
+body[data-skin=liquid] #sizePanel :is(#followEyes[aria-checked=true] b,#moduleList button[aria-checked=true] i){
+  background:var(--glass-press)
+}
+body[data-skin=liquid] #sizePanel #sizeTitle button[aria-pressed=true]{border-radius:25px}
+body[data-skin=liquid] #sizePanel :is(#themeNote,#moduleNote,#wallNote){color:var(--glass-soft)}
+@media (prefers-reduced-motion:no-preference){
+  body[data-skin=liquid]:not(.reduced) #dock :is(#play,#music .controls .icon,#dockSettings,#collapse,.toolPill,.authModes button):hover:enabled{scale:1.055}
+}
+
+/* The existing smoothed light layer carries the curved caustic. Only a
+   transform changes on pointer movement, with no pointer-event layout work. */
+body[data-skin=liquid] #dock #reflectedLight:before{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background:radial-gradient(ellipse 42% 52% at 48% 39%,transparent 64%,#c5ffff07 67%,#dcfaff40 76%,#c4eeff0b 78%,transparent 84%);
+  mask-image:linear-gradient(137deg,transparent 39%,#000 70%,transparent)
+}
+body[data-skin=liquid] #dock:not([data-mode=edge]) #island .tint:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 48% 99% at 106% 104%,#53ebff1c 20%,#93f8ff27 63%,#defcff18 65%,transparent 68%),
+    radial-gradient(ellipse 75% 110% at -31% -25%,#f4ffff0a 59%,#fefaff14 74%,#ede5ff1b 75%,#eabaff10 76%,transparent 85%);
+  opacity:.8
+}
+body[data-skin=liquid] #dock[data-mode=compact] #island .tint:after{opacity:.5}
+body[data-skin=liquid] #nav[data-motion=liquid] button svg>:first-child,
+body[data-skin=liquid] #nav[data-motion=liquid] button[data-value=music] ellipse{
+  fill:currentColor;fill-opacity:.095;transition:fill-opacity .16s
+}
+body[data-skin=liquid] #nav[data-motion=liquid] button:is([data-value=music],[data-value=share],[data-value=translate]) svg>path{fill:none}
+body[data-skin=liquid] #nav[data-motion=liquid] button[aria-current=true] svg>:first-child{fill-opacity:.30}
+body[data-skin=liquid] #nav[data-motion=liquid] button[data-value=music] ellipse{fill-opacity:.8}
+body[data-skin=liquid] #sizePanel #moduleList [data-module] svg{color:var(--glass-key)}
+body[data-skin=liquid] #sizePanel #ppStore button small{color:var(--glass-soft)}
+body[data-skin=liquid] #sizePanel #moduleList [data-module].lifting{background-color:#283c55}
+body[data-skin=liquid] #sizePanel #themeChoices button[data-theme-id=default]{
+  --theme-ink:#a6ffef;--theme-glow:#65d8f6;--theme-mist:#c1a2ff;--theme-base:#14213d
+}

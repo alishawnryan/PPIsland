@@ -7,6 +7,7 @@ const design=require('../prototype/study/design.cjs');
 const art=require('../prototype/study/art.cjs');
 function desktopState(){
   return design.state(ui('preview.js'))
+    .replace("if(body.dataset.trio)return trioTransition","if(body.dataset.skin==='liquid')return liquidGlide(el,opening,side,prior,pace);\n  if(body.dataset.trio)return trioTransition")
     .replace('const softOut=',()=>read('panels.js')+'\nconst softOut=')
     .replace(/function indicators\(\)\{[\s\S]*?(?=function draw\()/, 'function indicators(){updateTabs()}\n')
     .replace(/  \$\('#windowBar'\)\.hidden=[\s\S]*?(?=  indicators\(\);)/,'')
@@ -15,6 +16,7 @@ function desktopState(){
     .replace('for(const el of panels) el.inert=','for(const el of panels) if(el.inert===(effective===\'open\'&&el.id===page))el.inert=')
     .replace("  if(name!==page){editing=false;", "  if(name!==page){if(page==='mail')clearMailFields();editing=false;")
     .replaceAll('#taskText,#taskTime,#query','#taskText,#taskTime,#query,#trInput,#trKey,#trTarget')
+    .replace("{editing=true;pausedHover()}","{editing=!(viaHover&&e.target.id==='trInput');pausedHover()}")
     .replace('  closeSchedule();\n  pausedHover(); clearNotice();','  if(page===\'mail\')clearMailFields();\n  closeSchedule();\n  pausedHover(); clearNotice();')
     .replace('    renderTasks();','    if(!options.hover||options.notice)renderTasks();')
     .replace("if(name==='share') renderFiles();","if(name==='share'&&!options.hover) renderFiles();");
@@ -45,13 +47,13 @@ function build(pack=false){
     design.eventsFor(ui('events.js')).replace('if(desktop&&desktopAction(action,val))','if(desktop&&(mailAction(action,val)||desktopAction(action,val)))')
       .replace("if(mode==='open'&&page==='mail'&&mailId!=null){mailId=null;renderInbox();return}", "if(mode==='open'&&page==='mail'&&(mailId!=null||mailView!=='list')){mailAction('mailBack');return}")
       .replace(/case 'read':mails\.filter[^\n]+/,'').replace("case 'mailDemo':newMail();break;",''),ui('study/duo-art.js'),
-    trio('art.js'),trio('ornaments.js'),'installTrioMaterials();',read('looks.js')];
+    trio('art.js'),trio('ornaments.js'),'installTrioMaterials();',read('looks.js'),read('liquid.js')];
   const js=scripts.join('\n');
   new Script(js);
   const css=['shell','panels','companion','moon','layout','polish'].map(n=>ui(n+'.css')).join('\n')
     .replace(/url\("%%WALL[12]%%"\)/g,'none')+'\n'+
     [read('features.css'),ui('study/skin.css'),ui('study/panels.css'),ui('study/stage.css'),read('window.css'),read('mail.css'),read('light.css'),read('themes.css'),read('screens.css'),read('modules.css'),read('updates.css'),ui('study/fullscreen.css'),ui('study/appearance.css'),read('pictures.css'),read('home.css'),read('backdrop.css'),read('moon.css'),read('world-clock.css'),read('navigation.css'),read('song-heart.css'),read('looks.css'),
-      trio('skin.css'),trio('panels.css'),read('trio.css'),read('extras.css')].join('\n');
+      trio('skin.css'),trio('panels.css'),read('trio.css'),read('extras.css'),read('liquid.css')].join('\n');
   const html=design.lighting(ui('surface.html')).replace('<body>','<body data-follow data-desktop>')
     .replace('PP 灵动岛 · 月影','PP 灵动岛 · 暮色')
     .replace(/<svg viewBox="0 0 240 240"[\s\S]*?<\/svg>/,art)

@@ -8,7 +8,7 @@ $targets=[ordered]@{
     share=@('/define:SHARE_PLUGIN','ShareSession.cs','RelayClient.cs','FileTransfers.cs','/resource:..\server\mobile.html,phone.html')
     search=@('ProgramIndex.cs')
     memory=@('MemoryWindow.cs','MemoryShelf.cs','/resource:memory.html,memory.html')
-    translate=@('Ocr.cs','Translator.cs')
+    translate=@('Ocr.cs','Translator.cs','SnipTranslation.cs')
     todo=@()
 }
 foreach($id in $targets.Keys){

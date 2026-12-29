@@ -59,6 +59,7 @@
   for(const [code,name] of Object.entries(languages))target.add(new Option(name,code));
   try{const saved=localStorage.getItem('pp.tr.target');if(Object.hasOwn(languages,saved))target.value=saved}catch{}
   let service='free',provider=service,approved=false,hasKey=false,busy=false,seq=0,waiting=false,configuring=false;
+  let pending=0,composing=false,focusFrame=0,focusRetry=0;
   const title=()=>service==='deepseek'?'DeepSeek':'MyMemory';
   function shortcuts(){
     keyHint.textContent=bindings.translate&&!occupied.includes('translate')?keyCaption(bindings.translate):'';
@@ -69,26 +70,50 @@
     run.disabled=(!busy&&(!n||n>2000||waiting));
     copy.disabled=!output.textContent;
     $('#trClear').disabled=!input.value&&!waiting;
-    const info=approved?'Ctrl + Enter 翻译 · '+n+' / 2000':'同意后，原文和截图识别文字将发送给 '+title();
+    const info=approved?'停笔 1 秒自动翻译 · '+n+' / 2000':'同意后，停笔 1 秒将原文发送给 '+title();
     hint.textContent=note||(n>2000?'原文超出 2000 字，请分段翻译':info);hint.title=hint.textContent;
   }
+  function clearPending(){
+    clearTimeout(pending);pending=0;
+  }
   function reset(){
+    clearPending();
     if(busy)nativeSend('translationCancel');
     seq++;busy=waiting=false;output.textContent='';from.textContent='自动识别';state();
   }
   function translateText(allow=false){
+    clearPending();
     if(busy){reset();return}
     if(run.disabled||!approved&&!allow)return;
     busy=true;output.textContent='';state('正在翻译…');
     nativeSend('translationRun',{text:input.value.trim(),target:target.value,service,request:++seq,allow});
   }
-  input.oninput=reset;
+  function queueTranslation(){
+    clearPending();
+    if(composing||!approved||run.disabled||!active('translate')||!settings.hidden)return;
+    const ticket=seq;
+    pending=setTimeout(()=>{
+      pending=0;
+      if(ticket===seq&&!busy&&!composing&&active('translate')&&settings.hidden)translateText();
+    },1000);
+  }
+  function edited(){
+    if(active('translate')){editing=true;pausedHover()}
+    reset();queueTranslation();
+  }
+  input.addEventListener('compositionstart',()=>{composing=true;clearPending()});
+  input.addEventListener('compositionend',()=>{composing=false;edited()});
+  input.oninput=e=>{if(e.isComposing)composing=true;edited()};
+  input.onpointerdown=()=>{editing=true;pausedHover()};
+  input.onblur=()=>{composing=false};
   input.onkeydown=e=>{
     if(e.ctrlKey&&e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!e.repeat&&!busy){if(approved)translateText();else run.focus()}}
   };
   target.onchange=()=>{
     try{localStorage.setItem('pp.tr.target',target.value)}catch{}
-    const again=!!output.textContent;reset();if(again&&approved)translateText();
+    nativeSend('translationTarget',{target:target.value});
+    const again=busy||!!output.textContent;reset();
+    if(again&&approved)translateText();else queueTranslation();
   };
   run.onclick=()=>translateText(true);
   $('#trClear').onclick=()=>{input.value='';reset();input.focus()};
@@ -103,7 +128,7 @@
   function configure(open){
     settings.hidden=!open;$('#trWork').hidden=$('#trFoot').hidden=open;
     secret.value='';$('#trFeedback').textContent='';
-    if(open)choose(service);
+    if(open){clearPending();stopFocus();choose(service)}
   }
   function choose(id){
     provider=id;
@@ -115,7 +140,7 @@
   }
   $('#trService').onclick=()=>configure(settings.hidden);
   for(const btn of $$('#trSettings [data-provider]'))btn.onclick=()=>choose(btn.dataset.provider);
-  $('#trBack').onclick=()=>configure(false);
+  $('#trBack').onclick=()=>{configure(false);focusSource(false)};
   window.addEventListener('keydown',e=>{
     if(active('translate')&&!settings.hidden&&e.key==='Escape'&&!e.isComposing){
       e.preventDefault();e.stopImmediatePropagation();configure(false);input.focus();
@@ -127,22 +152,50 @@
     secret.value='';
   }
   $('#trForget').onclick=()=>save(true);$('#trSave').onclick=()=>save(false);
+  function stopFocus(){
+    cancelAnimationFrame(focusFrame);clearTimeout(focusRetry);
+  }
+  function focusSource(select){
+    stopFocus();
+    const canFocus=()=>active('translate')&&settings.hidden&&!drag&&!nativeDialog;
+    if(!canFocus())return;
+    const start=document.activeElement;
+    let selected=false;
+    const place=()=>{
+      if(!canFocus())return;
+      const el=document.activeElement;
+      if(el!==start&&el!==input&&el!==body&&!el.matches('#nav [data-value=translate]'))return;
+      if(el!==input)input.focus({preventScroll:true});
+      if(select&&!selected&&document.activeElement===input){input.select();selected=true}
+    };
+    place();
+    focusFrame=requestAnimationFrame(()=>{
+      if(!canFocus())return;
+      place();
+      if(document.activeElement===input&&!document.hasFocus())nativeSend('focusTranslation');
+      if(document.activeElement!==input)focusRetry=setTimeout(place,80);
+    });
+  }
+  const translationTab=$('#nav [data-value=translate]');
+  translationTab?.addEventListener('click',()=>focusSource(false));
+  translationTab?.addEventListener('pointerenter',()=>{
+    if(active('translate')&&settings.hidden&&document.activeElement!==input)focusSource(false);
+  });
   function reveal(capture){
     if(!sizePanel.hidden)closeSizes();
-    if(!capture&&active('translate')&&document.activeElement===input){rest();return}
     configure(false);openPage('translate',{select:true});
     if(capture){input.value='';reset();waiting=true;state('正在本机识别截图…')}
-    input.focus({preventScroll:true});if(!capture)input.select();
+    focusSource(!capture);
   }
   let previous='';
   function observe(){
     const next=mode==='open'&&sizePanel.hidden?page:'';
     if(next===previous)return;
-    if(previous==='translate'){configure(false);if(busy||waiting)reset()}
+    if(previous==='translate'){if(typeof stopFocus==='function'){stopFocus();clearPending();composing=false}configure(false);if(busy||waiting)reset()}
     if(previous==='memory'){dirty=true;request++;memList.replaceChildren()}
     previous=next;
     if(next==='memory')recent();
-    if(next==='translate')shortcuts();
+    if(next==='translate'){shortcuts();if(typeof focusSource==='function')focusSource(false)}
   }
   const watcher=new MutationObserver(observe);
   watcher.observe(dock,{attributes:true,attributeFilter:['data-mode','data-page']});
@@ -161,6 +214,7 @@
         if(!m.error&&approved)translateText();
         break;
       case 'translationStatus':
+        nativeSend('translationTarget',{target:target.value});
         ({service,approved,hasKey}=m);$('#trService span').textContent=title();
         if(configuring){
           configuring=false;

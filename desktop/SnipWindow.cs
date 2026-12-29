@@ -13,8 +13,12 @@ internal sealed partial class SnipWindow : Form {
     bool selecting;
     internal Rectangle Selection {get;private set;}
 
-    internal static Bitmap SelectArea(out bool pin,out Point position,out bool translate,out bool remember,bool allowTranslate=true,bool allowMemory=true){
-        translate=remember=false;
+    internal delegate Control TranslationPanel(Func<Bitmap> render,Action close);
+    internal TranslationPanel CreateTranslation;
+    Control translation;
+
+    internal static Bitmap SelectArea(out bool pin,out Point position,out bool remember,TranslationPanel createTranslation,bool allowMemory){
+        remember=false;
         pin=false;position=Point.Empty;
         var bounds=SystemInformation.VirtualScreen;
         if(bounds.Width<1||bounds.Height<1||(long)bounds.Width*bounds.Height>100000000)
@@ -23,9 +27,10 @@ internal sealed partial class SnipWindow : Form {
             using(var g=Graphics.FromImage(image))
                 g.CopyFromScreen(bounds.Location,Point.Empty,bounds.Size,CopyPixelOperation.SourceCopy);
             using(var form=new SnipWindow(image,bounds)){
-                form.SetTools(allowTranslate,allowMemory);
+                form.CreateTranslation=createTranslation;
+                form.SetTools(createTranslation!=null,allowMemory);
                 if(form.ShowDialog()!=DialogResult.OK)return null;
-                pin=form.PinRequested;translate=form.TranslateRequested;remember=form.RememberRequested;
+                pin=form.PinRequested;remember=form.RememberRequested;
                 position=Point.Add(bounds.Location,new Size(form.Selection.Location));
                 return form.RenderCrop();
             }
@@ -45,7 +50,7 @@ internal sealed partial class SnipWindow : Form {
         base.OnShown(e);Bounds=desktop;Activate();
     }
     protected override void OnDeactivate(EventArgs e){
-        base.OnDeactivate(e);if(!saving&&Visible&&DialogResult==DialogResult.None)DialogResult=DialogResult.Cancel;
+        base.OnDeactivate(e);if(!saving&&translation==null&&Visible&&DialogResult==DialogResult.None)DialogResult=DialogResult.Cancel;
     }
     protected override void OnKeyDown(KeyEventArgs e){
         if(KeyAction(e.KeyData)){e.Handled=true;e.SuppressKeyPress=true;}
@@ -56,6 +61,7 @@ internal sealed partial class SnipWindow : Form {
             Rectangle.FromLTRB(Math.Min(a.X,b.X),Math.Min(a.Y,b.Y),Math.Max(a.X,b.X),Math.Max(a.Y,b.Y)));
     }
     protected override void OnMouseDown(MouseEventArgs e){
+        if(translation!=null){if(e.Button==MouseButtons.Right)CloseTranslation();return;}
         if(e.Button==MouseButtons.Right){DialogResult=DialogResult.Cancel;return;}
         if(e.Button!=MouseButtons.Left)return;
         if(editing){EditorDown(e.Location);return;}
@@ -67,18 +73,55 @@ internal sealed partial class SnipWindow : Form {
         if(Selection.Width>0&&Selection.Height>0)Invalidate(Rectangle.Inflate(Selection,3,3));
     }
     protected override void OnMouseMove(MouseEventArgs e){
+        if(translation!=null)return;
         if(editing){EditorMove(e.Location);return;}
         InvalidatePointer();pointer=e.Location;
         if(selecting)Selection=SelectionBounds(origin,pointer,frame.Size);
         InvalidatePointer();
     }
     protected override void OnMouseUp(MouseEventArgs e){
+        if(translation!=null)return;
         if(editing){if(e.Button==MouseButtons.Left)EditorUp(e.Location);return;}
         if(!selecting||e.Button!=MouseButtons.Left)return;
         pointer=e.Location;selecting=false;Capture=false;
         Selection=SelectionBounds(origin,e.Location,frame.Size);
         if(Selection.Width>=2&&Selection.Height>=2)BeginEdit();
         else{Selection=Rectangle.Empty;Invalidate();}
+    }
+    // Keep the screenshot modal alive. A child panel cannot be dismissed by the
+    // island's hover logic and closing it restores the same editable selection.
+    void OpenTranslation(){
+        if(translation!=null||CreateTranslation==null)return;
+        translation=CreateTranslation(RenderCrop,CloseTranslation);
+        if(translation==null){
+            saving=true;
+            try{MessageBox.Show(this,"请在「设置 → 插件 → 插件广场」更新翻译插件后重试。","PP 灵动岛 · 截图翻译");}
+            finally{saving=false;}
+            return;
+        }
+        var screen=Screen.FromRectangle(RectangleToScreen(Selection)).Bounds;
+        screen.Offset(-desktop.Left,-desktop.Top);
+        screen=Rectangle.Intersect(screen,ClientRectangle);
+        if(screen.Width<100||screen.Height<80)screen=ClientRectangle;
+        screen.Inflate(-8,-8);
+        int w=Math.Min(translation.Width,screen.Width),h=Math.Min(translation.Height,screen.Height);
+        int x=Selection.Left+(Selection.Width-w)/2,y=Selection.Bottom+12;
+        if(y+h>screen.Bottom){
+            if(Selection.Top-12-h>=screen.Top)y=Selection.Top-12-h;
+            else{
+                y=Selection.Top+(Selection.Height-h)/2;
+                x=Selection.Right+12+w<=screen.Right?Selection.Right+12:Selection.Left-12-w;
+            }
+        }
+        translation.Bounds=new Rectangle(Math.Max(screen.Left,Math.Min(x,screen.Right-w)),
+            Math.Max(screen.Top,Math.Min(y,screen.Bottom-h)),w,h);
+        hover=-1;Cursor=Cursors.Default;
+        Controls.Add(translation);translation.BringToFront();Invalidate();
+    }
+    void CloseTranslation(){
+        if(translation==null)return;
+        var panel=translation;translation=null;
+        Controls.Remove(panel);panel.Dispose();Focus();Cursor=Cursors.Cross;Invalidate();
     }
     protected override void OnPaint(PaintEventArgs e){
         var g=e.Graphics;

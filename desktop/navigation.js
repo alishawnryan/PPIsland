@@ -3,11 +3,12 @@
 // set of icons with no app actions, so trying a tab can't change the page.
 const navThemes=(()=>{
   const choices=navigationStyles;
+  const paired=()=>body.dataset.skin==='liquid'?'liquid':body.dataset.duo||body.dataset.trio;
   let current='native',storageKey;
   function useSkin(){
     // Classic and Moon keep the original preference. The full themes
     // have independent overrides, so changing a skin never clears a layout.
-    const tag=body.dataset.duo||body.dataset.trio;
+    const tag=paired();
     storageKey=themeKey+'.navigation.v1'+(tag?'.'+tag:'');
     current='native';
     try{
@@ -53,8 +54,8 @@ const navThemes=(()=>{
   }
   function paint(save){
     const [id,name,tip]=choices.find(([key])=>key===current);
-    const effective=id==='native'?(body.dataset.duo||body.dataset.trio||id):id;
-    entry.querySelector('span').textContent=effective===id?name:'随主题 · '+choices.find(([key])=>key===effective)[1];
+    const effective=id==='native'?(paired()||id):id;
+    entry.querySelector('span').textContent=effective===id?name:'随主题 · '+(effective==='liquid'?'液态玻璃':choices.find(([key])=>key===effective)[1]);
     $('#navCaption').textContent=tip;
     for(const card of cards.children)card.setAttribute('aria-pressed',String(card.dataset.navStyle===id));
     live.reset();demo.reset();

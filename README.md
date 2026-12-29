@@ -6,6 +6,16 @@ Windows 11 Dynamic Island with a signed plugin marketplace, a cursor-following o
 
 [下载 Windows x64 安装包](https://github.com/alishawnryan/PPIsland/releases/latest/download/PPIsland-Setup-x64.exe) · [最新版本与校验值](https://github.com/alishawnryan/PPIsland/releases/latest) · [插件广场](#插件广场) · [九个插件](#使用) · [迭代记录](#迭代记录) · [自建互传服务](server/README.md)
 
+## 液态玻璃与截图翻译
+
+打开 **设置 → 主题 → 液态玻璃**。极简模式保留可选的跟随眼睛，展开后高光随鼠标移动，切换时指示器沿导航伸缩。主题覆盖九个板块、设置和插件广场。原有主题选择保持不变。光泽和局部折射由应用内的图层渲染，不读取桌面或其他窗口画面。
+
+| 液态玻璃 · 双栏翻译 | 截图选区 · 原地翻译 |
+| --- | --- |
+| ![翻译板块，输入后停顿一秒自动翻译](docs/liquid.png) | ![保留选区的截图翻译浮窗](docs/snip-translation.png) |
+
+从 0.7.0 升级会同步已安装的邮箱与翻译插件，保留原有启用状态。若网络中断或跳过，可打开「插件广场 → 从 GitHub 获取目录 → 可更新」补上更新。
+
 ## 插件广场
 
 打开 **设置 → 插件 → 插件广场**。也可以点空白灵动岛中的「打开插件广场」，或右键托盘图标。图中已点「选择默认组合」，首次安装时所有选框都为空。
@@ -41,7 +51,7 @@ Windows 11 Dynamic Island with a signed plugin marketplace, a cursor-following o
 - **书签**　暖白纸面、彩色页签和纸飞机。选中页签向上抽出，控件跟随板块变色。
 - **墨滴**　黑白山水、朱红进度点和墨色图标。切换时从当前图标向外洇开。
 
-[下载浮岛、书签和墨滴离线样稿](https://github.com/alishawnryan/PPIsland/releases/download/v0.7.0/PPIsland-Trio.html)。顶部切换主题，底部选择横线、极简或展开。可以悬停或按住导航横拖。样稿只用示例数据，与已安装程序的设置分开。
+[下载浮岛、书签和墨滴离线样稿](https://github.com/alishawnryan/PPIsland/releases/download/v0.7.1/PPIsland-Trio.html)。顶部切换主题，底部选择横线、极简或展开。可以悬停或按住导航横拖。样稿只用示例数据，与已安装程序的设置分开。
 
 ## 冰镜、追光与跟随鼠标的眼睛
 
@@ -51,7 +61,7 @@ Windows 11 Dynamic Island with a signed plugin marketplace, a cursor-following o
 
 - **保留眼睛**　打开「设置 → 主题 → 跟随鼠标的眼睛」，再把「外观 → 默认显示」设为「极简」。即使音乐不排第一，黑球也能和当前板块的摘要一起显示。手动选择的开关状态会跨主题保存。关闭后恢复封面或板块图标。
 - **喜欢歌曲**　在已登录的 Windows 版网易云音乐中播放一首歌。展开音乐板块，点歌名旁的红心，实心表示已喜欢。再次点击可取消。按钮灰色表示暂时无法识别客户端的红心状态。左下角仍可打开同步歌词。
-- **离线试玩**　[下载冰镜与追光交互样稿](https://github.com/alishawnryan/PPIsland/releases/download/v0.7.0/PPIsland-Themes.html)，用浏览器打开，切到极简即可看到眼睛。样稿不连接网易云，也不会更改已安装应用。源码目录运行 `node prototype/study/build.cjs --duo` 可生成同一份预览。
+- **离线试玩**　[下载冰镜与追光交互样稿](https://github.com/alishawnryan/PPIsland/releases/download/v0.7.1/PPIsland-Themes.html)，用浏览器打开，切到极简即可看到眼睛。样稿不连接网易云，也不会更改已安装应用。源码目录运行 `node prototype/study/build.cjs --duo` 可生成同一份预览。
 
 ## 底部导航动效
 
@@ -65,7 +75,7 @@ Windows 11 Dynamic Island with a signed plugin marketplace, a cursor-following o
 
 五款都能悬停切换、按住横拖。离开菜单后名称淡出。设计参考[夏夏的 AI 灵感第 37 期《10 种底部导航 UI》](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/main/notes/note-37.md)，针对桌面悬停、可变宽度和 1 至 7 个板块独立实现。
 
-[下载独立预览页](https://github.com/alishawnryan/PPIsland/releases/download/v0.7.0/PPIsland-Navigation.html)，双击打开即可离线联动对照或自动演示，不会更改已安装的灵动岛。开发者也可以在源码目录运行 `node prototype/study/navigation.cjs` 生成同一份预览。
+[下载独立预览页](https://github.com/alishawnryan/PPIsland/releases/download/v0.7.1/PPIsland-Navigation.html)，双击打开即可离线联动对照或自动演示，不会更改已安装的灵动岛。开发者也可以在源码目录运行 `node prototype/study/navigation.cjs` 生成同一份预览。
 
 ## 体验月弧
 
@@ -93,6 +103,7 @@ Windows 11 Dynamic Island with a signed plugin marketplace, a cursor-following o
 
 | 版本 | 主要变化 |
 | --- | --- |
+| [0.7.1](docs/releases/v0.7.1.md) | 新增液态玻璃主题和停笔自动翻译，截图翻译保留选区，修复邮箱加密连接兼容问题。 |
 | [0.7.0](docs/releases/v0.7.0.md) | 新增插件广场，九项功能独立安装，支持官方签名验证、按需启用、旧版组合恢复和插件许愿。 |
 | [0.6.6](docs/releases/v0.6.6.md) | 新增加密的本地记忆、独立分页窗口、双栏翻译和选区截图识字翻译，保留已有板块顺序。 |
 | [0.6.5](docs/releases/v0.6.5.md) | 浮岛、书签与墨滴覆盖七个板块，各自保存导航偏好，保留极简眼睛和原有配置。 |
@@ -152,8 +163,8 @@ Windows 11 Dynamic Island with a signed plugin marketplace, a cursor-following o
 
 ### 双栏翻译与截图翻译
 
-- 按 **Alt + T** 或进入翻译板块，在左栏输入原文，在右栏选择目标语言，默认简体中文，可在 18 种语言中选择。首次点「同意并翻译」后，可用 **Ctrl + Enter** 继续翻译。点击译文右上方按钮复制。快捷键在「设置 → 快捷键」中修改，已有分配优先。
-- 按 **Alt + S** 框选，点击「翻译」。用 [Windows OCR](https://learn.microsoft.com/en-us/uwp/api/windows.media.ocr.ocrengine) 在本机识字，已同意时直接翻译，首用可先校对原文。仅发送识别出的文字，图片不上传、不写入互传和记忆，也不覆盖剪贴板。识别效果取决于截图清晰度和已安装的 Windows OCR 语言包。
+- 按 **Alt + T** 或悬停翻译板块，光标会进入左侧原文框。输入或粘贴文字，在右栏选择目标语言，默认简体中文，可在 18 种语言中选择。首次点「同意并翻译」后，停笔 1 秒自动翻译。中文输入法选字期间不会触发，**Ctrl + Enter** 可立即翻译。点击译文右上方按钮复制。快捷键在「设置 → 快捷键」中修改，已有分配优先。
+- 按 **Alt + S** 框选，点击「翻译」，选区会一直保留，支持修改原文、切换语言、复制译文、取消和重试。按 **Esc** 或点「关闭」回到截图编辑，再按 Esc 退出。用 [Windows OCR](https://learn.microsoft.com/en-us/uwp/api/windows.media.ocr.ocrengine) 在本机识字，已同意时直接翻译，首用可先校对原文。仅发送识别出的文字，图片不上传、不写入互传和记忆，也不覆盖剪贴板。识别效果取决于截图清晰度和已安装的 Windows OCR 语言包。
 - 默认使用免密钥的 [MyMemory](https://mymemory.translated.net/doc/usagelimits.php)，匿名额度每天 5000 字符，长文本会按[接口字节限制](https://mymemory.translated.net/doc/spec.php)分段，单次最多输入 2000 字。点板块顶部的服务名可切换到 [DeepSeek API](https://api-docs.deepseek.com/quick_start/pricing/)，需要自备密钥，按用量计费。密钥由 Windows 当前账户加密保存在本机，可随时删除。切换服务需重新确认。
 - 两种翻译服务均需联网。原文会发送到所选服务，请勿提交密码、验证码或其他敏感信息。不会在服务失败时自动切换到另一家服务。
 
@@ -176,6 +187,8 @@ Windows 11 Dynamic Island with a signed plugin marketplace, a cursor-following o
 - 在「通用」中可选择跟随鼠标或固定显示器。主题和菜单可见性在各自的设置页中调整。
 
 ### 邮箱授权
+
+刷新仅针对当前账号。连接失败时保留当前列表，可根据提示区分网络、证书、授权或组件问题，恢复连接后点击重试。
 
 Gmail 使用应用专用密码，QQ 邮箱使用 IMAP 授权码。Outlook 使用支持桌面应用登录的 Microsoft 客户端 ID 和系统浏览器授权，需要 IMAP 访问权限。邮箱服务需启用 IMAP。
 

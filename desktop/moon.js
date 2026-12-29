@@ -20,6 +20,15 @@ const moonWheel=(()=>{
     button.innerHTML='<i aria-hidden="true"></i>'+name+icon('check');
     choices.append(button);
   }
+  // The standalone studies use this picker too, without the desktop materials.
+  const hasLiquid=desktop&&typeof liquidGlide==='function';
+  if(hasLiquid){
+    const button=document.createElement('button');
+    button.type='button';button.dataset.styleChoice='liquid';
+    button.title='液态玻璃 · 通透光泽与流动导航';
+    button.innerHTML='<i aria-hidden="true"></i>液态玻璃'+icon('check');
+    choices.append(button);
+  }
   const eyesKey=themeKey+'.eyes';
   let preference=null;
   try{
@@ -149,7 +158,7 @@ const moonWheel=(()=>{
   }
   function sync(){
     // Never migrate or overwrite a profile that predates this preference.
-    const enabled=preference??(!!body.dataset.duo||!!body.dataset.trio||body.dataset.skin==='moon'&&mini.dataset.primary==='music');
+    const enabled=preference??(!!body.dataset.duo||!!body.dataset.trio||body.dataset.skin==='liquid'||body.dataset.skin==='moon'&&mini.dataset.primary==='music');
     body.toggleAttribute('data-eyes',enabled);
     eyeChoice.setAttribute('aria-checked',String(enabled));
     const show=enabled&&dock.dataset.mode==='compact'&&
@@ -175,7 +184,7 @@ const moonWheel=(()=>{
   });
   function setStyle(id,save){
     const moon=id==='moon';
-    if(!['classic','moon','lens','beam'].includes(id)&&!Object.hasOwn(extra,id))id='classic';
+    if(!['classic','moon','lens','beam'].includes(id)&&!Object.hasOwn(extra,id)&&!(hasLiquid&&id==='liquid'))id='classic';
     const changed=body.dataset.skin!==id;
     body.dataset.skin=id;
     if(id==='lens'||id==='beam')body.dataset.duo=id;
@@ -185,6 +194,7 @@ const moonWheel=(()=>{
       else delete body.dataset.trio;
     }
     if(changed){
+      if(hasLiquid)finishPanelMotion();
       navThemes.useSkin();
       if(islandLooks)islandLooks.apply();
     }
@@ -195,7 +205,7 @@ const moonWheel=(()=>{
       try{
         localStorage.setItem(styleKey,body.dataset.skin);
         $('#themeNote').textContent=extra[id]?extra[id].slice(0,2).join(' · '):{classic:'经典 · 配色和背景已保留',moon:'月弧 · 夜紫弧形轮盘',
-          lens:'冰镜 · 冰蓝玻璃与折射动效',beam:'追光 · 琥珀光束与聚光动效'}[id];
+          lens:'冰镜 · 冰蓝玻璃与折射动效',beam:'追光 · 琥珀光束与聚光动效',liquid:'液态玻璃 · 通透光泽与流动导航'}[id];
       }catch{$('#themeNote').textContent='界面已切换，当前环境无法保存'}
       sync();
     }

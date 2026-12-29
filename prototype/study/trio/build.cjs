@@ -30,7 +30,9 @@ module.exports=async({dir,html,js,css,app})=>{
   js=src('materials.js')+'\n'+src('motion.js')+'\n'+js;
   js=swap(js,"if(mode!=='open'||drag||scrubbing||editing","if(trioPinned||mode!=='open'||drag||scrubbing||editing");
   js=swap(js,"#demo,#showDemo","#demo,#showDemo,#reviewTop,#reviewBase");
-  js=swap(js,"preference??(!!body.dataset.duo||!!body.dataset.trio||body.dataset.skin==='moon'&&mini.dataset.primary==='music')","preference??true");
+  const eyes=js.match(/const enabled=preference\?\?\([^;]+\);/);
+  if(!eyes)throw Error('Missing eye preference hook');
+  js=swap(js,eyes[0],'const enabled=preference??true;');
   js=swap(js,"window.addEventListener('resize',()=>{centre=null});","$('#dock').addEventListener('transitionend',()=>{centre=null});window.addEventListener('resize',()=>{centre=null});");
   js=swap(js,'  updateArtwork(song,idx);','  updateArtwork(song,idx);songHeart.sync();setTrioCover();');
   js=swap(js,'if(following)startFollow();else syncPlayer();',app('song-heart.js')+'\nif(following)startFollow();else syncPlayer();');

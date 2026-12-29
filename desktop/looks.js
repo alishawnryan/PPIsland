@@ -80,7 +80,8 @@ var islandLooks=(()=>{
   const originals=covers.map(el=>el.innerHTML);
   let applied;
   function apply(){
-    const trio=body.dataset.trio,id=body.dataset.duo||trio,lens=id==='lens';
+    const glass=body.dataset.skin==='liquid',trio=body.dataset.trio;
+    const id=glass?'liquid':body.dataset.duo||trio,lens=id==='lens';
     if(id===applied)return;
     gleam?.cancel();
     // Restore the baseline before entering a different glyph family.
@@ -94,8 +95,9 @@ var islandLooks=(()=>{
       // Only make the cover on first selection. The large sample wallpapers
       // never enter the desktop renderer.
       if(!art[id])art[id]=paintTrio(id,true).toDataURL('image/webp',.94);
-    }else if(!id){
+    }else if(!id||glass){
       covers.forEach((el,i)=>el.innerHTML=originals[i]);
+      if(glass)liquidIcons(remember);
       let palette;
       try{palette=localStorage.getItem(themeKey)}catch{}
       applyPalette(palette);
@@ -114,7 +116,7 @@ var islandLooks=(()=>{
       }
       skinControls(lens);
     }
-    if(id){
+    if(id&&!glass){
       for(const b of covers){
         b.innerHTML='<svg viewBox="0 0 500 500" aria-hidden="true"><image width="500" height="500" href="'+art[id]+'"/></svg>';
       }

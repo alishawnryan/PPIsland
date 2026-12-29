@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Threading.Tasks;
 
 internal sealed partial class Island {
     dynamic library,translator;
@@ -18,6 +17,12 @@ internal sealed partial class Island {
         translator.Status();
     }
     void ToolsCommand(string type,Dictionary<string,object> msg){
+        if(type=="translationTarget"){
+            object target;
+            if(msg.TryGetValue("target",out target)&&target is string&&((string)target).Length<=8)
+                captureTarget=(string)target;
+            return;
+        }
         if(type.StartsWith("translation",StringComparison.Ordinal)){
             if(translator!=null)translator.Command(type,msg);
             return;
@@ -34,20 +39,15 @@ internal sealed partial class Island {
             libraryView.Show();
         }));
     }
-    int captureTicket;
-    async void TranslateCapture(Bitmap image){
-        using(image){
-            if(closed)return;
-            int ticket=++captureTicket;
-            ShowIsland("translationLoading");
-            string value="",error="";
-            try{
-                value=await Task.Run(()=>(Task<string>)plugins.Find("translate","Ocr").GetMethod("Read",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic).Invoke(null,new object[]{image}));
-                if(String.IsNullOrWhiteSpace(value))error="没有识别到文字，请框选更清晰的区域";
-                if(value.Length>2000)error="文字较多，请编辑至 "+2000+" 字内再翻译";
-            }catch(NotSupportedException){error="请先在 Windows 的语言选项中安装文字识别组件";}
-            catch{error="截图识字失败，请检查系统语言包或重新框选";}
-            if(!closed&&ticket==captureTicket)Send(new{type="translationCapture",text=value,error});
+    string captureTarget="zh-CN";
+    System.Windows.Forms.Control CreateCapturePanel(Func<Bitmap> render,Action close){
+        if(translator==null)return null;
+        try{
+            return (System.Windows.Forms.Control)plugins.Create("translate","SnipTranslation",
+                (object)translator,render,close,captureTarget);
+        }catch(Exception ex){
+            Log("capture translation",ex);
+            return null;
         }
     }
     void CloseTools(){

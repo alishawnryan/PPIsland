@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using Windows.Media.Ocr;
 using Windows.Graphics.Imaging;
@@ -32,7 +33,9 @@ internal static class Ocr {
         }
         return Regex.Replace(text,@"(?<=[\u3400-\u9fff，。！？]) +(?=[\u3400-\u9fff，。！？])","");
     }
-    internal static async Task<string> Read(Bitmap crop){
+    internal static Task<string> Read(Bitmap crop){return ReadCancelable(crop,CancellationToken.None);}
+    internal static async Task<string> ReadCancelable(Bitmap crop,CancellationToken cancel){
+        cancel.ThrowIfCancellationRequested();
         var langs=OcrEngine.AvailableRecognizerLanguages;
         var chinese=langs.FirstOrDefault(l=>l.LanguageTag.StartsWith("zh-",StringComparison.OrdinalIgnoreCase));
         var engine=chinese==null?OcrEngine.TryCreateFromUserProfileLanguages():OcrEngine.TryCreateFromLanguage(chinese);
@@ -45,13 +48,13 @@ internal static class Ocr {
                 else using(var resized=new Bitmap(crop,Math.Max(1,(int)(crop.Width*scale)),Math.Max(1,(int)(crop.Height*scale))))
                     resized.Save(buffer,ImageFormat.Png);
                 using(var writer=new DataWriter(stream.GetOutputStreamAt(0))){
-                    writer.WriteBytes(buffer.ToArray());await writer.StoreAsync();
+                    writer.WriteBytes(buffer.ToArray());await writer.StoreAsync().AsTask(cancel);
                 }
             }
             stream.Seek(0);
-            var decoder=await BitmapDecoder.CreateAsync(stream);
-            using(var pixels=await decoder.GetSoftwareBitmapAsync(BitmapPixelFormat.Bgra8,BitmapAlphaMode.Premultiplied)){
-                var result=await engine.RecognizeAsync(pixels);
+            var decoder=await BitmapDecoder.CreateAsync(stream).AsTask(cancel);
+            using(var pixels=await decoder.GetSoftwareBitmapAsync(BitmapPixelFormat.Bgra8,BitmapAlphaMode.Premultiplied).AsTask(cancel)){
+                var result=await engine.RecognizeAsync(pixels).AsTask(cancel);
                 return String.Join("\n",result.Lines.Select(Line)).Trim();
             }
         }

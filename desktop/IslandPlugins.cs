@@ -9,6 +9,31 @@ using System.Windows;
 using Forms=System.Windows.Forms;
 
 internal sealed partial class Island {
+    static void MatchInstalledPlugins(){
+        if(!File.Exists(Path.Combine(dataDir,"Plugins","selection.json")))return;
+        var model=new PluginStore(dataDir,true,null,true);
+        if(model.RequiredUpdates().Length==0)return;
+        using(var stop=new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(50))){
+            var box=new System.Windows.Controls.StackPanel{Margin=new Thickness(22,17,22,18)};
+            var status=new System.Windows.Controls.TextBlock{Text="正在核对 GitHub 官方插件目录…",Foreground=System.Windows.Media.Brushes.White,FontSize=15};
+            var skip=new System.Windows.Controls.Button{Content="稍后更新",Padding=new Thickness(12,4,12,4),Margin=new Thickness(0,16,0,0),HorizontalAlignment=HorizontalAlignment.Right};
+            box.Children.Add(status);
+            box.Children.Add(new System.Windows.Controls.TextBlock{Text="仅同步已安装的插件，保留设置和启用状态。",Foreground=System.Windows.Media.Brushes.LightGray,Margin=new Thickness(0,6,0,0)});
+            box.Children.Add(skip);
+            var dialog=new Window{Title="PP 灵动岛 · 同步插件",Width=368,SizeToContent=SizeToContent.Height,ResizeMode=ResizeMode.NoResize,
+                WindowStartupLocation=WindowStartupLocation.CenterScreen,Content=box,Background=new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(29,28,43))};
+            bool finished=false;
+            skip.Click+=(s,e)=>dialog.Close();
+            dialog.Closing+=(s,e)=>{if(!finished){e.Cancel=true;skip.IsEnabled=false;stop.Cancel();}};
+            dialog.Loaded+=async (s,e)=>{
+                try{await model.MatchCore(note=>status.Text=note,stop.Token);}
+                catch(OperationCanceledException){}
+                catch(Exception ex){Log("plugin update",ex);}
+                finally{finished=true;dialog.Close();}
+            };
+            dialog.ShowDialog();
+        }
+    }
     void StartPlayer(){
         if(player==null&&plugins.Has("music"))try{
             player=plugins.Create("music","PlayerSession",(Action<object>)Send,checking,plugins.Folder("music"));
@@ -54,6 +79,7 @@ internal sealed partial class Island {
             else Send(new{type="tip",text="剪贴板为空"});
         }catch{Send(new{type="tip",text="无法读取剪贴板"});}
     }
+    bool liquidTheme;
     void OpenStore(string[] previous){
         if(closed||core==null)return;
         if(pluginWindow!=null){
@@ -61,6 +87,7 @@ internal sealed partial class Island {
             pluginWindow.Activate();return;
         }
         pluginWindow=new PluginWindow(core.Environment,plugins,previous,ReloadPlugins,()=>pictureBusy||transfer!=null&&transfer.IsSharing);
+        pluginWindow.SetGlass(liquidTheme);
         pluginWindow.Closed+=(s,e)=>pluginWindow=null;
         pluginWindow.Show();
     }

@@ -50,30 +50,23 @@ internal sealed partial class Island {
             tray.ShowBalloonTip(3500,"PP 灵动岛 · 截图",note,Forms.ToolTipIcon.Info);
         }
     }
-    void QueueTranslation(Bitmap capture){
-        Dispatcher.BeginInvoke(new Action(()=>TranslateCapture(capture)));
-    }
     async Task CaptureArea(){
         bool restore=IsVisible;
         Bitmap crop=null;
-        bool pin=false,translate=false,remember=false;System.Drawing.Point position;
+        bool pin=false,remember=false;System.Drawing.Point position;
         try{
             if(restore)Hide();
             // Let the compositor present a frame without our window or settings.
             await Task.Delay(45);
             if(closed)return;
             DwmFlush();
-            crop=SnipWindow.SelectArea(out pin,out position,out translate,out remember,plugins.Has("translate"),plugins.Has("memory"));
+            var translate=plugins.Has("translate")?new SnipWindow.TranslationPanel(CreateCapturePanel):null;
+            crop=SnipWindow.SelectArea(out pin,out position,out remember,translate,plugins.Has("memory"));
         }finally{
             if(!closed&&restore&&!hidden)Show();
         }
         if(crop==null)return;
         using(crop){
-            if(translate&&!closed){
-                var capture=(Bitmap)crop.Clone();
-                QueueTranslation(capture);
-                return;
-            }
             if(pin&&!closed){
                 try{new PinnedShot(crop,position).Show();}
                 catch(Exception ex){Log("pin",ex);PictureNote("无法置顶，截图仍会保存到互传");}

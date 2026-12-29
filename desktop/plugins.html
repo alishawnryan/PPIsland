@@ -35,6 +35,21 @@ dialog .actions{margin-top:18px;justify-content:flex-end}#wishNote{margin-top:10
   footer{min-height:60px;padding:10px 30px}#list{gap:10px}.card{padding:10px 14px 8px;gap:5px}.mark{height:38px;width:38px}
   main{padding-bottom:14px}.card p{min-height:36px;line-height:1.5}
 }
+.glass{--lav:#a6ffef;--muted:#d0dcee;--line:#d9f4ff28;color:#f8fbff;
+  --lip:inset 0 1px 1px #fff6,inset .6px 0 1px #c5ddff38,inset -.5px -1px 1px #bae8ff24;
+  --shell:linear-gradient(142deg,#f6fbff21,#ededff05 40%,#e5faff09 75%,#ffffff12);
+  background:radial-gradient(ellipse 76% 68% at 13% 0%,#8374ce66,transparent),radial-gradient(ellipse 62% 80% at 100% 100%,#32b5b949,transparent),linear-gradient(134deg,#232b43,#171d30 56%,#17293e)}
+.glass .logo,.glass .primary,.glass .check[aria-checked=true]{color:#123749;background:linear-gradient(135deg,#fff,#a6ffef 65%,#65d8f6);box-shadow:var(--lip)}
+.glass :is(.card,.intro){background:var(--shell);box-shadow:var(--lip);border-radius:22px;border-color:#bccafb1e}
+.glass .card.on{background:linear-gradient(138deg,#c1faff28,#55e3d910 60%,#b6dffd19);border-color:#a6ffef65}
+.glass .card:is(:hover,:focus-within){border-color:#d4fdff8c;background:radial-gradient(ellipse 100% 120% at var(--beam,50%) -14%,#a4eaff2b,transparent),var(--shell)}
+.glass :is(.mark,.search,.card .check,button:not(.delete)){border-radius:24px}
+.glass .mark,.glass .actions button:not(.delete),.glass .intro button,.glass header button,.glass .bar button[aria-pressed=true]{box-shadow:var(--lip);background-color:#ffffff12}
+.glass :is(#wish,#address,.on .actions span,#wishNote){color:var(--lav)}
+.glass .card small,.glass .card:not(.on) .actions span{color:#c1cbe0}
+.glass footer{background:#18233770}
+.glass dialog{background:linear-gradient(125deg,#333e5e,#1a2c3f);box-shadow:var(--lip),0 20px 70px #070e228c}
+.glass button:active{transform:scale(.95)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <header><span class="logo"><i data-glyph="box"></i></span><h1>插件广场</h1><small id="source"></small>
@@ -144,7 +159,13 @@ $('copy').onclick=async()=>{
     const t=el('textarea','');t.value=value;$('dialog').append(t);t.select();document.execCommand('copy');t.remove();
   }
 };
+$('list').addEventListener('pointermove',event=>{
+  if(!document.body.classList.contains('glass')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const card=event.target.closest('.card');
+  if(card)card.style.setProperty('--beam',Math.round(event.clientX-card.getBoundingClientRect().left)+'px');
+},{passive:true});
 host.addEventListener('message',({data:m})=>{
+  if(m.type==='storeTheme')document.body.classList.toggle('glass',!!m.liquid);
   if(m.type==='storeList'){
     fetched=false;
     if(!model){for(const p of m.installed){take.add(p.id);if(p.enabled)on.add(p.id)}}

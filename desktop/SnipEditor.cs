@@ -33,7 +33,6 @@ internal sealed partial class SnipWindow {
         if(!allowMemory)tools.Remove(Tool.Memory);
     }
     internal static int ToolCount {get{return labels.Length;}}
-    internal bool TranslateRequested {get;private set;}
     internal bool RememberRequested {get;private set;}
     internal bool PinRequested {get;private set;}
     internal Rectangle Toolbar {get{return bar;}}
@@ -132,13 +131,17 @@ internal sealed partial class SnipWindow {
                 finally{saving=false;}
                 break;
             case Tool.Memory:RememberRequested=true;DialogResult=DialogResult.OK;break;
-            case Tool.Translate:TranslateRequested=true;DialogResult=DialogResult.OK;break;
+            case Tool.Translate:OpenTranslation();break;
             case Tool.Done:DialogResult=DialogResult.OK;break;
         }
         Invalidate();
     }
     bool KeyAction(Keys key){
         if(saving)return false;
+        if(translation!=null){
+            if(key==Keys.Escape){CloseTranslation();return true;}
+            return false;
+        }
         if(typing!=null){
             if(key==Keys.Escape||key==Keys.Enter){EndText(key==Keys.Enter);return true;}
             return false;
@@ -200,6 +203,7 @@ internal sealed partial class SnipWindow {
     }
     void PaintEditor(Graphics g){
         var before=g.Save();g.SetClip(Selection,CombineMode.Intersect);PaintMarks(g);g.Restore(before);
+        if(translation!=null)return;
         g.SmoothingMode=SmoothingMode.AntiAlias;
         using(var path=Round(bar,13))
         using(var ink=new SolidBrush(Color.FromArgb(251,20,23,31)))

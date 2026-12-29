@@ -60,7 +60,7 @@ internal sealed class PluginStore {
         using(var input=Assembly.GetExecutingAssembly().GetManifestResourceStream(name))
         using(var reader=new StreamReader(input,Utf8))return reader.ReadToEnd();
     }
-    internal PluginStore(string data,bool previous,string publicKey=null){
+    internal PluginStore(string data,bool previous,string publicKey=null,bool maintenance=false){
         root=Path.Combine(data,"Plugins");Directory.CreateDirectory(root);
         profileFile=Path.Combine(root,"selection.json");key=publicKey??ReleaseUpdater.PublicKey();
         Legacy=previous&&!File.Exists(profileFile)&&!File.Exists(Path.Combine(root,"new-profile"));
@@ -81,7 +81,7 @@ internal sealed class PluginStore {
             try{
                 Require(Slug.IsMatch(pair.Key)&&Digest.IsMatch(pair.Value));
                 var entry=Verify(Read(PathFor(pair.Value,".json"),CatalogLimit),key).plugins.Single(p=>p.id==pair.Key&&p.hash==pair.Value);
-                if(state.enabled.Contains(pair.Key))Activate(entry);
+                if(!maintenance&&state.enabled.Contains(pair.Key))Activate(entry);
                 else Require(File.Exists(PathFor(entry.hash,".zip")));
                 installed.Add(pair.Key,entry);
             }catch{
@@ -89,7 +89,7 @@ internal sealed class PluginStore {
                 Problem="部分插件缺失或校验失败，已跳过。请在插件广场重新安装。";
             }
         }
-        AppDomain.CurrentDomain.AssemblyResolve+=Resolve;
+        if(!maintenance)AppDomain.CurrentDomain.AssemblyResolve+=Resolve;
     }
     static void Require(bool ok){if(!ok)throw new InvalidDataException("Invalid official plugin package");}
     static byte[] Read(string path,int max){
@@ -223,6 +223,23 @@ internal sealed class PluginStore {
         var next=Verify(raw,key);
         Require(new Version(next.version)>=new Version(listing.version));
         Write(Path.Combine(root,"catalog.json"),raw);listing=next;signed=raw;
+    }
+    // Only update already installed modules required by this core release.
+    // Fetch from the matching tag so an older installer never pulls future code.
+    internal string[] RequiredUpdates(){
+        if(First||Problem.Length!=0)return new string[0];
+        return installed.Values.Where(p=>(p.id=="translate"||p.id=="mail")&&
+            new Version(p.version)<new Version(0,7,1)).Select(p=>p.id).ToArray();
+    }
+    internal async Task MatchCore(Action<string> progress,CancellationToken token){
+        string[] upgrades=RequiredUpdates();
+        if(upgrades.Length==0)return;
+        var raw=await Source("download/v"+ReleaseVersion.Number+"/PPIsland-plugins.json",CatalogLimit,token);
+        var next=Verify(raw,key);
+        Require(next.version==ReleaseVersion.Number&&upgrades.All(id=>next.plugins.Any(p=>p.id==id&&new Version(p.version)>=new Version(0,7,1))));
+        listing=next;signed=raw;
+        Write(Path.Combine(root,"catalog.json"),raw);
+        await Apply(state.packages.Keys.ToArray(),state.enabled,upgrades,progress,token);
     }
     internal bool Busy {get;private set;}
     async Task Cache(Card card,CancellationToken token){

@@ -173,7 +173,7 @@ internal sealed class Setup:Window {
             try{Install.MarkStartupPrompted();}
             catch(IOException){}catch(UnauthorizedAccessException){}catch(System.Security.SecurityException){}
         }
-        Process.Start(new ProcessStartInfo(Install.Exe){UseShellExecute=false,WorkingDirectory=Install.Base});
+        Process.Start(new ProcessStartInfo(Install.Exe,"--after-install"){UseShellExecute=false,WorkingDirectory=Install.Base});
     }
     void ChooseDirectory(){
         if(working)return;

@@ -58,11 +58,11 @@ function fetchFolder(more=false){
     if(!next)return;
     Object.assign(request,{end:String(next.older),validity:next.validity,folder:next.folder});
   }else if(activeBox==='inbox'){
-    nativeSend('mailSync');return;
+    state.busy=true;state.note='';nativeSend('mailSync',{account:activeAccount});return;
   }else{
-    state.offset=state.scroll=0;
-    state.pages.clear();state.loaded=false;
-    mails=mails.filter(m=>m.account!==activeAccount||m.box!==activeBox);
+    // Avoid a blank mailbox on transient disconnects. Replace the old view
+    // once the first new folder page has actually arrived.
+    state.replacing=true;
   }
   state.busy=true;state.note='';nativeSend('mailPage',request);
 }
@@ -78,7 +78,7 @@ function accountPicker(){
 function inboxRows(a,state){
   if(!a)return '<button data-do="mailAdd" class="mailAdd">＋ 添加邮箱</button>';
   const rows=mails.filter(m=>m.account===a.account&&m.box===activeBox);
-  const note=state.note||(activeBox==='inbox'?a.error:'');
+  const note=state.busy?'':state.note||(activeBox==='inbox'?a.error:'');
   const warning=note?'<button data-do="mailSync" class="mailWarning">'+escapeHtml(note)+' · 重试</button>':'';
   const limit=60;
   if(state.offset>=rows.length)state.offset=Math.max(0,Math.floor((rows.length-1)/limit)*limit);
@@ -237,7 +237,12 @@ function bindMail(){
       if(!accounts.size)mailView='list';
       if(banner?.type==='mail')clearNotice();
     }else if(m.type==='mailInbox'&&a){
-      const state=viewsFor(a,box),prev=state.pages.get(folder);
+      const state=viewsFor(a,box);
+      if(state.replacing&&!m.append){
+        state.replacing=false;state.pages.clear();state.offset=state.scroll=0;
+        mails=mails.filter(x=>x.account!==m.account||x.box!==box);
+      }
+      const prev=state.pages.get(folder);
       const identity=x=>x.account===m.account&&x.box===box&&x.folder===folder;
       const old=new Map(mails.filter(x=>identity(x)&&x.validity===m.validity).map(x=>[x.uid,x]));
       const batch=m.rows.map(x=>({...old.get(x.uid),...x,service:a.service,account:m.account,box,folder,validity:m.validity,
@@ -261,7 +266,7 @@ function bindMail(){
       if(!extended||m.append)state.pages.set(folder,{folder,validity:m.validity,older:m.older||0,extended,oldest:batch.at(-1)?.stamp||0});
       if(!selectedMail())mailId=null;
     }else if(m.type==='mailDone'&&a){
-      Object.assign(viewsFor(a,box),{busy:false,loaded:true,note:m.note||''});
+      Object.assign(viewsFor(a,box),{busy:false,replacing:false,loaded:true,note:m.note||''});
     }else if(m.type==='mailFlag'&&a){
       for(const x of mails)if(sourceMail(x,m)&&(m.all?Number(x.uid)<=Number(m.uid):x.uid===m.uid))x.read=true;
     }else if(m.type==='mailBody'&&a){
@@ -272,8 +277,11 @@ function bindMail(){
     }else if(m.type==='mailError'){
       if(m.connect){mailBusy=false;mailStatus=m.message}
       const item=selectedMail();
-      if(a&&m.op==='mailPage')Object.assign(viewsFor(a,box),{busy:false,note:m.message});
-      else if(a)a.error=m.message;
+      if(a&&m.op==='mailPage')Object.assign(viewsFor(a,box),{busy:false,replacing:false,note:m.message});
+      else if(a){
+        if(m.op==='mailSync')viewsFor(a,'inbox').busy=false;
+        a.error=m.message;
+      }
       if(item&&item.account===m.account&&item.folder===folder&&item.uid===m.uid&&item.body==null){item.failed=true;item.body=undefined}
       if(!m.quiet&&(mailView!=='add'||page!=='mail'))flash(m.message);
     }else return;

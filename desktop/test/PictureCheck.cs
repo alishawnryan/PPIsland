@@ -56,8 +56,25 @@ internal static class PictureCheck {
                     SendMessage(form.Handle,0x202,IntPtr.Zero,At(u,v));
                 };
                 if(extraTool!=0){
+                    form.CreateTranslation=(render,close)=>{
+                        using(var crop=render())Check(crop.Size==form.Selection.Size,"inline OCR crop");
+                        var panel=new Button{Text="关闭",Size=new Size(330,160)};
+                        panel.Click+=(s,e)=>close();
+                        return panel;
+                    };
                     tool(extraTool);
-                    Check(form.TranslateRequested==(extraTool==10)&&form.RememberRequested==(extraTool==9),"screenshot action");
+                    Check(form.RememberRequested==(extraTool==9),"screenshot action");
+                    if(extraTool==10){
+                        var old=form.Selection;
+                        var panel=form.Controls.OfType<Button>().Single();
+                        Check(form.DialogResult==DialogResult.None&&form.ClientRectangle.Contains(panel.Bounds),"translation closed crop");
+                        SendMessage(form.Handle,0x100,new IntPtr(27),IntPtr.Zero);
+                        Check(panel.IsDisposed&&form.DialogResult==DialogResult.None&&form.Selection==old,"Esc returns to screenshot");
+                        tool(10);
+                        Check(form.Controls.OfType<Button>().Count()==1,"reopen after Esc");
+                        SendMessage(form.Handle,0x100,new IntPtr(27),IntPtr.Zero);
+                        tool(SnipWindow.ToolCount-1);
+                    }
                     return;
                 }
                 if(cancel){

@@ -19,7 +19,10 @@ internal sealed class PluginWindow:Window {
     readonly Func<bool> inUse;
     readonly string[] previous;
     CancellationTokenSource pending;
-    bool closed,ready;
+    bool closed,ready,glass;
+    internal void SetGlass(bool value){
+        glass=value;Post(new{type="storeTheme",liquid=glass});
+    }
     public PluginWindow(CoreWebView2Environment env,PluginStore model,string[] prior,Action reload,Func<bool> active){
         store=model;restart=reload;inUse=active;
         previous=store.Legacy?prior.Where(id=>model.listing.plugins.Any(p=>p.id==id)).ToArray():new string[0];
@@ -63,7 +66,7 @@ internal sealed class PluginWindow:Window {
         try{
             var msg=json.Deserialize<Dictionary<string,object>>(e.WebMessageAsJson);
             string type=(string)msg["type"];
-            if(type=="storeReady"){ready=true;Post(store.Snapshot(previous));return;}
+            if(type=="storeReady"){ready=true;SetGlass(glass);Post(store.Snapshot(previous));return;}
             if(!ready)return;
             if(type=="cancel"){if(pending!=null)pending.Cancel();return;}
             if(type=="wish"){

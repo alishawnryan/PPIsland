@@ -1,5 +1,8 @@
 'use strict';
 (()=>{
+  const sendTheme=()=>nativeSend('pluginTheme',{liquid:body.dataset.skin==='liquid'});
+  new MutationObserver(sendTheme).observe(body,{attributes:true,attributeFilter:['data-skin']});
+  sendTheme();
   const browse=()=>nativeSend('storeOpen',{previous:ppPrevious});
   $('#hubBrowse').onclick=browse;
   const titles={home:'时间、天气和区块',music:'歌词来源与校准',mail:'邮箱管理',todo:'事项与提醒',search:'固定程序与快捷键',auth:'管理密钥',share:'网络和服务器',memory:'记录与收藏',translate:'语言与翻译服务'};

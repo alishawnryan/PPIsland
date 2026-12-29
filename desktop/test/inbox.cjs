@@ -37,6 +37,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
         assert.match(await v.textContent('#inbox'),/财务组/);
         await v.click('#mailSwitcher');await v.click('[data-do=selectAccount][data-value=a]');
       }],
+      ['A failed sync retains the list and retry targets only the selected mailbox',async()=>{
+        await send({type:'mailError',account:'a',op:'mailSync',quiet:true,message:'邮箱同步中断'});
+        assert.equal(await v.locator('.letterRow').count(),30);
+        await v.click('.mailWarning');
+        assert.equal((await last('mailSync')).account,'a');
+        await send(first);
+        assert.equal(await v.locator('.mailWarning').count(),0);
+      }],
       ['Paging preserves older rows on poll and restores scroll',async()=>{
         await v.click('[data-do=mailOlder]');
         const msg=await last('mailPage');
@@ -55,6 +63,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
           const msg=await last('mailPage');assert.equal(msg.box,box);
           await send({...first,folder:'Folder'+box,box,older:0,rows:[row(70,'folder '+box)]});
           await send({type:'mailDone',account:'a',box});
+          await v.click('#mailSync');
+          await send({type:'mailError',account:'a',op:'mailPage',box,quiet:true,message:'邮箱同步中断'});
+          assert.match(await v.textContent('#inbox'),new RegExp('folder '+box));
+          await v.click('.mailWarning');
+          await send({...first,folder:'Folder'+box,box,older:0,rows:[row(70,'folder '+box)]});
+          await send({type:'mailDone',account:'a',box});
+          assert.equal(await v.locator('.mailWarning').count(),0);
           await v.locator('.letterRow').first().click();
           assert.equal((await last('mailRead')).folder,'Folder'+box);
           await send({type:'mailBody',account:'a',validity:'5',uid:'70',folder:'Folder'+box,body:'folder '+box});

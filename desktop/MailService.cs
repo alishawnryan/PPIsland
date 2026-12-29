@@ -2,7 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Net.Mail;
+using System.Net.Sockets;
+using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
@@ -31,6 +34,13 @@ internal sealed partial class MailService:IDisposable {
         {"QQ","imap.qq.com"},{"Gmail","imap.gmail.com"},{"Outlook","outlook.office365.com"}
     };
     static readonly string[] scopes={"https://outlook.office.com/IMAP.AccessAsUser.All"};
+    // The legacy .NET Framework host can default to TLS 1.0. Limit the change
+    // to the two transports owned by this plugin, preserving certificate checks.
+    internal const SslProtocols MailTls=SslProtocols.Tls12|SslProtocols.Tls13;
+    sealed class IdentityTransport:IMsalHttpClientFactory {
+        static readonly HttpClient client=new HttpClient(new HttpClientHandler{UseCookies=false,SslProtocols=MailTls});
+        public HttpClient GetHttpClient(){return client;}
+    }
     readonly string folder;
     readonly Action<object> send;
     readonly object sync=new object();
@@ -72,6 +82,7 @@ internal sealed partial class MailService:IDisposable {
     internal static IPublicClientApplication Outlook(string client){
         return PublicClientApplicationBuilder.Create(client)
           .WithAuthority(AzureCloudInstance.AzurePublic,AadAuthorityAudience.AzureAdAndPersonalMicrosoftAccount)
+          .WithHttpClientFactory(new IdentityTransport())
           .WithRedirectUri("http://localhost").Build();
     }
     static string OAuth(Login a,bool interactive,CancellationToken token){
@@ -121,7 +132,15 @@ internal sealed partial class MailService:IDisposable {
             }
             return true;
         }
-        if(type=="mailSync"){SyncAll(true);return true;}
+        if(type=="mailSync"){
+            string id=Value(m,"account");
+            if(id.Length==0)SyncAll(true);
+            else lock(sync){
+                Account a;
+                if(accounts.TryGetValue(id,out a)&&a.saved)Queue(a,type,0,0);
+            }
+            return true;
+        }
         if(type=="mailConnect"){
             var l=new Login{id=Guid.NewGuid().ToString("N"),provider=Value(m,"provider"),address=Value(m,"address"),credential=Value(m,"credential")};
             if(l.provider=="Gmail")l.credential=l.credential.Replace(" ","");
@@ -178,28 +197,62 @@ internal sealed partial class MailService:IDisposable {
                     if(closed||token.IsCancellationRequested)return;
                     bool connect=op=="mailConnect";
                     if(connect)accounts.Remove(a.login.id);
-                    string message="邮箱连接失败，请检查网络及 IMAP 设置后刷新。";
-                    if(e is MailKit.Security.AuthenticationException||e is ImapCommandException&&connect)
-                        message=a.login.provider=="Outlook"?"登录失败，请检查 IMAP 权限和登录账号。":"登录失败，请检查 IMAP 开关和应用密码或授权码。";
-                    if(e is MsalException||e is InvalidOperationException&&a.login.provider=="Outlook")message="微软登录未完成，请核对客户端 ID、权限并重新授权。";
-                    if(e is OperationCanceledException)message="同步超时或已取消，请重试。";
-                    if(e is InvalidDataException)message="邮件已变更，请刷新收件箱后重试。";
-                    if(e is SslHandshakeException)message="邮箱证书验证失败，已停止连接。";
-                    error(message);
+                    error(Failure(e,a.login.provider));
                 }
             }finally{a.serial.Release();}
         });
+    }
+    // Never forward a server response, credential, address or token to the UI.
+    internal static string Failure(Exception e,string provider){
+        if(e is OperationCanceledException||e is TimeoutException)return "同步超时或已取消，请重试。";
+        if(e is InvalidDataException||e is FolderNotFoundException)return "邮件或文件夹已变更，请刷新后重试。";
+        if(e is SslHandshakeException||e is System.Security.Authentication.AuthenticationException)
+            return "邮箱 TLS 握手失败，请检查系统时间、证书与网络。";
+        if(e is MailKit.Security.AuthenticationException||e is ServiceNotAuthenticatedException){
+            if(provider=="Gmail")return "Gmail 登录失败，请检查应用专用密码及 IMAP 权限。";
+            if(provider=="QQ")return "QQ 邮箱登录失败，请检查 IMAP 开关与授权码。";
+            return "Outlook 登录失败，请检查 IMAP 权限并重新授权。";
+        }
+        if(e is MsalUiRequiredException)return "微软登录已过期，请重新授权。";
+        if(e is MsalException||e is InvalidOperationException&&provider=="Outlook")
+            return "微软登录未完成，请核对客户端 ID、授权及网络。";
+        if(e is ImapCommandException)return "邮箱拒绝了 IMAP 操作，请检查文件夹权限与服务开关。";
+        if(e is UnauthorizedAccessException)return "无法写入本地邮箱目录，请检查权限。";
+        if(e is FileNotFoundException||e is FileLoadException||e is BadImageFormatException)
+            return "邮箱组件无法加载，请到插件广场更新或重新安装邮箱。";
+        var socket=e.GetBaseException() as SocketException;
+        if(socket!=null){
+            if(socket.SocketErrorCode==SocketError.HostNotFound||socket.SocketErrorCode==SocketError.TryAgain)
+                return "无法解析 "+hosts[provider]+"，请检查 DNS 或网络。";
+            return "无法连接 "+hosts[provider]+" 的 993 端口，请检查网络。";
+        }
+        if(e is IOException||e is ImapProtocolException||e is ServiceNotConnectedException)
+            return "邮箱同步中断，请刷新重试。";
+        return "邮箱同步失败（"+e.GetType().Name+"），请刷新重试。";
+    }
+    internal static ImapClient OpenConnection(string provider,CancellationToken ct){
+        // Retry one temporary connection failure before any login or write.
+        for(int attempt=0;;attempt++){
+            var imap=new ImapClient{Timeout=16000,SslProtocols=MailTls};
+            try{
+                imap.Connect(hosts[provider],993,SecureSocketOptions.SslOnConnect,ct);
+                return imap;
+            }catch(Exception e){
+                imap.Dispose();
+                ct.ThrowIfCancellationRequested();
+                if(attempt!=0||e is SslHandshakeException||!(e is SocketException||e is IOException||e is TimeoutException))throw;
+                Task.Delay(600,ct).GetAwaiter().GetResult();
+            }
+        }
     }
     void Work(Account a,string op,uint valid,uint uid,Dictionary<string,object> msg,CancellationToken ct){
         var l=a.login;
         bool connect=op=="mailConnect";
         var previous=l.cache;
         var bearer=l.provider=="Outlook"?OAuth(l,connect,ct):null;
-        var imap=new ImapClient();
+        var imap=OpenConnection(l.provider,ct);
         bool listening=false;
         try{
-            imap.Timeout=16000;
-            imap.Connect(hosts[l.provider],993,SecureSocketOptions.SslOnConnect,ct);
             if(bearer!=null)imap.Authenticate(new SaslMechanismOAuth2(l.address,bearer),ct);
             else{
                 imap.AuthenticationMechanisms.Remove("XOAUTH2");

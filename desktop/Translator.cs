@@ -27,6 +27,19 @@ internal sealed class Translator:IDisposable {
     bool approved;
     CancellationTokenSource running;
     sealed class Problem:Exception {public Problem(string text):base(text){}}
+    internal bool Approved {get{return approved;}}
+    internal string ServiceName {get{return service=="deepseek"?"DeepSeek":"MyMemory";}}
+    internal static string Describe(Exception ex){
+        if(ex is Problem)return ex.Message;
+        if(ex is OperationCanceledException)return "翻译超时，请重试或缩短原文";
+        if(ex is HttpRequestException)return "暂时无法连接翻译服务，请检查网络";
+        return "未能取得译文，请重试或切换服务";
+    }
+    internal void Approve(){
+        if(approved)return;
+        try{Save(service,key,true);}catch{throw new Problem("无法保存授权，请检查本机存储");}
+        Status();
+    }
     internal sealed class Result {
         public string text,language;
     }
@@ -86,15 +99,11 @@ internal sealed class Translator:IDisposable {
             if(Field(msg,"service")!=service)throw new Problem("服务已切换，请确认后重试");
             if(!approved){
                 if(!msg.ContainsKey("allow")||!true.Equals(msg["allow"]))throw new Problem("请先确认发送原文");
-                try{Save(service,key,true);}catch{throw new Problem("无法保存授权，请检查本机存储");}
-                Status();
+                Approve();
             }
             cts.CancelAfter(45000);
             result=await Translate(value,target,cts.Token);
-        }catch(Problem ex){error=ex.Message;}
-        catch(OperationCanceledException){error="翻译超时，请重试或缩短原文";}
-        catch(HttpRequestException){error="暂时无法连接翻译服务，请检查网络";}
-        catch{error="未能取得译文，请重试或切换服务";}
+        }catch(Exception ex){error=Describe(ex);}
         finally{
             if(running==cts){
                 running=null;

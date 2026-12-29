@@ -45,7 +45,7 @@ const {chromium}=require('playwright');
         localStorage.setItem('pp-island.sizes.v1',JSON.stringify({current:{width:width<400?360:600,height:width<400?222:298,top:12},custom:[]}));
       },{k:base,width});
       await open();await settings();
-      assert.equal(await p.locator('#skinChoices button').count(),7);
+      assert.equal(await p.locator('#skinChoices button').count(),8);
       const shapes=[];
       for(const name of ['lagoon','index','ink']){
         await choose(name);assert.equal(await motion(),name);
@@ -93,9 +93,21 @@ const {chromium}=require('playwright');
       assert.equal(await p.isVisible('#moonOrb.watching'),false);
       assert.equal(await p.isVisible('#miniArt'),true);
       assert.deepEqual(await p.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'.navigation.v1'),localStorage.getItem(k+'.eyes')],base),['rose','beam','off']);
+      await settings();await choose('liquid');await open();
+      assert.equal(await motion(),'liquid');
+      assert.equal(await p.isVisible('#moonOrb.watching'),false);
+      await p.mouse.move(width/2,27);await wait(360);
+      const glass=await p.evaluate(()=>({bottom:dock.getBoundingClientRect().bottom-nav.getBoundingClientRect().bottom,
+        skin:body.dataset.skin,anim:getComputedStyle(nav.querySelector('[aria-current=true] svg')).animationName}));
+      assert.equal(glass.skin,'liquid');assert.ok(glass.bottom>=5);assert.equal(glass.anim,'none');
+      for(const name of ['search','share','home','search','music'])await p.mouse.move(...await point(name));
+      await stable('music');
+      await p.mouse.move(4,708);await wait(520);await settings();
+      await choose('classic');assert.equal(await motion(),'beam');
+      await choose('liquid');assert.equal(await motion(),'liquid');
       assert.deepEqual(failures,[]);
       await p.close();
-      console.log('PASS desktop',width,'3 themes, motion, live player UI, rapid drag, eyes and stored preferences');
+      console.log('PASS desktop',width,'4 themes, motion, live player UI, rapid drag, eyes and stored preferences');
     }
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

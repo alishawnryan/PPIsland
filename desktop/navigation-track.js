@@ -42,13 +42,13 @@ function createNavTrack(root){
       runner.style.transform=target;
       if(style==='lagoon')notch.style.transform=target;
       if(moving){
-        const liquid=style==='ink',beam=style==='beam';
+        const glass=style==='liquid',liquid=style==='ink'||glass,beam=style==='beam';
         const tr=spring(src?.size??previous,index,clamp(src?.speed||0,-.024,.024),
-          liquid ? .028 : beam ? .035 : .040,liquid ? .019 : .024,liquid ? 244 : 189);
+          glass ? .034 : liquid ? .028 : beam ? .035 : .040,liquid ? .019 : .024,glass ? 198 : liquid ? 244 : 189);
         const frames=tr.points.map(p=>{
           p.size=clamp(p.size,0,slots-1);
           const room=Math.min(p.size,slots-1-p.size);
-          const spread=liquid?Math.min(1.5,Math.abs(p.speed)*25,room*1.65):0;
+          const spread=liquid?Math.min(glass?.6:1.5,Math.abs(p.speed)*(glass?16:25),room*1.65):0;
           p.stretch=1+spread*Math.min(1,p.t/30)+(src?.stretch-1||0)*Math.max(0,1-p.t/30);
           return {offset:p.offset,transform:point(p.size,p.stretch)};
         });

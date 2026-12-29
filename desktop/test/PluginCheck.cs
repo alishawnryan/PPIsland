@@ -24,6 +24,40 @@ internal static class PluginCheck {
         if(Environment.GetEnvironmentVariable("PP_TEST_REMOTE")!="1")s.Source=Local;
         return s;
     }
+    static async Task Migrate(){
+        string previous=Path.Combine(artifacts,"..","v0.7.0");
+        if(!File.Exists(Path.Combine(previous,"PPIsland-plugins.json")))return;
+        string user=Path.Combine(data,"Upgrade");
+        var old=PluginStore.Verify(File.ReadAllBytes(Path.Combine(previous,"PPIsland-plugins.json")),ReleaseUpdater.PublicKey());
+        string dir=Path.Combine(user,"Plugins");Directory.CreateDirectory(dir);
+        var files=new Dictionary<string,string>();
+        foreach(var p in old.plugins.Where(i=>i.id=="mail"||i.id=="translate"||i.id=="home")){
+            File.Copy(Path.Combine(previous,"PPIsland-plugin-"+p.id+".zip"),Path.Combine(dir,p.hash+".zip"));
+            File.Copy(Path.Combine(previous,"PPIsland-plugins.json"),Path.Combine(dir,p.hash+".json"));
+            files.Add(p.id,p.hash);
+        }
+        string profile=Path.Combine(dir,"selection.json");
+        var json=new System.Web.Script.Serialization.JavaScriptSerializer();
+        var original=json.Serialize(new{chosen=true,packages=files,enabled=new[]{"translate","home"}});
+        File.WriteAllText(profile,original);
+        var first=new PluginStore(user,true,null,true);
+        first.Source=(path,limit,ct)=>{
+            if(path.EndsWith("-translate.zip"))throw new IOException("offline");
+            return Local(path,limit,ct);
+        };
+        bool interrupted=false;
+        try{await first.MatchCore(_=>{},CancellationToken.None);}catch(IOException){interrupted=true;}
+        Assert(interrupted&&File.ReadAllText(profile)==original,"upgrade interruption");
+        var model=new PluginStore(user,true,null,true);
+        model.Source=Local;
+        await model.MatchCore(_=>{},CancellationToken.None);
+        var migrated=new PluginStore(user,true);
+        Assert(migrated.Has("translate")&&migrated.Has("home")&&!migrated.Has("mail")&&!migrated.Has("search")&&
+            migrated.RequiredUpdates().Length==0&&migrated.Problem.Length==0,"upgrade changed active plugins");
+        var s=File.ReadAllText(profile);
+        Assert(s.Contains(files["home"])&&s.Contains("\"translate\",\"home\"")&&!s.Contains(files["mail"])&&!s.Contains(files["translate"]),"wrong upgrade set");
+        Console.WriteLine("PASS 0.7.0 to "+ReleaseVersion.Number+" upgrade, selector, offline recovery, unchanged home and disabled mail");
+    }
     static async Task Verify(){
         var model=Open();
         var none=new string[0];
@@ -32,6 +66,7 @@ internal static class PluginCheck {
         Assert(!fresh.Contains("function fetchFolder")&&!fresh.Contains("function renderPrograms")&&!fresh.Contains("function translateText")&&!fresh.Contains("class DesktopLink"),"inactive code");
         Assert(!new PluginStore(data,true).Legacy,"fresh relaunch mistaken for upgrade");
         Assert(!AppDomain.CurrentDomain.GetAssemblies().Any(a=>a.GetName().Name.StartsWith("PP.")||a.GetName().Name=="MailKit"),"optional binaries loaded in empty core");
+        await Migrate();
         var cancel=CancellationToken.None;
         await model.Refresh(cancel);
         var entries=model.listing.plugins;var ids=entries.Select(i=>i.id).ToArray();
@@ -99,7 +134,12 @@ internal static class PluginCheck {
             dynamic mem=model.Create("memory","MemoryShelf",data,data,send);
             mem.Remember(new[]{ShareItem.Text("offline")});await (Task)mem.Pending;
             Assert(mem.Keys(false).Length==1,"memory");
-            dynamic translator=model.Create("translate","Translator",data,send,null);translator.Status();translator.Dispose();
+            dynamic translator=model.Create("translate","Translator",data,send,null);translator.Status();
+            using(var overlay=(System.Windows.Forms.Control)model.Create("translate","SnipTranslation",(object)translator,
+                new Func<System.Drawing.Bitmap>(()=>new System.Drawing.Bitmap(1,1)),new Action(()=>{}),"fr")){
+                Assert(overlay.Controls.Count>0,"screenshot plugin overlay");
+            }
+            translator.Dispose();
             dynamic auth=model.Create("auth","AuthCodes",data,send);
             Assert(auth!=null,"auth");
             dynamic search=model.Create("search","ProgramIndex",new WindowInteropHelper(parent).Handle,data,send,true);

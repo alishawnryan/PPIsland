@@ -3,7 +3,8 @@ const {spawn,execFileSync}=require('node:child_process'),path=require('node:path
 const {once}=require('node:events'),assert=require('node:assert/strict'),test=require('node:test');
 const net=require('node:net'),readline=require('node:readline');
 const app=path.resolve(__dirname,'..'),dir=path.join(app,'obj','mail-check');
-test('本地 IMAP 分页、文件夹、来信 IDLE、正文和已读、邮箱验证码、动态码和加密存储',{timeout:25000},async t=>{
+const timeout=process.env.PP_TEST_MAIL_HANDSHAKE==='1'?110000:25000;
+test('本地 IMAP 分页、文件夹、来信 IDLE、正文和已读、邮箱验证码、动态码和加密存储',{timeout},async t=>{
   fs.mkdirSync(dir,{recursive:true});
   const deps=require('../mail-packages.json');
   for(const dep of deps)fs.copyFileSync(path.join(app,'out',dep.dll),path.join(dir,dep.dll));
@@ -11,7 +12,7 @@ test('本地 IMAP 分页、文件夹、来信 IDLE、正文和已读、邮箱验
   fs.copyFileSync(path.join(app,'out','PPIsland.exe.config'),exe+'.config');
   const refs=deps.filter(d=>/^(Otp.NET|MailKit|MimeKit.Core|Microsoft.Identity.Client|Microsoft.IdentityModel.Abstractions|Microsoft.Bcl.AsyncInterfaces|System.Memory|System.Threading.Tasks.Extensions)$/.test(d.package)).map(d=>'/r:'+path.join(dir,d.dll));
   execFileSync(path.join(process.env.WINDIR,'Microsoft.NET/Framework64/v4.0.30319/csc.exe'),
-    ['/nologo','/utf8output','/codepage:65001','/r:System.Security.dll','/r:System.Web.Extensions.dll',...refs,'/out:'+exe,path.join(__dirname,'MailCheck.cs'),'MailService.cs','MailFolders.cs','AuthCodes.cs'],{cwd:app,windowsHide:true,stdio:'inherit'});
+    ['/nologo','/utf8output','/codepage:65001','/r:System.Security.dll','/r:System.Net.Http.dll','/r:System.Web.Extensions.dll',...refs,'/out:'+exe,path.join(__dirname,'MailCheck.cs'),'MailService.cs','MailFolders.cs','AuthCodes.cs'],{cwd:app,windowsHide:true,stdio:'inherit'});
   const commands=[];
   const server=net.createServer(socket=>{
     let read=false,idleTag,count=1;

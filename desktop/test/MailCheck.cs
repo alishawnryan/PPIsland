@@ -17,6 +17,23 @@ internal class MailCheck {
     static int Main(string[] args){
         try{
             var ct=CancellationToken.None;
+            Assert(MailService.MailTls==(System.Security.Authentication.SslProtocols.Tls12|System.Security.Authentication.SslProtocols.Tls13),"modern IMAP and OAuth TLS only");
+            var dns=new System.Net.Sockets.SocketException((int)System.Net.Sockets.SocketError.HostNotFound);
+            Assert(MailService.Failure(dns,"QQ").Contains("imap.qq.com"),"DNS diagnostics");
+            var secret=new MailKit.Security.AuthenticationException("fixture-private-string");
+            var warning=MailService.Failure(secret,"Gmail");
+            Assert(warning.Contains("应用专用密码")&&!warning.Contains(secret.Message),"safe login diagnostics");
+            if(Environment.GetEnvironmentVariable("PP_TEST_MAIL_HANDSHAKE")=="1"){
+                // Optional live greeting only. Do not authenticate to any provider.
+                foreach(string provider in new[]{"Gmail","QQ","Outlook"}){
+                    using(var limit=new CancellationTokenSource(TimeSpan.FromSeconds(25)))
+                    using(var client=MailService.OpenConnection(provider,limit.Token)){
+                        Assert(client.IsSecure&&!client.IsAuthenticated&&(client.SslProtocol&MailService.MailTls)!=0,provider+" transport");
+                        Console.WriteLine(provider+" "+client.SslProtocol);
+                        client.Disconnect(true,limit.Token);
+                    }
+                }
+            }
             var app=MailService.Outlook(Guid.NewGuid().ToString());
             app.GetAccountsAsync().GetAwaiter().GetResult();
             using(var html=new TextPart("html"){Text="<style>unwanted</style><p>你好 &amp; hello</p><img src=\"https://invalid/\"><script>danger()</script>" }){

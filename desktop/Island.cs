@@ -83,8 +83,10 @@ internal sealed partial class Island:Window {
                     if(Array.IndexOf(args,"--startup")<0)signal.Set();
                     return 0;
                 }
-                var app=new Application{ShutdownMode=ShutdownMode.OnMainWindowClose};
+                var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
+                if(!preview&&!checking&&Array.IndexOf(args,"--after-install")>=0)MatchInstalledPlugins();
                 var win=new Island();
+                app.MainWindow=win;app.ShutdownMode=ShutdownMode.OnMainWindowClose;
                 var again=ThreadPool.RegisterWaitForSingleObject(signal,delegate{
                     if(!win.closed)win.Dispatcher.BeginInvoke(new Action(()=>win.ShowIsland("expand")));
                 },null,Timeout.Infinite,false);
@@ -100,6 +102,7 @@ internal sealed partial class Island:Window {
 
     Island(){
         plugins=new PluginStore(dataDir,Directory.Exists(Path.Combine(dataDir,"WebView")));
+        if(plugins.RequiredUpdates().Length>0)plugins.Problem="翻译或邮箱插件尚未更新，请从 GitHub 获取目录并点击更新。";
         plugins.Cleanup();
         Title="PP 灵动岛 · 暮色";
         WindowStyle=WindowStyle.None;ResizeMode=ResizeMode.NoResize;
@@ -285,6 +288,20 @@ internal sealed partial class Island:Window {
                 return;
             }
             if(!ready)return;
+            if(type=="pluginTheme"){
+                liquidTheme=msg.ContainsKey("liquid")&&true.Equals(msg["liquid"]);
+                if(pluginWindow!=null)pluginWindow.SetGlass(liquidTheme);
+                return;
+            }
+            if(type=="focusTranslation"){
+                Pixel pointer;
+                if(!checking&&!preview&&!hidden&&!closed&&!pictureBusy&&IsVisible&&plugins.Has("translate")&&
+                    GetCursorPos(out pointer)&&(WindowFromPoint(pointer)==new WindowInteropHelper(this).Handle||IsMouseOver)){
+                    if(!IsActive)Activate();
+                    if(surface!=null)surface.FocusBrowser();else if(view!=null)view.Focus();
+                }
+                return;
+            }
             if(type=="storeOpen"){
                 if(checking)return;
                 var previous=msg.ContainsKey("previous")?msg["previous"] as System.Collections.IEnumerable:null;
