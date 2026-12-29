@@ -44,12 +44,20 @@ try{
     if((Invoke-ReleaseHub api user --jq .login) -cne 'alishawnryan'){throw 'Select the correct GitHub account first'}
     & .\tools\Prepare-Release.ps1 -UseExistingBuild:$UseExistingBuild
     if(Invoke-ReleaseGit status --porcelain){throw 'Build changed tracked files. Review before publishing.'}
-    $assets=@('PPIsland-Setup-x64.exe','PPIsland-update.json','SHA256SUMS.txt','PPIsland-Navigation.html','PPIsland-Themes.html','PPIsland-Trio.html','PPIsland-plugins.json') | ForEach-Object {"artifacts/$tag/$_"}
+    $page=& "$PSScriptRoot/ReleasePage.ps1" -Tag $tag
+    $notes="artifacts/$tag/release-notes.md"
+    [IO.File]::WriteAllText((Join-Path $root $notes),$page.Body)
+    $assets=@('00-PPIsland-Setup-x64.exe','PPIsland-Setup-x64.exe','PPIsland-update.json','SHA256SUMS.txt','PPIsland-Navigation.html','PPIsland-Themes.html','PPIsland-Trio.html','PPIsland-plugins.json') | ForEach-Object {"artifacts/$tag/$_"}
     $assets+=@(Get-ChildItem -LiteralPath "artifacts/$tag" -Filter 'PPIsland-plugin-*.zip' -File|ForEach-Object {$_.FullName})
+    # gh uses path#label on upload. Digest checks below still use the actual paths.
+    $upload=foreach($item in $assets){
+        $label=$page.Labels[(Split-Path -Leaf $item)]
+        if($label){"$item#$label"}else{$item}
+    }
     $info=& gh repo view $repo --json nameWithOwner,visibility 2>$null
     if($LASTEXITCODE){
         if(!$CreateRepository){throw 'Repository unavailable. Use -CreateRepository only for initial publication.'}
-        Invoke-ReleaseHub repo create $repo --public --description 'PP 灵动岛 · Windows 11 桌面悬浮工具，支持音乐、邮箱、快捷启动、待办、互传和 2FA。'
+        Invoke-ReleaseHub repo create $repo --public --description 'PP灵动岛（PPIsland）· Windows 11 桌面灵动岛（Dynamic Island for Windows），支持插件广场、音乐歌词、截图翻译、快捷启动和文件互传。'
         $info=Invoke-ReleaseHub repo view $repo --json nameWithOwner,visibility
     }
     $meta=$info|ConvertFrom-Json
@@ -71,16 +79,16 @@ try{
     Invoke-ReleaseGit push --set-upstream origin main
     if(!$remoteTag){Invoke-ReleaseGit push origin "${commit}:refs/tags/$tag"}
     if(!$published){
-        Invoke-ReleaseHub release create $tag @assets -R $repo --verify-tag --draft --title "PP 灵动岛 $version" --notes-file $notes
+        Invoke-ReleaseHub release create $tag @upload -R $repo --verify-tag --draft --title $page.Title --notes-file $notes
     }else{
-        Invoke-ReleaseHub release upload $tag @assets -R $repo --clobber
+        Invoke-ReleaseHub release upload $tag @upload -R $repo --clobber
     }
     $uploaded=Invoke-ReleaseHub release view $tag --repo $repo --json assets | ConvertFrom-Json
     foreach($item in $assets){
         $asset=$uploaded.assets|Where-Object {$_.name -ceq (Split-Path -Leaf $item)}
         if(!$asset -or $asset.digest -ne ('sha256:'+(Get-FileHash -LiteralPath $item).Hash)){throw "GitHub digest mismatch. Release kept as draft. $item"}
     }
-    Invoke-ReleaseHub release edit $tag -R $repo --draft=false --latest --notes-file $notes
+    Invoke-ReleaseHub release edit $tag -R $repo --draft=false --latest --title $page.Title --notes-file $notes
     Invoke-ReleaseHub release view $tag -R $repo --json url,isDraft,tagName
 }finally{
     $env:PATH=$beforePath

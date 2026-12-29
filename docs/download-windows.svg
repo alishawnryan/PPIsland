@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="352" height="68" viewBox="0 0 352 68" role="img" aria-labelledby="title">
+  <title id="title">下载 PP灵动岛主程序，Windows 11 x64 安装包</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".4">
+      <stop stop-color="#5335cc"/>
+      <stop offset="1" stop-color="#324cad"/>
+    </linearGradient>
+  </defs>
+  <rect width="352" height="68" rx="15" fill="url(#bg)"/>
+  <circle cx="36" cy="34" r="21" fill="#fff" opacity=".15"/>
+  <path d="M36 23v15m-6-6 6 6 6-6M26 39v3a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3"
+    fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#fff" font-family="Segoe UI,Microsoft YaHei,PingFang SC,Noto Sans CJK SC,sans-serif">
+    <text x="70" y="31" font-size="19" font-weight="700">下载 PP灵动岛主程序</text>
+    <text x="71" y="51" font-size="14" opacity=".92">Windows 11 x64</text>
+    <rect x="278" y="21" width="56" height="26" rx="7" fill="#fff" opacity=".15"/>
+    <text x="306" y="39" text-anchor="middle" font-size="14" font-weight="600">.EXE</text>
+  </g>
+</svg>

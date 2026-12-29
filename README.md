@@ -1,10 +1,14 @@
-# PP 灵动岛 · PP Island for Windows 11
+# PP灵动岛（PPIsland）· Windows 11 桌面灵动岛
 
-**PP 灵动岛（PPIsland，也叫 PP 岛）** 是 Windows 11 x64 的模块化桌面灵动岛。首次启动只运行核心，按需从插件广场安装功能。把鼠标移到屏幕顶部，就能控制网易云音乐、看同步歌词、查邮件、启动程序和管理待办。按 **Alt + S** 截图并标注，或拖入文件，让手机扫码下载。可用**记忆**收藏文字、网址和截图，按 **Alt + T** 做双栏翻译，也能框选屏幕直接翻译。
+[![下载 PP灵动岛主程序 · Windows 11 x64 安装包（EXE）](docs/download-windows.svg)](https://github.com/alishawnryan/PPIsland/releases/latest/download/PPIsland-Setup-x64.exe)
 
-Windows 11 Dynamic Island with a signed plugin marketplace, a cursor-following orb, synced lyrics, world clocks, an app launcher, email notifications, reminders, screenshot annotation, QR file transfer, a local encrypted archive, screen OCR, side-by-side translation with MyMemory or DeepSeek, and an offline TOTP authenticator.
+**首次安装只需下载 [PPIsland-Setup-x64.exe](https://github.com/alishawnryan/PPIsland/releases/latest/download/PPIsland-Setup-x64.exe)**，双击后选择安装目录。打开「设置 → 插件 → 插件广场」，勾选需要的功能，点「安装并重启」。插件 ZIP 无需单独下载。
 
-[下载 Windows x64 安装包](https://github.com/alishawnryan/PPIsland/releases/latest/download/PPIsland-Setup-x64.exe) · [最新版本与校验值](https://github.com/alishawnryan/PPIsland/releases/latest) · [插件广场](#插件广场) · [九个插件](#使用) · [迭代记录](#迭代记录) · [自建互传服务](server/README.md)
+[最新版本与校验值](https://github.com/alishawnryan/PPIsland/releases/latest) · [安装与更新](#安装与更新) · [插件广场](#插件广场) · [九个插件](#使用) · [迭代记录](#迭代记录) · [自建互传服务](server/README.md)
+
+**PP灵动岛**（PP Island，也叫 PP岛）是一款悬浮在 Windows 11 屏幕顶部的桌面工具。移入鼠标即可查看网易云音乐同步歌词、启动程序、看邮件或管理待办。按 **Alt + S** 截图标注或翻译，按 **Alt + T** 打开双栏翻译。拖入文件可让手机扫码下载，也能用「记忆」收藏文字、网页和截图。
+
+**PPIsland is a Dynamic Island for Windows 11.** Choose the plugins you need for live lyrics, world clocks, app search, mail, reminders, QR file transfer, a local archive, screen OCR, translation and offline TOTP codes.
 
 ## 液态玻璃与截图翻译
 
